@@ -1,0 +1,19 @@
+.env
+node_modules/
+motion/dist/
+__pycache__/
+*.pyc
+mes-videos/
+.hyperframes/
+dist/
+*.mp4
+*.mov
+*.mp3
+*.wav
+
+# marques et contenus privés : seules les marques modèles sont publiées
+marques/*
+!marques/exemple.json
+!marques/editorial.json
+!marques/improved.json
+.claude/settings.local.json

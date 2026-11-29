@@ -1,0 +1,10 @@
+{
+  "nom": "Improved Agency",
+  "couleurs": { "fond": "#101312", "texte": "#F5F7F6", "accent": "#00D26A", "accent2": "#FFE600", "sur_accent": "#06140C" },
+  "polices": { "titre": "Montserrat", "texte": "Outfit" },
+  "logo": null,
+  "contact": {},
+  "slogan": "",
+  "sous_titres": { "style": "boite", "taille": 60, "position": "bas", "majuscules": true },
+  "vocabulaire": ["Improved Agency", "Douala", "FCFA"]
+}

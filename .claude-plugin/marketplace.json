@@ -1,0 +1,8 @@
+{
+  "name": "imprvd",
+  "owner": { "name": "Improved Agency" },
+  "metadata": { "description": "Outils vidéo imprvd" },
+  "plugins": [
+    { "name": "imprvd-ya-videos", "source": "./", "description": "Montage vidéo en code, motion design et studio IA." }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "name": "imprvd-ya-videos",
+  "version": "1.0.0",
+  "description": "Montage vidéo en code, motion design et studio IA.",
+  "contextFileName": "GEMINI.md",
+  "mcpServers": {
+    "imprvd": { "command": "python", "args": ["${extensionPath}${/}serveur_mcp${/}serveur.py"], "cwd": "${extensionPath}" }
+  }
+}

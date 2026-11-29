@@ -1,0 +1,1343 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "montage.json (imprvd-ya-videos)",
+ "description": "Montage vidéo : temps en secondes, médias relatifs au dossier de la vidéo. Le texte à l'écran reprend les mots du rush ou du brief.",
+ "type": "object",
+ "$defs": {
+  "instant": {
+   "description": "Instant en secondes, ou calé sur des mots dits, ou sur un temps fort de la musique.",
+   "oneOf": [
+    {
+     "type": "number",
+     "minimum": 0
+    },
+    {
+     "type": "object",
+     "required": [
+      "sur"
+     ],
+     "additionalProperties": false,
+     "properties": {
+      "sur": {
+       "type": "string",
+       "description": "Phrase copiée de la transcription (accents et ponctuation ignorés)."
+      },
+      "decalage": {
+       "type": "number",
+       "description": "Décalage en secondes, ex. -0.1."
+      }
+     }
+    },
+    {
+     "type": "object",
+     "required": [
+      "temps_fort"
+     ],
+     "additionalProperties": false,
+     "properties": {
+      "temps_fort": {
+       "type": "integer",
+       "description": "Numéro du temps fort dans rythme.json (à partir de 0).",
+       "minimum": 0
+      },
+      "decalage": {
+       "type": "number",
+       "description": "Décalage en secondes."
+      }
+     }
+    }
+   ]
+  },
+  "texte": {
+   "type": "string",
+   "description": "Texte affiché : mots du rush ou du brief uniquement, jamais un fait inventé."
+  },
+  "accents": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   },
+   "description": "Mots du texte mis en couleur d'accent."
+  },
+  "fichier": {
+   "type": "string",
+   "description": "Chemin du média, relatif au dossier de la vidéo ou absolu."
+  },
+  "camera": {
+   "enum": [
+    "fixe",
+    "travelling_avant",
+    "travelling_arriere",
+    "panoramique",
+    "panoramique_inverse",
+    "bascule",
+    "orbite",
+    "drone_montant",
+    "grue_descendante",
+    "drone_survol",
+    "drone_fpv",
+    "suivi",
+    "epaule",
+    "camera_embarquee",
+    "zoom_brusque",
+    "dezoom_brusque",
+    "temps_suspendu",
+    "travelling_compense",
+    "point_bascule",
+    "contre_plongee",
+    "cadre_penche",
+    "bras_robot"
+   ],
+   "description": "Mouvement simulé sur le cadrage (pas de vraie 3D)."
+  },
+  "optique": {
+   "$ref": "#/$defs/optique"
+  },
+  "composant": {
+   "enum": [
+    "compteur",
+    "titre_ressort",
+    "trace",
+    "particules",
+    "eclat"
+   ],
+   "description": "Composant animé (props : voir le guide)."
+  }
+ },
+ "additionalProperties": false,
+ "patternProperties": {
+  "^_": {
+   "description": "Commentaire libre, ignoré par le moteur."
+  }
+ },
+ "properties": {
+  "$schema": {
+   "type": "string",
+   "description": "Chemin de ce schéma, pour l'éditeur."
+  },
+  "titre": {
+   "type": "string",
+   "description": "Nom de la vidéo (fichiers de rendu)."
+  },
+  "marque": {
+   "type": "string",
+   "description": "Nom d'un fichier de marques/ (outil marques)."
+  },
+  "format": {
+   "enum": [
+    "9:16",
+    "4:5",
+    "1:1",
+    "16:9"
+   ],
+   "description": "Format de l'image (9:16 par défaut)."
+  },
+  "ips": {
+   "enum": [
+    24,
+    25,
+    30,
+    50,
+    60
+   ],
+   "description": "Images par seconde (30)."
+  },
+  "mots": {
+   "type": "string",
+   "description": "Transcription (défaut : mots.json, puis <rush>.mots.json)."
+  },
+  "principal": {
+   "type": "object",
+   "required": [
+    "fichier"
+   ],
+   "description": "Rush face caméra : son son continue sous les B-rolls.",
+   "properties": {
+    "fichier": {
+     "$ref": "#/$defs/fichier"
+    },
+    "depuis": {
+     "type": "number",
+     "description": "Point d'entrée (s).",
+     "minimum": 0
+    },
+    "duree": {
+     "type": "number",
+     "description": "Durée gardée (s).",
+     "exclusiveMinimum": 0
+    },
+    "son": {
+     "type": "boolean",
+     "description": "Garder le son (true)."
+    },
+    "coupes": {
+     "description": "Fichier <rush>_net.coupes.json ou liste d'instants (temps du fichier).",
+     "oneOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "array",
+       "items": {
+        "type": "number"
+       }
+      }
+     ]
+    },
+    "zoom": {
+     "type": "number",
+     "description": "Zoom alterné à chaque coupe (1.08 ; 1 pour aucun).",
+     "minimum": 1
+    },
+    "cadrage": {
+     "type": "string",
+     "description": "Point d'intérêt CSS (« 50% 35% »)."
+    },
+    "volume": {
+     "type": "number",
+     "description": "Volume de la voix (1).",
+     "minimum": 0
+    }
+   }
+  },
+  "voix": {
+   "type": "object",
+   "required": [
+    "fichier"
+   ],
+   "description": "Voix off seule (sans image).",
+   "properties": {
+    "fichier": {
+     "$ref": "#/$defs/fichier"
+    }
+   }
+  },
+  "plans": {
+   "type": "array",
+   "description": "B-rolls et cartes plein écran, par-dessus le principal. Sans debut, un plan suit le précédent.",
+   "items": {
+    "oneOf": [
+     {
+      "title": "plan video",
+      "type": "object",
+      "required": [
+       "type",
+       "fichier"
+      ],
+      "properties": {
+       "type": {
+        "const": "video"
+       },
+       "debut": {
+        "$ref": "#/$defs/instant"
+       },
+       "duree": {
+        "type": "number",
+        "description": "Durée en secondes.",
+        "exclusiveMinimum": 0
+       },
+       "fin": {
+        "$ref": "#/$defs/instant",
+        "description": "À la place de duree ; avec « sur », c'est la fin de la phrase."
+       },
+       "transition": {
+        "enum": [
+         "coupe",
+         "fondu",
+         "balayage",
+         "flou",
+         "flash",
+         "glisse_gauche",
+         "glisse_droite",
+         "glisse_haut",
+         "volet",
+         "bascule_3d",
+         "filage",
+         "fuite_lumiere"
+        ],
+        "description": "Entrée du plan (coupe par défaut)."
+       },
+       "fichier": {
+        "$ref": "#/$defs/fichier"
+       },
+       "depuis": {
+        "type": "number",
+        "description": "Point d'entrée dans la source (s).",
+        "minimum": 0
+       },
+       "zoom": {
+        "enum": [
+         "avant",
+         "arriere",
+         "aucun"
+        ],
+        "description": "Zoom lent (ignoré si camera)."
+       },
+       "camera": {
+        "$ref": "#/$defs/camera"
+       },
+       "optique": {
+        "$ref": "#/$defs/optique"
+       },
+       "cadrage": {
+        "type": "string",
+        "description": "Point d'intérêt CSS, ex. « 50% 35% »."
+       },
+       "ajustement": {
+        "enum": [
+         "contenir"
+        ],
+        "description": "Montrer l'image entière (bandes de fond)."
+       },
+       "son": {
+        "type": "boolean",
+        "description": "Garder le son de la source."
+       },
+       "volume": {
+        "type": "number",
+        "description": "Volume du son (1 = original).",
+        "minimum": 0
+       }
+      },
+      "additionalProperties": false
+     },
+     {
+      "title": "plan titre",
+      "type": "object",
+      "required": [
+       "type"
+      ],
+      "properties": {
+       "type": {
+        "const": "titre"
+       },
+       "debut": {
+        "$ref": "#/$defs/instant"
+       },
+       "duree": {
+        "type": "number",
+        "description": "Durée en secondes.",
+        "exclusiveMinimum": 0
+       },
+       "fin": {
+        "$ref": "#/$defs/instant",
+        "description": "À la place de duree ; avec « sur », c'est la fin de la phrase."
+       },
+       "transition": {
+        "enum": [
+         "coupe",
+         "fondu",
+         "balayage",
+         "flou",
+         "flash",
+         "glisse_gauche",
+         "glisse_droite",
+         "glisse_haut",
+         "volet",
+         "bascule_3d",
+         "filage",
+         "fuite_lumiere"
+        ],
+        "description": "Entrée du plan (coupe par défaut)."
+       },
+       "texte": {
+        "$ref": "#/$defs/texte"
+       },
+       "accents": {
+        "$ref": "#/$defs/accents"
+       },
+       "surtitre": {
+        "$ref": "#/$defs/texte"
+       },
+       "sous_titre": {
+        "$ref": "#/$defs/texte"
+       },
+       "fond_media": {
+        "$ref": "#/$defs/fichier"
+       }
+      },
+      "additionalProperties": false
+     },
+     {
+      "title": "plan citation",
+      "type": "object",
+      "required": [
+       "type"
+      ],
+      "properties": {
+       "type": {
+        "const": "citation"
+       },
+       "debut": {
+        "$ref": "#/$defs/instant"
+       },
+       "duree": {
+        "type": "number",
+        "description": "Durée en secondes.",
+        "exclusiveMinimum": 0
+       },
+       "fin": {
+        "$ref": "#/$defs/instant",
+        "description": "À la place de duree ; avec « sur », c'est la fin de la phrase."
+       },
+       "transition": {
+        "enum": [
+         "coupe",
+         "fondu",
+         "balayage",
+         "flou",
+         "flash",
+         "glisse_gauche",
+         "glisse_droite",
+         "glisse_haut",
+         "volet",
+         "bascule_3d",
+         "filage",
+         "fuite_lumiere"
+        ],
+        "description": "Entrée du plan (coupe par défaut)."
+       },
+       "texte": {
+        "$ref": "#/$defs/texte"
+       },
+       "accents": {
+        "$ref": "#/$defs/accents"
+       },
+       "auteur": {
+        "type": "string",
+        "description": "Auteur réel de la citation."
+       },
+       "fond_media": {
+        "$ref": "#/$defs/fichier"
+       }
+      },
+      "additionalProperties": false
+     },
+     {
+      "title": "plan trois_bandes",
+      "type": "object",
+      "required": [
+       "type",
+       "fichiers"
+      ],
+      "properties": {
+       "type": {
+        "const": "trois_bandes"
+       },
+       "debut": {
+        "$ref": "#/$defs/instant"
+       },
+       "duree": {
+        "type": "number",
+        "description": "Durée en secondes.",
+        "exclusiveMinimum": 0
+       },
+       "fin": {
+        "$ref": "#/$defs/instant",
+        "description": "À la place de duree ; avec « sur », c'est la fin de la phrase."
+       },
+       "transition": {
+        "enum": [
+         "coupe",
+         "fondu",
+         "balayage",
+         "flou",
+         "flash",
+         "glisse_gauche",
+         "glisse_droite",
+         "glisse_haut",
+         "volet",
+         "bascule_3d",
+         "filage",
+         "fuite_lumiere"
+        ],
+        "description": "Entrée du plan (coupe par défaut)."
+       },
+       "fichiers": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "minItems": 2,
+        "maxItems": 3,
+        "description": "Chemin du média, relatif au dossier de la vidéo ou absolu."
+       },
+       "depuis": {
+        "type": "array",
+        "items": {
+         "type": "number"
+        }
+       }
+      },
+      "additionalProperties": false
+     },
+     {
+      "title": "plan mots",
+      "type": "object",
+      "required": [
+       "type"
+      ],
+      "properties": {
+       "type": {
+        "const": "mots"
+       },
+       "debut": {
+        "$ref": "#/$defs/instant"
+       },
+       "duree": {
+        "type": "number",
+        "description": "Durée en secondes.",
+        "exclusiveMinimum": 0
+       },
+       "fin": {
+        "$ref": "#/$defs/instant",
+        "description": "À la place de duree ; avec « sur », c'est la fin de la phrase."
+       },
+       "transition": {
+        "enum": [
+         "coupe",
+         "fondu",
+         "balayage",
+         "flou",
+         "flash",
+         "glisse_gauche",
+         "glisse_droite",
+         "glisse_haut",
+         "volet",
+         "bascule_3d",
+         "filage",
+         "fuite_lumiere"
+        ],
+        "description": "Entrée du plan (coupe par défaut)."
+       },
+       "accents": {
+        "$ref": "#/$defs/accents"
+       },
+       "par_ecran": {
+        "type": "integer",
+        "description": "Mots par écran (3).",
+        "minimum": 1
+       },
+       "max_caracteres": {
+        "type": "integer",
+        "description": "Caractères par écran (18).",
+        "minimum": 4
+       },
+       "fond_media": {
+        "$ref": "#/$defs/fichier"
+       }
+      },
+      "additionalProperties": false
+     },
+     {
+      "title": "plan fin",
+      "type": "object",
+      "required": [
+       "type"
+      ],
+      "properties": {
+       "type": {
+        "const": "fin"
+       },
+       "debut": {
+        "$ref": "#/$defs/instant"
+       },
+       "duree": {
+        "type": "number",
+        "description": "Durée en secondes.",
+        "exclusiveMinimum": 0
+       },
+       "fin": {
+        "$ref": "#/$defs/instant",
+        "description": "À la place de duree ; avec « sur », c'est la fin de la phrase."
+       },
+       "transition": {
+        "enum": [
+         "coupe",
+         "fondu",
+         "balayage",
+         "flou",
+         "flash",
+         "glisse_gauche",
+         "glisse_droite",
+         "glisse_haut",
+         "volet",
+         "bascule_3d",
+         "filage",
+         "fuite_lumiere"
+        ],
+        "description": "Entrée du plan (coupe par défaut)."
+       },
+       "accroche": {
+        "$ref": "#/$defs/texte"
+       },
+       "accroche_accent": {
+        "$ref": "#/$defs/texte"
+       },
+       "chapeau": {
+        "$ref": "#/$defs/texte"
+       },
+       "prix": {
+        "type": "string",
+        "description": "Prix exact du brief, jamais estimé."
+       },
+       "devise": {
+        "type": "string",
+        "description": "FCFA par défaut."
+       },
+       "encadre": {
+        "type": "object",
+        "properties": {
+         "texte": {
+          "$ref": "#/$defs/texte"
+         },
+         "etapes": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          },
+          "maxItems": 4
+         }
+        }
+       },
+       "avantages": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "maxItems": 4
+       },
+       "lieu": {
+        "$ref": "#/$defs/texte"
+       },
+       "image": {
+        "$ref": "#/$defs/fichier"
+       },
+       "bouton": {
+        "type": "string",
+        "description": "Appel à l'action, ex. « Écrivez-nous »."
+       },
+       "telephone": {
+        "type": "string",
+        "description": "Numéro exact ; par défaut celui de la marque."
+       },
+       "logo": {
+        "$ref": "#/$defs/fichier"
+       }
+      },
+      "additionalProperties": false
+     },
+     {
+      "title": "plan motion",
+      "type": "object",
+      "required": [
+       "type",
+       "composant"
+      ],
+      "properties": {
+       "type": {
+        "const": "motion"
+       },
+       "debut": {
+        "$ref": "#/$defs/instant"
+       },
+       "duree": {
+        "type": "number",
+        "description": "Durée en secondes.",
+        "exclusiveMinimum": 0
+       },
+       "fin": {
+        "$ref": "#/$defs/instant",
+        "description": "À la place de duree ; avec « sur », c'est la fin de la phrase."
+       },
+       "transition": {
+        "enum": [
+         "coupe",
+         "fondu",
+         "balayage",
+         "flou",
+         "flash",
+         "glisse_gauche",
+         "glisse_droite",
+         "glisse_haut",
+         "volet",
+         "bascule_3d",
+         "filage",
+         "fuite_lumiere"
+        ],
+        "description": "Entrée du plan (coupe par défaut)."
+       },
+       "composant": {
+        "$ref": "#/$defs/composant"
+       },
+       "props": {
+        "type": "object",
+        "description": "Réglages du composant (voir guide)."
+       },
+       "fond_media": {
+        "$ref": "#/$defs/fichier"
+       },
+       "voile": {
+        "type": "boolean",
+        "description": "Assombrir le fond média."
+       },
+       "fond": {
+        "enum": [
+         "transparent"
+        ],
+        "description": "Laisser voir ce qui est dessous."
+       }
+      },
+      "additionalProperties": false
+     },
+     {
+      "title": "plan image",
+      "type": "object",
+      "required": [
+       "type",
+       "fichier"
+      ],
+      "properties": {
+       "type": {
+        "const": "image"
+       },
+       "debut": {
+        "$ref": "#/$defs/instant"
+       },
+       "duree": {
+        "type": "number",
+        "description": "Durée en secondes.",
+        "exclusiveMinimum": 0
+       },
+       "fin": {
+        "$ref": "#/$defs/instant",
+        "description": "À la place de duree ; avec « sur », c'est la fin de la phrase."
+       },
+       "transition": {
+        "enum": [
+         "coupe",
+         "fondu",
+         "balayage",
+         "flou",
+         "flash",
+         "glisse_gauche",
+         "glisse_droite",
+         "glisse_haut",
+         "volet",
+         "bascule_3d",
+         "filage",
+         "fuite_lumiere"
+        ],
+        "description": "Entrée du plan (coupe par défaut)."
+       },
+       "fichier": {
+        "$ref": "#/$defs/fichier"
+       },
+       "depuis": {
+        "type": "number",
+        "description": "Point d'entrée dans la source (s).",
+        "minimum": 0
+       },
+       "zoom": {
+        "enum": [
+         "avant",
+         "arriere",
+         "aucun"
+        ],
+        "description": "Zoom lent (ignoré si camera)."
+       },
+       "camera": {
+        "$ref": "#/$defs/camera"
+       },
+       "optique": {
+        "$ref": "#/$defs/optique"
+       },
+       "cadrage": {
+        "type": "string",
+        "description": "Point d'intérêt CSS, ex. « 50% 35% »."
+       },
+       "ajustement": {
+        "enum": [
+         "contenir"
+        ],
+        "description": "Montrer l'image entière (bandes de fond)."
+       },
+       "son": {
+        "type": "boolean",
+        "description": "Garder le son de la source."
+       },
+       "volume": {
+        "type": "number",
+        "description": "Volume du son (1 = original).",
+        "minimum": 0
+       }
+      },
+      "additionalProperties": false
+     }
+    ]
+   }
+  },
+  "calques": {
+   "type": "array",
+   "description": "Incrustations flottantes par-dessus les plans.",
+   "items": {
+    "oneOf": [
+     {
+      "title": "calque appel",
+      "type": "object",
+      "required": [
+       "type"
+      ],
+      "properties": {
+       "type": {
+        "const": "appel"
+       },
+       "debut": {
+        "$ref": "#/$defs/instant"
+       },
+       "duree": {
+        "type": "number",
+        "description": "Durée en secondes.",
+        "exclusiveMinimum": 0
+       },
+       "fin": {
+        "$ref": "#/$defs/instant",
+        "description": "À la place de duree ; avec « sur », c'est la fin de la phrase."
+       },
+       "position": {
+        "enum": [
+         "haut",
+         "haut_gauche",
+         "haut_droite",
+         "centre",
+         "gauche",
+         "droite",
+         "bas",
+         "bas_gauche",
+         "bas_droite"
+        ],
+        "description": "Place à l'écran, dans les marges sûres."
+       },
+       "nom": {
+        "$ref": "#/$defs/texte"
+       },
+       "sous_titre": {
+        "$ref": "#/$defs/texte"
+       },
+       "photo": {
+        "$ref": "#/$defs/fichier"
+       }
+      },
+      "additionalProperties": false
+     },
+     {
+      "title": "calque notification",
+      "type": "object",
+      "required": [
+       "type"
+      ],
+      "properties": {
+       "type": {
+        "const": "notification"
+       },
+       "debut": {
+        "$ref": "#/$defs/instant"
+       },
+       "duree": {
+        "type": "number",
+        "description": "Durée en secondes.",
+        "exclusiveMinimum": 0
+       },
+       "fin": {
+        "$ref": "#/$defs/instant",
+        "description": "À la place de duree ; avec « sur », c'est la fin de la phrase."
+       },
+       "position": {
+        "enum": [
+         "haut",
+         "haut_gauche",
+         "haut_droite",
+         "centre",
+         "gauche",
+         "droite",
+         "bas",
+         "bas_gauche",
+         "bas_droite"
+        ],
+        "description": "Place à l'écran, dans les marges sûres."
+       },
+       "application": {
+        "$ref": "#/$defs/texte"
+       },
+       "titre": {
+        "$ref": "#/$defs/texte"
+       },
+       "message": {
+        "$ref": "#/$defs/texte"
+       },
+       "heure": {
+        "type": "string",
+        "description": "ex. 09:41"
+       },
+       "image": {
+        "$ref": "#/$defs/fichier"
+       }
+      },
+      "additionalProperties": false
+     },
+     {
+      "title": "calque vignette",
+      "type": "object",
+      "required": [
+       "type",
+       "fichier"
+      ],
+      "properties": {
+       "type": {
+        "const": "vignette"
+       },
+       "debut": {
+        "$ref": "#/$defs/instant"
+       },
+       "duree": {
+        "type": "number",
+        "description": "Durée en secondes.",
+        "exclusiveMinimum": 0
+       },
+       "fin": {
+        "$ref": "#/$defs/instant",
+        "description": "À la place de duree ; avec « sur », c'est la fin de la phrase."
+       },
+       "position": {
+        "enum": [
+         "haut",
+         "haut_gauche",
+         "haut_droite",
+         "centre",
+         "gauche",
+         "droite",
+         "bas",
+         "bas_gauche",
+         "bas_droite"
+        ],
+        "description": "Place à l'écran, dans les marges sûres."
+       },
+       "fichier": {
+        "$ref": "#/$defs/fichier"
+       },
+       "largeur": {
+        "type": "number",
+        "description": "Part de la largeur de l'écran (0.36).",
+        "exclusiveMinimum": 0,
+        "maximum": 1
+       },
+       "depuis": {
+        "type": "number",
+        "description": "Point d'entrée (s).",
+        "minimum": 0
+       },
+       "son": {
+        "type": "boolean",
+        "description": "Garder le son."
+       }
+      },
+      "additionalProperties": false
+     },
+     {
+      "title": "calque badge",
+      "type": "object",
+      "required": [
+       "type"
+      ],
+      "properties": {
+       "type": {
+        "const": "badge"
+       },
+       "debut": {
+        "$ref": "#/$defs/instant"
+       },
+       "duree": {
+        "type": "number",
+        "description": "Durée en secondes.",
+        "exclusiveMinimum": 0
+       },
+       "fin": {
+        "$ref": "#/$defs/instant",
+        "description": "À la place de duree ; avec « sur », c'est la fin de la phrase."
+       },
+       "position": {
+        "enum": [
+         "haut",
+         "haut_gauche",
+         "haut_droite",
+         "centre",
+         "gauche",
+         "droite",
+         "bas",
+         "bas_gauche",
+         "bas_droite"
+        ],
+        "description": "Place à l'écran, dans les marges sûres."
+       },
+       "texte": {
+        "$ref": "#/$defs/texte"
+       }
+      },
+      "additionalProperties": false
+     },
+     {
+      "title": "calque texte",
+      "type": "object",
+      "required": [
+       "type"
+      ],
+      "properties": {
+       "type": {
+        "const": "texte"
+       },
+       "debut": {
+        "$ref": "#/$defs/instant"
+       },
+       "duree": {
+        "type": "number",
+        "description": "Durée en secondes.",
+        "exclusiveMinimum": 0
+       },
+       "fin": {
+        "$ref": "#/$defs/instant",
+        "description": "À la place de duree ; avec « sur », c'est la fin de la phrase."
+       },
+       "position": {
+        "enum": [
+         "haut",
+         "haut_gauche",
+         "haut_droite",
+         "centre",
+         "gauche",
+         "droite",
+         "bas",
+         "bas_gauche",
+         "bas_droite"
+        ],
+        "description": "Place à l'écran, dans les marges sûres."
+       },
+       "texte": {
+        "$ref": "#/$defs/texte"
+       },
+       "accents": {
+        "$ref": "#/$defs/accents"
+       },
+       "taille": {
+        "type": "number",
+        "description": "Taille en pixels.",
+        "exclusiveMinimum": 0
+       }
+      },
+      "additionalProperties": false
+     },
+     {
+      "title": "calque decoupe",
+      "type": "object",
+      "required": [
+       "type",
+       "fichier"
+      ],
+      "properties": {
+       "type": {
+        "const": "decoupe"
+       },
+       "debut": {
+        "$ref": "#/$defs/instant"
+       },
+       "duree": {
+        "type": "number",
+        "description": "Durée en secondes.",
+        "exclusiveMinimum": 0
+       },
+       "fin": {
+        "$ref": "#/$defs/instant",
+        "description": "À la place de duree ; avec « sur », c'est la fin de la phrase."
+       },
+       "position": {
+        "enum": [
+         "haut",
+         "haut_gauche",
+         "haut_droite",
+         "centre",
+         "gauche",
+         "droite",
+         "bas",
+         "bas_gauche",
+         "bas_droite"
+        ],
+        "description": "Place à l'écran, dans les marges sûres."
+       },
+       "fichier": {
+        "type": "string",
+        "description": "PNG issu de « detourer »."
+       },
+       "largeur": {
+        "type": "number",
+        "description": "Largeur en pixels.",
+        "exclusiveMinimum": 0
+       }
+      },
+      "additionalProperties": false
+     },
+     {
+      "title": "calque motion",
+      "type": "object",
+      "required": [
+       "type",
+       "composant"
+      ],
+      "properties": {
+       "type": {
+        "const": "motion"
+       },
+       "debut": {
+        "$ref": "#/$defs/instant"
+       },
+       "duree": {
+        "type": "number",
+        "description": "Durée en secondes.",
+        "exclusiveMinimum": 0
+       },
+       "fin": {
+        "$ref": "#/$defs/instant",
+        "description": "À la place de duree ; avec « sur », c'est la fin de la phrase."
+       },
+       "position": {
+        "enum": [
+         "haut",
+         "haut_gauche",
+         "haut_droite",
+         "centre",
+         "gauche",
+         "droite",
+         "bas",
+         "bas_gauche",
+         "bas_droite"
+        ],
+        "description": "Place à l'écran, dans les marges sûres."
+       },
+       "composant": {
+        "$ref": "#/$defs/composant"
+       },
+       "props": {
+        "type": "object",
+        "description": "Réglages du composant."
+       },
+       "masquer_sous_titres": {
+        "type": "boolean",
+        "description": "Masquer les sous-titres pendant le calque (true)."
+       }
+      },
+      "additionalProperties": false
+     }
+    ]
+   }
+  },
+  "habillage": {
+   "type": "object",
+   "additionalProperties": false,
+   "description": "Éléments permanents, masqués pendant la carte de fin.",
+   "properties": {
+    "filigrane": {
+     "description": "true ou réglages.",
+     "oneOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "object",
+       "properties": {
+        "texte": {
+         "$ref": "#/$defs/texte"
+        },
+        "logo": {
+         "$ref": "#/$defs/fichier"
+        },
+        "position": {
+         "enum": [
+          "haut_droite",
+          "haut_gauche"
+         ],
+         "description": "Coin."
+        },
+        "opacite": {
+         "type": "number",
+         "description": "0 à 1.",
+         "minimum": 0,
+         "maximum": 1
+        }
+       }
+      }
+     ]
+    },
+    "cadre_rec": {
+     "oneOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "object",
+       "properties": {
+        "texte": {
+         "$ref": "#/$defs/texte"
+        }
+       }
+      }
+     ]
+    },
+    "cadre_image": {
+     "type": "string",
+     "description": "PNG transparent plein écran."
+    },
+    "contact": {
+     "oneOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "object",
+       "properties": {
+        "etiquette": {
+         "$ref": "#/$defs/texte"
+        },
+        "numero": {
+         "type": "string",
+         "description": "Numéro exact ; par défaut celui de la marque."
+        }
+       }
+      }
+     ]
+    },
+    "progression": {
+     "type": "boolean",
+     "description": "Barre de progression."
+    }
+   }
+  },
+  "sous_titres": {
+   "description": "false pour aucun ; absent = style de la marque.",
+   "oneOf": [
+    {
+     "const": false
+    },
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "properties": {
+      "actif": {
+       "type": "boolean",
+       "description": "false pour aucun."
+      },
+      "style": {
+       "enum": [
+        "progressif",
+        "boite",
+        "couleur"
+       ],
+       "description": "Style karaoké."
+      },
+      "position": {
+       "enum": [
+        "haut",
+        "milieu",
+        "bas"
+       ],
+       "description": "Bande verticale."
+      },
+      "taille": {
+       "type": "number",
+       "description": "Taille en pixels (60).",
+       "exclusiveMinimum": 0
+      },
+      "majuscules": {
+       "type": "boolean",
+       "description": "Tout en majuscules (true)."
+      },
+      "max_caracteres": {
+       "type": "integer",
+       "description": "Caractères par ligne (20).",
+       "minimum": 8
+      },
+      "masquer_pendant": {
+       "type": "array",
+       "items": {
+        "enum": [
+         "citation",
+         "fin",
+         "image",
+         "motion",
+         "mots",
+         "titre",
+         "trois_bandes",
+         "video"
+        ]
+       },
+       "description": "Types de plans sans sous-titres."
+      }
+     }
+    }
+   ]
+  },
+  "musique": {
+   "type": "object",
+   "required": [
+    "fichier"
+   ],
+   "description": "Musique de fond, bouclée et baissée sous la voix.",
+   "properties": {
+    "fichier": {
+     "$ref": "#/$defs/fichier"
+    },
+    "volume": {
+     "type": "number",
+     "description": "0 à 1 (0.5).",
+     "minimum": 0
+    },
+    "sous_voix": {
+     "type": "boolean",
+     "description": "Baisser sous la voix (true)."
+    },
+    "depuis": {
+     "type": "number",
+     "description": "Point d'entrée dans la musique (s).",
+     "minimum": 0
+    }
+   }
+  },
+  "sons": {
+   "type": "array",
+   "description": "Bruitages.",
+   "items": {
+    "type": "object",
+    "required": [
+     "fichier"
+    ],
+    "description": "Bruitage.",
+    "properties": {
+     "fichier": {
+      "$ref": "#/$defs/fichier"
+     },
+     "a": {
+      "$ref": "#/$defs/instant"
+     },
+     "volume": {
+      "type": "number",
+      "description": "Volume (1).",
+      "minimum": 0
+     }
+    }
+   }
+  },
+  "duree": {
+   "type": "number",
+   "description": "Force la durée totale (s).",
+   "minimum": 0.5,
+   "maximum": 900
+  }
+ }
+}

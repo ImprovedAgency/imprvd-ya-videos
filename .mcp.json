@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "imprvd": { "command": "python", "args": ["${CLAUDE_PLUGIN_ROOT:-.}/serveur_mcp/serveur.py"] }
+  }
+}

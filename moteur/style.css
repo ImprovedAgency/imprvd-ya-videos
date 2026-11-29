@@ -1,0 +1,109 @@
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--fond);overflow:hidden}
+#root{position:relative;width:100%;height:100%;overflow:hidden;background:var(--fond);color:var(--texte);font-family:var(--police-texte)}
+.couche,.mo-plein{position:absolute;inset:0;width:100%;height:100%}
+.enveloppe{position:absolute;inset:0;overflow:hidden}
+.enveloppe video,.enveloppe img,.media{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.flash{position:absolute;inset:0;background:#fff;opacity:0}
+.voile{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.15),rgba(0,0,0,.62))}
+.dedans{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.fond-marque{background:var(--fond)}
+
+/* cartes titre et citations */
+.surtitre{font:700 34px var(--police-texte);letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin-bottom:28px}
+.gros-titre{font:900 104px/1.04 var(--police-titre);letter-spacing:-.02em;max-width:100%;overflow-wrap:break-word}
+.gros-titre .acc,.citation .acc{color:var(--accent)}
+.mot-geant{display:inline-block;margin:0 .1em}
+.sous-titre-carte{font:500 40px/1.4 var(--police-texte);margin-top:34px;opacity:.85}
+.guillemet{font:900 190px/.7 var(--police-titre);color:var(--accent)}
+.citation{font:700 66px/1.24 var(--police-titre);margin-top:20px}
+.sur-media{color:#fff;text-shadow:0 4px 26px rgba(0,0,0,.65)}
+.sur-media .mot-geant.acc,.sur-media .gros-titre .acc,.sur-media .citation .acc{color:var(--accent2)}
+.auteur{font:700 34px var(--police-texte);margin-top:40px;letter-spacing:.06em}
+
+/* trois bandes */
+.bandes{position:absolute;inset:0;display:flex;gap:8px;background:var(--fond)}
+.bande{position:relative;flex:1;overflow:hidden}
+
+/* carte de fin */
+.fin{position:absolute;inset:0;background:var(--fond);overflow:hidden}
+.fin-pied{position:absolute;left:0;right:0;bottom:0;height:34%}
+.fin-pied img{width:100%;height:100%;object-fit:cover;-webkit-mask-image:linear-gradient(180deg,transparent,#000 28%);mask-image:linear-gradient(180deg,transparent,#000 28%)}
+.fin-corps{position:absolute;left:70px;right:70px;top:90px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:26px}
+.fin-logo{height:120px;max-width:70%;object-fit:contain}
+.fin-nom{font:900 58px var(--police-titre);color:var(--accent);letter-spacing:-.02em}
+.fin-accroche{font:900 70px/1.08 var(--police-titre);text-transform:uppercase;margin-top:20px}
+.fin-accroche span{color:var(--accent)}
+.fin-chapeau{font:700 34px var(--police-texte);text-transform:uppercase;letter-spacing:.04em}
+.fin-prix{font:900 148px/1 var(--police-titre);color:var(--accent);white-space:nowrap;letter-spacing:-.03em}
+.fin-devise{font:900 62px/1 var(--police-titre);margin-top:-12px}
+.fin-encadre{border:2px solid rgba(128,128,128,.35);border-radius:22px;padding:24px 36px;width:100%}
+.fin-encadre strong{display:block;font:900 40px var(--police-titre);text-transform:uppercase}
+.fin-etapes{display:flex;justify-content:space-around;margin-top:20px;gap:14px;font:700 28px var(--police-texte);text-transform:uppercase}
+.fin-etapes div::before{content:"✓";display:block;margin:0 auto 8px;width:38px;height:38px;line-height:38px;border-radius:50%;background:var(--accent);color:var(--sur-accent)}
+.fin-avantages{display:flex;gap:18px;width:100%;justify-content:center}
+.fin-avantages div{flex:1;font:700 28px/1.3 var(--police-texte);text-transform:uppercase;border-top:5px solid var(--accent);padding-top:14px}
+.fin-lieu{font:700 32px var(--police-texte);text-transform:uppercase}
+.fin-bas{position:absolute;left:90px;right:90px;bottom:130px;display:flex;justify-content:center}
+.fin-bouton{display:flex;flex-direction:column;align-items:center;background:var(--accent);color:var(--sur-accent);border-radius:80px;padding:24px 62px;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.fin-bouton small{font:700 28px var(--police-texte);text-transform:uppercase}
+.fin-bouton b{font:900 52px var(--police-titre);white-space:nowrap}
+
+/* calques */
+.place{position:absolute;display:flex}
+.appel{width:700px;border-radius:52px;padding:44px 40px 36px;background:rgba(28,30,36,.88);color:#fff;box-shadow:0 40px 100px rgba(0,0,0,.5);text-align:center;font-family:'Inter',sans-serif}
+.appel-photo{width:170px;height:170px;border-radius:50%;margin:0 auto 22px;object-fit:cover;display:flex;align-items:center;justify-content:center;background:#8E8E93;font:700 76px 'Inter',sans-serif}
+.appel b{display:block;font-size:54px;font-weight:700}
+.appel small{display:block;font-size:30px;opacity:.7;margin-top:8px}
+.appel-actions{display:flex;justify-content:space-around;margin-top:42px}
+.appel-actions div{display:flex;flex-direction:column;align-items:center;gap:12px;font:500 28px 'Inter',sans-serif}
+.rond{width:116px;height:116px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.rond.non{background:#FF3B30}.rond.oui{background:#34C759}
+.rond svg{width:58px;height:58px;fill:#fff}
+.rond.non svg{rotate:135deg}
+.notif{width:880px;display:flex;gap:26px;align-items:center;padding:30px 34px;border-radius:40px;background:rgba(248,248,250,.95);color:#111;box-shadow:0 26px 70px rgba(0,0,0,.38);font-family:'Inter',sans-serif}
+.notif-icone{flex:none;width:96px;height:96px;border-radius:24px;background:var(--accent);color:var(--sur-accent);display:flex;align-items:center;justify-content:center;font:900 46px 'Inter',sans-serif;overflow:hidden}
+.notif-icone img{width:100%;height:100%;object-fit:cover}
+.notif-texte{flex:1;min-width:0}
+.notif-tete{display:flex;justify-content:space-between;font-size:28px;color:#555;text-transform:uppercase}
+.notif-texte b{display:block;font-size:36px;font-weight:700;margin-top:4px}
+.notif-texte p{font-size:32px;line-height:1.35}
+.vignette{position:relative;overflow:hidden;border-radius:34px;border:6px solid #fff;box-shadow:0 30px 80px rgba(0,0,0,.5);background:#000}
+.badge{display:flex;align-items:center;gap:16px;padding:20px 38px;border-radius:60px;background:rgba(12,12,14,.5);border:2px solid rgba(255,255,255,.55);backdrop-filter:blur(18px);color:#fff;font:700 40px var(--police-texte);text-shadow:0 2px 14px rgba(0,0,0,.55);max-width:100%}
+.texte-libre{font:900 74px/1.1 var(--police-titre);color:#fff;text-align:center;text-shadow:0 5px 26px rgba(0,0,0,.7);max-width:100%}
+.decoupe img{display:block;max-width:100%;height:auto;filter:drop-shadow(0 22px 34px rgba(0,0,0,.45))}
+
+/* habillage permanent */
+.filigrane{display:flex;align-items:center}
+.filigrane img{height:86px;max-width:300px;object-fit:contain}
+.filigrane span{font:900 34px var(--police-titre);color:#fff;background:rgba(0,0,0,.55);padding:8px 20px;border-radius:999px}
+.contact{display:flex;align-items:center;gap:20px;padding:16px 34px 16px 18px;border-radius:70px;background:rgba(0,0,0,.72);color:#fff}
+.contact-fleche{width:70px;height:70px;border-radius:50%;background:var(--accent);color:var(--sur-accent);display:flex;align-items:center;justify-content:center;font:900 38px 'Inter',sans-serif}
+.contact small{display:block;font:700 28px var(--police-texte);color:#fff;opacity:.92}
+.contact b{display:block;font:900 40px var(--police-titre);white-space:nowrap}
+.rec{position:absolute;border:3px solid rgba(255,255,255,.6);border-radius:30px}
+.rec-etat{position:absolute;left:30px;top:26px;display:flex;align-items:center;gap:14px;font:700 34px 'Inter',sans-serif;color:#fff;text-shadow:0 2px 10px #000}
+.rec-etat i{width:26px;height:26px;border-radius:50%;background:#FF2D20;display:block}
+.rec-pile{position:absolute;right:34px;top:30px;width:74px;height:34px;border:3px solid #fff;border-radius:8px;padding:4px}
+.rec-pile i{display:block;width:70%;height:100%;background:#fff;border-radius:2px}
+.progression{position:absolute;left:0;top:0;height:10px;width:100%;background:var(--accent);transform-origin:0 50%}
+
+/* sous-titres */
+.legende{position:absolute;display:flex;justify-content:center;align-items:center}
+.legende p{text-align:center;font-family:var(--police-titre);font-weight:900;line-height:1.3;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.35),0 0 18px rgba(0,0,0,.75);paint-order:stroke fill;-webkit-text-stroke:7px rgba(0,0,0,.72)}
+.legende span{display:inline-block;margin:0 .12em;padding:0 .12em;border-radius:.18em}
+
+/* composants motion */
+.mo-compteur{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.mo-nombre{font:900 78px var(--police-titre);color:var(--sur-accent);background:var(--accent);padding:22px 38px;border-radius:30px;box-shadow:0 22px 60px rgba(0,0,0,.45);white-space:nowrap;font-variant-numeric:tabular-nums}
+.mo-legende{font:700 32px var(--police-texte);margin-top:18px;padding:10px 24px;border-radius:16px;background:rgba(0,0,0,.68);color:#fff;text-transform:uppercase}
+.mo-titre{position:absolute;left:70px;right:70px;top:0;bottom:0;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;column-gap:.28em;font:900 100px/1.12 var(--police-titre);text-align:center}
+.mo-mot{display:inline-block}.mo-accent{color:var(--accent)}
+.mo-chemin{fill:none;stroke:var(--accent);stroke-linecap:round;stroke-linejoin:round}
+.mo-point{fill:#fff;stroke:var(--accent);stroke-width:8}
+.mo-repere{position:absolute;padding:18px 34px;border-radius:18px;background:var(--accent);color:var(--sur-accent);font:900 40px var(--police-titre);white-space:nowrap}
+.mo-particule{position:absolute;left:0;top:0;border-radius:50%;background:var(--accent)}
+.mo-eclat{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.mo-eclat svg{position:absolute}
+.mo-etoile{fill:var(--accent)}
+.mo-eclat-texte{position:relative;font:900 58px var(--police-titre);color:var(--sur-accent);text-align:center;max-width:290px}

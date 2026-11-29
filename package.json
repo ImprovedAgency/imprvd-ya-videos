@@ -1,0 +1,28 @@
+{
+  "name": "imprvd-ya-videos",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Montage vid\u00c3\u00a9o en code, motion design et studio IA",
+  "license": "MIT",
+  "scripts": {
+    "motion": "node scripts/construire-motion.mjs",
+    "test:motion": "node tests/test_motion.mjs"
+  },
+  "dependencies": {
+    "@fontsource/inter": "^5",
+    "@fontsource/jetbrains-mono": "^5",
+    "@fontsource/montserrat": "^5",
+    "@fontsource/outfit": "^5",
+    "@fontsource/playfair-display": "^5",
+    "@remotion/noise": "4.0.547",
+    "@remotion/paths": "4.0.547",
+    "@remotion/shapes": "4.0.547",
+    "esbuild": "^0.25.0",
+    "gsap": "^3.13.0",
+    "hyperframes": "0.9.99",
+    "react": "^19",
+    "react-dom": "^19",
+    "remotion": "4.0.547"
+  },
+  "type": "module"
+}

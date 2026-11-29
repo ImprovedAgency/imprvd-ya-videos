@@ -1,0 +1,10 @@
+{
+  "nom": "Domaine Exemple",
+  "couleurs": { "fond": "#FAF8F5", "texte": "#141414", "accent": "#E8381B", "accent2": "#F2A900", "sur_accent": "#FFFFFF" },
+  "polices": { "titre": "Montserrat", "texte": "Inter" },
+  "logo": null,
+  "contact": { "telephone": "+237 6 00 00 00 00", "whatsapp": "600 000 000", "adresse": "" },
+  "slogan": "",
+  "sous_titres": { "style": "progressif", "taille": 62, "position": "haut", "majuscules": true },
+  "vocabulaire": ["Domaine Exemple", "FCFA", "lotissement", "titre foncier"]
+}

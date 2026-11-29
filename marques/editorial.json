@@ -1,0 +1,10 @@
+{
+  "nom": "Éditorial",
+  "couleurs": { "fond": "#3B2311", "texte": "#F7F3EB", "accent": "#E8B966", "accent2": "#FFFFFF", "sur_accent": "#2A180B" },
+  "polices": { "titre": "Playfair Display", "texte": "Inter" },
+  "logo": null,
+  "contact": {},
+  "slogan": "",
+  "sous_titres": { "style": "couleur", "taille": 56, "position": "bas", "majuscules": false },
+  "vocabulaire": ["Douala", "Yaoundé"]
+}

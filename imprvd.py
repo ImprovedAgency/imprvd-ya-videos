@@ -1,0 +1,247 @@
+#!/usr/bin/env python
+"""imprvd-ya-videos : montage vidéo en code, motion design et studio IA.
+
+    python imprvd.py <commande> --help
+"""
+import argparse
+import json
+import pathlib
+import shutil
+import subprocess
+import sys
+
+RACINE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(RACINE))
+
+from moteur import charte  # noqa: E402
+from moteur.commun import Erreur, ecrire_json  # noqa: E402
+
+for flux in (sys.stdout, sys.stderr):
+    flux.reconfigure(encoding="utf-8", errors="replace")
+
+
+def afficher(donnees):
+    print(json.dumps(donnees, ensure_ascii=False, indent=2))
+
+
+def avertir(avis):
+    for a in avis:
+        print(f"  attention : {a}")
+
+
+def cmd_installer(args):
+    for outil in ("node", "npm", "ffmpeg", "ffprobe"):
+        if not shutil.which(outil):
+            raise Erreur(f"{outil} est introuvable. Installe Node.js 22+ et FFmpeg, puis relance.")
+    npm = shutil.which("npm")
+    for etape in ([npm, "install", "--no-audit", "--no-fund"], [npm, "run", "motion"]):
+        if subprocess.run(etape, cwd=RACINE).returncode:
+            raise Erreur("L'installation Node a échoué.")
+    if args.python:
+        subprocess.run([sys.executable, "-m", "pip", "install", "-r", str(RACINE / "requirements.txt")], check=True)
+    print("Installation terminée. Essaie : python imprvd.py nouveau mes-videos/premiere --marque improved")
+
+
+def cmd_nouveau(args):
+    dossier = pathlib.Path(args.dossier).resolve()
+    if (dossier / "montage.json").exists():
+        raise Erreur(f"{dossier} contient déjà un montage.")
+    if args.marque:
+        charte.charger_marque(args.marque, dossier)
+    for sous in ("rushes", "audio", "images"):
+        (dossier / sous).mkdir(parents=True, exist_ok=True)
+    ecrire_json(dossier / "montage.json", {
+        "$schema": (RACINE / "docs" / "montage.schema.json").as_uri(), "titre": dossier.name, "marque": args.marque, "format": args.format, "ips": 30,
+        "plans": [{"type": "titre", "texte": "Votre accroche ici", "accents": ["accroche"], "duree": 2.5},
+                  {"type": "fin", "accroche": "Parlons de", "accroche_accent": "votre projet", "bouton": "Écrivez-nous", "duree": 3.5}],
+    })
+    print(f"Projet créé : {dossier}\nMets tes rushs dans rushes/, puis modifie montage.json.")
+
+
+def cmd_analyser(args):
+    from moteur.commun import EXT_AUDIO, EXT_VIDEO, sonder
+    cible = pathlib.Path(args.chemin)
+    fichiers = [cible] if cible.is_file() else sorted(p for p in cible.iterdir() if p.suffix.lower() in EXT_VIDEO | EXT_AUDIO)
+    if not fichiers:
+        raise Erreur(f"Aucun média trouvé dans {cible}")
+    afficher([{"fichier": f.name, **sonder(f)} for f in fichiers])
+
+
+def cmd_transcrire(args):
+    from outils.transcrire import transcrire
+    vocabulaire = charte.charger_marque(args.marque)["vocabulaire"] if args.marque else []
+    vocabulaire += [v.strip() for v in args.vocabulaire.split(",") if v.strip()]
+    afficher(transcrire(args.source, args.sortie, args.langue, args.modele, vocabulaire))
+
+
+def cmd_derusher(args):
+    from outils.derusher import derusher
+    afficher(derusher(args.source, args.mots, args.sortie, args.blanc_max, args.marge, args.seuil))
+
+
+def cmd_rythme(args):
+    from outils.rythme import rythme
+    afficher(rythme(args.source, args.sortie or str(pathlib.Path(args.source).with_name(pathlib.Path(args.source).stem + ".rythme.json")), args.ecart_min))
+
+
+def cmd_detourer(args):
+    from outils.detourer import detourer
+    afficher(detourer(args.source, args.sortie, args.a, args.mode, args.lisere, args.points))
+
+
+def cmd_monter(args):
+    from moteur.composer import monter
+    montage, avis = monter(args.dossier)
+    avertir(avis)
+    print(f"Composition prête : {montage['dossier'] / 'projet' / 'index.html'} ({montage['duree']:.1f} s, {montage['format']})")
+
+
+def cmd_verifier(args):
+    from moteur.controles import resume
+    from moteur.rendu import verifier
+    avis, _, problemes = verifier(args.dossier, capturer=True)
+    avertir(avis)
+    print("\n".join(resume(problemes)))
+
+
+def cmd_apercu(args):
+    from moteur.rendu import apercu
+    instants = [float(x) for x in args.a.split(",")] if args.a else None
+    from moteur.controles import resume
+    avis, dossier, _, problemes = apercu(args.dossier, instants, capturer=True)
+    avertir(avis)
+    print("\n".join(resume(problemes)))
+    print(f"Aperçus : {dossier} (planche : contact-sheet.jpg)")
+
+
+def cmd_rendre(args):
+    from moteur.rendu import controler, rendre
+    avis, sortie = rendre(args.dossier, args.sortie, args.qualite)
+    avertir(avis)
+    afficher(controler(sortie))
+
+
+def cmd_controler(args):
+    from moteur.rendu import controler, controler_voix
+    rapport = controler(args.video)
+    if args.voix:
+        rapport["voix"] = controler_voix(args.video, args.voix)
+    afficher(rapport)
+
+
+def cmd_livrer(args):
+    from moteur.livraison import livrer
+    afficher(livrer(args.dossier, args.video, args.couverture_a, args.voix))
+
+
+def cmd_decliner(args):
+    from moteur.declinaison import decliner
+    afficher(decliner(args.dossier, args.formats.split(",")))
+
+
+def cmd_publication(args):
+    from outils.publication import verifier_publication
+    texte = pathlib.Path(args.fichier).read_text(encoding="utf-8-sig") if args.fichier else args.texte
+    if not texte:
+        raise Erreur("Donne --texte ou --fichier.")
+    faits = [pathlib.Path(f).read_text(encoding="utf-8-sig") for f in args.faits]
+    afficher(verifier_publication(args.plateforme, texte, faits))
+
+
+def cmd_cle(args):
+    from studio import connexion
+    if args.action == "connecter":
+        afficher(connexion.connecter(args.limite, args.expiration, navigateur=not args.sans_navigateur))
+    elif args.action == "saisir":
+        afficher(connexion.saisir())
+    elif args.action == "etat":
+        afficher(connexion.etat(args.dossier))
+    else:
+        afficher(connexion.oublier())
+
+
+def cmd_schema(args):
+    from moteur import schema
+    print(schema.texte(), end="")
+
+
+def cmd_marques(args):
+    afficher({n: charte.charger_marque(n, args.dossier)["nom"] for n in charte.lister_marques(args.dossier)})
+
+
+def cmd_studio(args):
+    from studio import commandes
+    afficher(commandes.executer(args))
+
+
+def construire_analyseur():
+    p = argparse.ArgumentParser(prog="imprvd", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sous = p.add_subparsers(dest="commande", required=True, metavar="commande")
+
+    def ajouter(nom, fonction, aide):
+        c = sous.add_parser(nom, help=aide, description=aide)
+        c.set_defaults(fonction=fonction)
+        return c
+
+    c = ajouter("installer", cmd_installer, "installe les dépendances et construit la bibliothèque de motion")
+    c.add_argument("--python", action="store_true", help="installe aussi les paquets Python (transcription, détourage)")
+    c = ajouter("nouveau", cmd_nouveau, "crée un dossier de montage")
+    c.add_argument("dossier"); c.add_argument("--marque"); c.add_argument("--format", default="9:16", choices=list(charte.FORMATS))
+    c = ajouter("analyser", cmd_analyser, "décrit un rush ou un dossier de rushs"); c.add_argument("chemin")
+    c = ajouter("transcrire", cmd_transcrire, "transcrit au mot près (français par défaut)")
+    c.add_argument("source"); c.add_argument("--sortie"); c.add_argument("--langue", default="fr")
+    c.add_argument("--modele", default="small", help="small (défaut), medium ou large-v3-turbo (téléchargé au premier usage)"); c.add_argument("--marque"); c.add_argument("--vocabulaire", default="")
+    c = ajouter("derusher", cmd_derusher, "coupe les blancs d'un rush (image et son ensemble)")
+    c.add_argument("source"); c.add_argument("--mots"); c.add_argument("--sortie")
+    c.add_argument("--blanc-max", type=float, default=0.35); c.add_argument("--marge", type=float, default=0.18); c.add_argument("--seuil", default="-34dB")
+    c = ajouter("rythme", cmd_rythme, "détecte les temps d'une musique")
+    c.add_argument("source"); c.add_argument("--sortie"); c.add_argument("--ecart-min", type=float, default=0.32)
+    c = ajouter("detourer", cmd_detourer, "détoure une personne (net, autocollant ou trame journal)")
+    c.add_argument("source"); c.add_argument("--sortie", required=True); c.add_argument("--a", type=float, default=0.0)
+    c.add_argument("--mode", default="trame", choices=["net", "autocollant", "trame"])
+    c.add_argument("--lisere", type=int, default=12); c.add_argument("--points", type=int, default=12)
+    for nom, fonction, aide in (("monter", cmd_monter, "compile montage.json en composition"),
+                                ("verifier", cmd_verifier, "compile puis lance les contrôles HyperFrames")):
+        ajouter(nom, fonction, aide).add_argument("dossier")
+    c = ajouter("apercu", cmd_apercu, "images fixes pour relire le montage"); c.add_argument("dossier"); c.add_argument("--a", help="instants en secondes, ex. 1,4.5,12")
+    c = ajouter("rendre", cmd_rendre, "rend le MP4 final avec mixage")
+    c.add_argument("dossier"); c.add_argument("--sortie"); c.add_argument("--qualite", default="standard", choices=["draft", "standard", "high"])
+    c = ajouter("controler", cmd_controler, "contrôle un MP4 final")
+    c.add_argument("video"); c.add_argument("--voix", metavar="DOSSIER", help="réécoute le MP4 et le compare à la transcription du montage")
+    c = ajouter("livrer", cmd_livrer, "prépare le dossier à envoyer : vidéo, couverture, sous-titres, rapport de contrôle")
+    c.add_argument("dossier"); c.add_argument("--video", help="MP4 à livrer (défaut : le rendu le plus récent)")
+    c.add_argument("--couverture-a", type=float, help="instant de la couverture en secondes (défaut : premier titre)")
+    c.add_argument("--voix", action="store_true", help="réécoute aussi la voix (transcription, plus lent)")
+    c = ajouter("decliner", cmd_decliner, "décline le montage dans d'autres formats (seulement si on le demande)")
+    c.add_argument("dossier"); c.add_argument("--formats", required=True, help="ex. 1:1,16:9")
+    c = ajouter("publication", cmd_publication, "vérifie un texte de publication (longueur, hashtags, appâts, chiffres)")
+    c.add_argument("plateforme", choices=["facebook", "instagram", "linkedin", "tiktok"])
+    c.add_argument("--texte"); c.add_argument("--fichier")
+    c.add_argument("--faits", action="append", default=[], help="brief ou transcription : les chiffres absents sont signalés")
+    c = ajouter("cle", cmd_cle, "connecte OpenRouter sans coller la clé (connecter, saisir, etat, oublier)")
+    c.add_argument("action", choices=["connecter", "saisir", "etat", "oublier"])
+    c.add_argument("--limite", type=float, default=5, help="plafond de dépense de la clé en dollars (5 par défaut, modifiable sur la page)")
+    c.add_argument("--expiration", default="90-days", help="1-day, 7-days, 30-days, 90-days (défaut), 1-year, never")
+    c.add_argument("--sans-navigateur", action="store_true", help="SSH ou conteneur : saisir le code affiché par OpenRouter")
+    c.add_argument("--dossier", help="pour etat : dossier de vidéo qui aurait son propre .env")
+    ajouter("schema", cmd_schema, "affiche le schéma JSON de montage.json (aussi dans docs/montage.schema.json)")
+    ajouter("marques", cmd_marques, "liste les chartes de marque").add_argument("dossier", nargs="?")
+
+    c = ajouter("studio", cmd_studio, "studio IA : réalisation, images, vidéos, voix (OpenRouter)")
+    from studio import commandes
+    commandes.declarer(c)
+    return p
+
+
+def main(argv=None):
+    args = construire_analyseur().parse_args(argv)
+    try:
+        args.fonction(args)
+    except Erreur as e:
+        print(f"Erreur : {e}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
