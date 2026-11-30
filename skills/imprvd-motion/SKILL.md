@@ -11,6 +11,13 @@ Le moteur est à la racine du plugin : deux dossiers au-dessus de ce fichier.
 Dans `montage.json` : `{"type": "motion", "composant": "compteur", "props": {"a": 1000000}, "debut": 4, "duree": 2.5}`,
 en plan ou en calque. Liste et réglages : `<racine>/docs/montage.md`.
 
+Composants : `compteur`, `titre_ressort`, `trace`, `particules`, `eclat`, `lettres` (lettres animées, machine à écrire),
+`terminal` (commandes tapées), `horloge`. Ajouter `"camera": "drone_fpv"` à un plan motion pour le filmer.
+
+## Composant propre à une vidéo
+Pour un gag visuel unique, ne pas toucher à la bibliothèque : écrire `<dossier>/composants.js` avec
+`IMPRVD.composant("nom", (ctx) => (frame) => { ... })` et déclarer `"composants": "composants.js"` dans `montage.json`.
+
 ## Créer un composant
 Ajouter une entrée dans `<racine>/motion/composants.js` :
 

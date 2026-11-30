@@ -107,3 +107,20 @@ html,body{background:var(--fond);overflow:hidden}
 .mo-eclat svg{position:absolute}
 .mo-etoile{fill:var(--accent)}
 .mo-eclat-texte{position:relative;font:900 58px var(--police-titre);color:var(--sur-accent);text-align:center;max-width:290px}
+.mo-lettres{position:absolute;transform:translateY(-50%);display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;column-gap:.3em;row-gap:.05em;font-family:var(--police-titre);font-weight:900;line-height:1.08;color:var(--texte);text-align:center}
+.mo-mot-l{display:inline-flex;white-space:nowrap}.mo-lettre{display:inline-block;will-change:transform}
+.mo-lettres .mo-accent{color:var(--accent)}
+.mo-machine{font-family:'JetBrains Mono',monospace;font-weight:700}
+.mo-curseur{color:var(--accent);font-weight:400}
+.mo-terminal{position:absolute;left:50%;translate:-50% 0;border-radius:28px;background:rgba(10,13,12,.94);border:2px solid rgba(255,255,255,.12);box-shadow:0 40px 120px rgba(0,0,0,.6),0 0 0 1px rgba(0,210,106,.08);overflow:hidden;font-family:'JetBrains Mono',monospace}
+.mo-terminal-barre{display:flex;align-items:center;gap:14px;padding:22px 26px;background:rgba(255,255,255,.05);border-bottom:1px solid rgba(255,255,255,.08)}
+.mo-terminal-barre i{width:22px;height:22px;border-radius:50%;display:block}
+.mo-terminal-barre span{margin-left:14px;font:600 26px 'Inter',sans-serif;color:rgba(255,255,255,.55)}
+.mo-terminal-ecran{position:relative;overflow:hidden;padding:0 34px;margin:24px 0}
+.mo-ligne{white-space:pre;overflow:hidden;text-overflow:ellipsis;line-height:1.5;color:#C9D1CC}
+.mo-invite{color:var(--accent);font-weight:700}
+.mo-commande{color:#F5F7F6;font-weight:700}.mo-ia{color:var(--accent2)}
+.mo-ok{color:#3DDC84}.mo-erreur{color:#FF6B5E}.mo-attention{color:#FFD24D}.mo-note{color:rgba(255,255,255,.45)}
+.mo-horloge{position:absolute;left:0;right:0;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center}
+.mo-chiffres{display:flex;font:700 300px/1 'JetBrains Mono',monospace;color:var(--accent);text-shadow:0 0 40px rgba(0,210,106,.55),0 0 120px rgba(0,210,106,.25);font-variant-numeric:tabular-nums}
+.mo-horloge-legende{margin-top:30px;font:700 44px var(--police-texte);color:var(--texte);opacity:0;letter-spacing:.04em}

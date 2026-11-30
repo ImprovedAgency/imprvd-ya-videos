@@ -70,10 +70,19 @@ def traduire(rapport, montage):
                 trouve = re.search(r'"([^"]{3,})"', f.get("message", ""))
                 texte = trouve.group(1).rstrip(".") if trouve else ""
             element = _element(montage, instant, texte)
-            cle = (code, element, texte[:40])
-            if cle in vus:
-                continue
-            vus.add(cle)
+            if len(texte.strip()) <= 2:
+                # composant animé lettre par lettre : une seule alerte pour tout le texte
+                cle = (code, element, "lettres")
+                if cle in vus:
+                    deja = next(p for p in problemes if (p["code"], p["element"], p.get("_lettres")) == (code, element, True))
+                    deja["texte"] = ((deja["texte"] or "") + texte.strip())[:80]
+                    continue
+                vus.add(cle)
+            else:
+                cle = (code, element, texte[:40])
+                if cle in vus:
+                    continue
+                vus.add(cle)
             probleme, correction = TRADUCTIONS.get(code, (f.get("message", code), f.get("fixHint", "")))
             if "{n}" in correction:
                 n = re.search(r"\(([\d.]+) s here\)", f.get("message", ""))
@@ -82,7 +91,10 @@ def traduire(rapport, montage):
                 "gravite": "erreur" if f.get("severity") == "error" else "attention",
                 "a": round(instant, 2), "element": element, "texte": texte[:80].strip() or None,
                 "probleme": probleme, "correction": correction, "code": code,
+                **({"_lettres": True} if len(texte.strip()) <= 2 else {}),
             })
+    for p in problemes:
+        p.pop("_lettres", None)
     problemes.sort(key=lambda p: (p["gravite"] != "erreur", p["a"]))
     return problemes
 

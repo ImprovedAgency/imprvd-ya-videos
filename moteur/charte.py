@@ -79,7 +79,7 @@ def installer_polices(marque, projet):
     css = []
     destination = projet / "polices"
     destination.mkdir(parents=True, exist_ok=True)
-    for famille in sorted({marque["polices"]["titre"], marque["polices"]["texte"], "Inter"}):
+    for famille in sorted({marque["polices"]["titre"], marque["polices"]["texte"], "Inter", "JetBrains Mono"}):
         if famille not in POLICES:
             raise Erreur(f"Police non livrée : {famille}. Choix : {', '.join(POLICES)}")
         paquet, graisses = POLICES[famille]

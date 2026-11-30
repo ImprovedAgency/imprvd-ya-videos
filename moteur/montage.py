@@ -8,7 +8,7 @@ TYPES_PLANS = {"video", "image", "titre", "citation", "trois_bandes", "fin", "mo
 TYPES_CALQUES = {"appel", "notification", "vignette", "badge", "decoupe", "texte", "motion"}
 DUREE_PAR_DEFAUT = {"fin": 4.5, "titre": 2.5, "citation": 3.5}
 CLES_RACINE = {"titre", "marque", "format", "ips", "mots", "principal", "voix", "plans", "calques", "habillage",
-               "sous_titres", "musique", "sons", "duree", "$schema"}
+               "sous_titres", "musique", "sons", "duree", "$schema", "composants"}
 COMMUNS = {"type", "debut", "duree", "fin"}
 
 
@@ -195,6 +195,10 @@ def charger(dossier):
         if s["debut"] < total:
             s["duree"] = round(min(sonder(s["chemin"])["duree"], total - s["debut"]), 3)
             montage["sons"].append(s)
+
+    composants = brut.get("composants") or []
+    composants = [composants] if isinstance(composants, str) else composants
+    montage["composants"] = [resoudre(c, dossier) for c in composants]
 
     montage["musique"] = None
     if brut.get("musique"):

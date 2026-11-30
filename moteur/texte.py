@@ -21,6 +21,10 @@ def aplatir(transcription):
         mot = str(m.get("w", "")).strip()
         if not mot:
             continue
+        if res and not any(c.isalnum() for c in mot):
+            # ponctuation détachée par Whisper (« pénible » puis « ? ») : rattachée au mot, espace insécable à la française
+            res[-1]["w"] += ("\u00a0" if mot[0] in "?!:;»" else "") + mot
+            continue
         # Whisper coupe « qu'au » en « qu » + « 'au » et « imaginez-vous » en « imaginez » + « -vous » : on recolle.
         colle = res and ((mot[0] in "'’-" and len(mot) > 1) or res[-1]["w"][-1] in "'’") and float(m["s"]) - res[-1]["e"] < 0.6
         if colle:

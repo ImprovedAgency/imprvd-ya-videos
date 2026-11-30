@@ -53,6 +53,8 @@ class Texte(unittest.TestCase):
     def test_recolle_les_mots_coupes_par_whisper(self):
         res = texte.aplatir(mots(("Imaginez", 0, .4), ("-vous", .4, .6), ("qu", .6, .7), ("'au", .7, .9), ("l'", 1, 1.1), ("État", 1.1, 1.5)))
         self.assertEqual([m["w"] for m in res], ["Imaginez-vous", "qu'au", "l'État"])
+        res = texte.aplatir(mots(("pénible", 0, .5), ("?", .5, .6), ("vidéo", 1, 1.4), (".", 1.4, 1.4)))
+        self.assertEqual([m["w"] for m in res], ["pénible\u00a0?", "vidéo."])
 
     def test_sous_titres_sans_chevauchement(self):
         liste = mots(*[(f"mot{i}", i * .3, i * .3 + .25) for i in range(20)])
@@ -191,6 +193,26 @@ class Declinaison(Temporaire):
             decliner(self.dossier, ["9:16"])
         with self.assertRaises(Erreur):
             decliner(self.dossier, ["21:9"])
+
+
+class MotionAvance(Temporaire):
+    def test_camera_sur_motion_et_composants_du_projet(self):
+        (self.dossier / "local.js").write_text("IMPRVD.composant('balle', ({ el }) => (f) => { el.textContent = String(f); });",
+                                               encoding="utf8")
+        ecrire_json(self.dossier / "montage.json", {"composants": "local.js", "plans": [
+            {"type": "motion", "composant": "balle", "duree": 2, "camera": "drone_fpv", "optique": "pellicule"},
+            {"type": "titre", "texte": "Bonjour", "duree": 2, "camera": "zoom_brusque"}]})
+        monter(self.dossier)
+        page = (self.dossier / "projet" / "index.html").read_text(encoding="utf8")
+        self.assertIn('<script src="composants-1.js"></script>', page)
+        self.assertTrue((self.dossier / "projet" / "composants-1.js").is_file())
+        self.assertIn('id="plan0-cam"', page)
+        self.assertIn('"#plan0-cam"', page)
+        self.assertIn('id="plan1-cam"', page)
+        self.assertIn("plan0-optique", page)
+        (self.dossier / "local.js").write_text("IMPRVD.composant('x', () => () => Math.random());", encoding="utf8")
+        with self.assertRaises(Erreur):
+            monter(self.dossier)
 
 
 class Controles(unittest.TestCase):

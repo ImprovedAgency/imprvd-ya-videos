@@ -15,6 +15,10 @@ E = lambda v: html.escape(str(v), quote=True)
 COMBINE = ('<svg viewBox="0 0 24 24"><path d="M6.6 10.8c1.4 2.8 3.8 5.2 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20'
            'c0 .6-.4 1-1 1C10.600 21 3 13.400 3 4c0-.6.4-1 1-1h3.500c.6 0 1 .4 1 1 0 1.3.2 2.500.6 3.600.1.3 0 .7-.2 1z"/></svg>')
 
+# un composant doit donner la même image à chaque rendu : ni horloge, ni hasard, ni réseau
+INTERDITS_MOTION = ("Math.random", "Date.now", "new Date", "performance.now", "requestAnimationFrame", "setTimeout",
+                    "setInterval", "fetch(", "XMLHttpRequest")
+
 POSITIONS = {
     "haut": ("flex-start", "center"), "haut_gauche": ("flex-start", "flex-start"), "haut_droite": ("flex-start", "flex-end"),
     "centre": ("center", "center"), "gauche": ("center", "flex-start"), "droite": ("center", "flex-end"),
@@ -167,6 +171,17 @@ class Compositeur:
             self.clip(f"{ident}-voile", debut, duree, z, '<div class="voile"></div>')
         return True
 
+    def camera_carte(self, ident, p, debut, duree, z, contenu):
+        """Enveloppe le contenu d'une carte pour lui appliquer un mouvement de caméra et un rendu d'image."""
+        if p.get("camera"):
+            cameras.animer(self.tw, f"#{ident}-cam", p["camera"], debut, duree)
+            contenu = f'<div id="{ident}-cam" class="couche" data-layout-allow-overflow>{contenu}</div>'
+        return contenu
+
+    def optique_carte(self, ident, p, debut, duree, z):
+        if p.get("optique"):
+            self.clip(f"{ident}-optique", debut, duree, z, cameras.voiles_html(p["optique"]))
+
     def plan_titre(self, ident, p, debut, duree, z):
         sur_media = self._fond(ident, p, debut, duree, z)
         morceaux = []
@@ -176,16 +191,19 @@ class Compositeur:
         if p.get("sous_titre"):
             morceaux.append(f'<div class="sous-titre-carte">{E(p["sous_titre"])}</div>')
         classe = "couche sur-media" if sur_media else "couche fond-marque"
-        self.clip(ident, debut, duree, z, f'<div id="{ident}-c" class="dedans" style="{self.zone()}">{"".join(morceaux)}</div>', classe)
+        contenu = f'<div id="{ident}-c" class="dedans" style="{self.zone()}">{"".join(morceaux)}</div>'
+        self.clip(ident, debut, duree, z, self.camera_carte(ident, p, debut, duree, z, contenu), classe)
         self.apparition(f"#{ident}-c", debut)
+        self.optique_carte(ident, p, debut, duree, z)
 
     def plan_citation(self, ident, p, debut, duree, z):
         sur_media = self._fond(ident, p, debut, duree, z)
         auteur = f'<div class="auteur">— {E(p["auteur"])}</div>' if p.get("auteur") else ""
         corps = (f'<div id="{ident}-c" class="dedans" style="{self.zone()}"><div class="guillemet">“</div>'
                  f'<div class="citation">{self.accentuer(p.get("texte", ""), p.get("accents"))}</div>{auteur}</div>')
-        self.clip(ident, debut, duree, z, corps, "couche sur-media" if sur_media else "couche fond-marque")
+        self.clip(ident, debut, duree, z, self.camera_carte(ident, p, debut, duree, z, corps), "couche sur-media" if sur_media else "couche fond-marque")
         self.apparition(f"#{ident}-c", debut)
+        self.optique_carte(ident, p, debut, duree, z)
 
     def plan_mots(self, ident, p, debut, duree, z):
         """Très gros mots, chacun apparaissant au moment où il est dit."""
@@ -226,8 +244,10 @@ class Compositeur:
     def plan_motion(self, ident, p, debut, duree, z):
         sur_media = self._fond(ident, p, debut, duree, z, voile=bool(p.get("voile", False)))
         fond = "" if sur_media or p.get("fond") == "transparent" else " fond-marque"
-        self.clip(ident, debut, duree, z, f'<div id="{ident}-mo" class="couche"></div>', "couche" + fond)
+        contenu = self.camera_carte(ident, p, debut, duree, z, f'<div id="{ident}-mo" class="couche"></div>')
+        self.clip(ident, debut, duree, z, contenu, "couche" + fond)
         self.brancher_motion(f"{ident}-mo", p, debut, duree)
+        self.optique_carte(ident, p, debut, duree, z)
 
     def brancher_motion(self, ident, p, debut, duree):
         options = {"nom": p.get("composant", ""), "props": p.get("props", {}), "debut": debut, "duree": duree,
@@ -466,6 +486,16 @@ class Compositeur:
             if not source.is_file():
                 raise Erreur(f"Fichier moteur absent : {source.name}. Lance « python imprvd.py installer ».")
             shutil.copy2(source, self.projet / source.name)
+        locaux = []
+        for n, source in enumerate(self.m.get("composants", [])):
+            code = source.read_text(encoding="utf8")
+            for interdit in INTERDITS_MOTION:
+                if interdit in code:
+                    raise Erreur(f"{source.name} utilise {interdit} : une image doit dépendre uniquement de « frame » "
+                                 "(utiliser IMPRVD.graine pour le hasard).")
+            nom = f"composants-{n + 1}.js"
+            (self.projet / nom).write_text(code, encoding="utf8")
+            locaux.append(f'<script src="{nom}"></script>')
         css = (RACINE / "moteur" / "style.css").read_text(encoding="utf8")
         page = f"""<!doctype html>
 <html lang="fr">
@@ -475,6 +505,7 @@ class Compositeur:
 <title>{E(self.m["titre"])}</title>
 <script src="gsap.min.js"></script>
 <script src="imprvd-motion.js"></script>
+{chr(10).join(locaux)}
 <style>
 {polices}
 {charte.variables_css(self.marque)}

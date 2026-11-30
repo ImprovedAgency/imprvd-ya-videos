@@ -94,14 +94,19 @@
    "$ref": "#/$defs/optique"
   },
   "composant": {
-   "enum": [
+   "type": "string",
+   "minLength": 1,
+   "examples": [
     "compteur",
     "titre_ressort",
     "trace",
     "particules",
-    "eclat"
+    "eclat",
+    "lettres",
+    "terminal",
+    "horloge"
    ],
-   "description": "Composant animé (props : voir le guide)."
+   "description": "Composant de la bibliothèque (compteur, titre_ressort, trace, particules, eclat, lettres, terminal, horloge) ou déclaré par un fichier de la clé racine « composants » (props : voir le guide)."
   }
  },
  "additionalProperties": false,
@@ -354,6 +359,12 @@
        },
        "fond_media": {
         "$ref": "#/$defs/fichier"
+       },
+       "camera": {
+        "$ref": "#/$defs/camera"
+       },
+       "optique": {
+        "$ref": "#/$defs/optique"
        }
       },
       "additionalProperties": false
@@ -409,6 +420,12 @@
        },
        "fond_media": {
         "$ref": "#/$defs/fichier"
+       },
+       "camera": {
+        "$ref": "#/$defs/camera"
+       },
+       "optique": {
+        "$ref": "#/$defs/optique"
        }
       },
       "additionalProperties": false
@@ -673,6 +690,12 @@
        "props": {
         "type": "object",
         "description": "Réglages du composant (voir guide)."
+       },
+       "camera": {
+        "$ref": "#/$defs/camera"
+       },
+       "optique": {
+        "$ref": "#/$defs/optique"
        },
        "fond_media": {
         "$ref": "#/$defs/fichier"
@@ -1338,6 +1361,20 @@
    "description": "Force la durée totale (s).",
    "minimum": 0.5,
    "maximum": 900
+  },
+  "composants": {
+   "description": "Fichier(s) JS du projet qui déclarent des composants motion avec IMPRVD.composant(nom, fabrique) ; déterministes (ni horloge ni hasard).",
+   "oneOf": [
+    {
+     "type": "string"
+    },
+    {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    }
+   ]
   }
  }
 }

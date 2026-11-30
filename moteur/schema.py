@@ -10,7 +10,7 @@ from . import cameras, charte
 from .composer import POSITIONS
 from .montage import TYPES_CALQUES, TYPES_PLANS
 
-COMPOSANTS = ("compteur", "titre_ressort", "trace", "particules", "eclat")
+COMPOSANTS = ("compteur", "titre_ressort", "trace", "particules", "eclat", "lettres", "terminal", "horloge")
 FICHIER = "Chemin du média, relatif au dossier de la vidéo ou absolu."
 
 
@@ -44,7 +44,9 @@ DEFS = {
     "fichier": _s("string", "Chemin du média, relatif au dossier de la vidéo ou absolu."),
     "camera": _enum(cameras.CAMERAS, "Mouvement simulé sur le cadrage (pas de vraie 3D)."),
     "optique": REF("optique"),
-    "composant": _enum(COMPOSANTS, "Composant animé (props : voir le guide)."),
+    "composant": {"type": "string", "minLength": 1, "examples": list(COMPOSANTS),
+                  "description": "Composant de la bibliothèque (" + ", ".join(COMPOSANTS) + ") ou déclaré par un fichier "
+                                 "de la clé racine « composants » (props : voir le guide)."},
 }
 INSTANT, TEXTE, ACCENTS = REF("instant"), REF("texte"), REF("accents")
 MINUTAGE = {
@@ -61,8 +63,10 @@ CHAMPS_PLANS = {
               "cadrage": _s("string", "Point d'intérêt CSS, ex. « 50% 35% »."),
               "ajustement": _enum(["contenir"], "Montrer l'image entière (bandes de fond)."),
               "son": _s("boolean", "Garder le son de la source."), "volume": _s("number", "Volume du son (1 = original).", minimum=0)},
-    "titre": {"texte": TEXTE, "accents": ACCENTS, "surtitre": TEXTE, "sous_titre": TEXTE, "fond_media": REF("fichier")},
-    "citation": {"texte": TEXTE, "accents": ACCENTS, "auteur": _s("string", "Auteur réel de la citation."), "fond_media": REF("fichier")},
+    "titre": {"texte": TEXTE, "accents": ACCENTS, "surtitre": TEXTE, "sous_titre": TEXTE, "fond_media": REF("fichier"),
+              "camera": REF("camera"), "optique": REF("optique")},
+    "citation": {"texte": TEXTE, "accents": ACCENTS, "auteur": _s("string", "Auteur réel de la citation."), "fond_media": REF("fichier"),
+                 "camera": REF("camera"), "optique": REF("optique")},
     "trois_bandes": {"fichiers": {"type": "array", "items": {"type": "string"}, "minItems": 2, "maxItems": 3, "description": FICHIER},
                      "depuis": {"type": "array", "items": {"type": "number"}}},
     "mots": {"accents": ACCENTS, "par_ecran": _s("integer", "Mots par écran (3).", minimum=1),
@@ -74,6 +78,7 @@ CHAMPS_PLANS = {
             "image": REF("fichier"), "bouton": _s("string", "Appel à l'action, ex. « Écrivez-nous »."),
             "telephone": _s("string", "Numéro exact ; par défaut celui de la marque."), "logo": REF("fichier")},
     "motion": {"composant": REF("composant"), "props": _s("object", "Réglages du composant (voir guide)."),
+               "camera": REF("camera"), "optique": REF("optique"),
                "fond_media": REF("fichier"), "voile": _s("boolean", "Assombrir le fond média."),
                "fond": _enum(["transparent"], "Laisser voir ce qui est dessous.")},
 }
@@ -167,6 +172,9 @@ def construire():
             "sons": {"type": "array", "description": "Bruitages.", "items": media("Bruitage.", a=INSTANT,
                      volume=_s("number", "Volume (1).", minimum=0))},
             "duree": _s("number", "Force la durée totale (s).", minimum=0.5, maximum=900),
+            "composants": {"description": "Fichier(s) JS du projet qui déclarent des composants motion avec "
+                           "IMPRVD.composant(nom, fabrique) ; déterministes (ni horloge ni hasard).",
+                           "oneOf": [{"type": "string"}, {"type": "array", "items": {"type": "string"}}]},
         },
     }
 

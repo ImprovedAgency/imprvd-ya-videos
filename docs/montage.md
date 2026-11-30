@@ -90,6 +90,15 @@ Communs : `type`, `debut`, `duree`/`fin`, `position` (`haut`, `haut_gauche`, `ha
 | `trace` | `d` (chemin SVG en pixels du cadre), `epaisseur`, `repere` |
 | `particules` | `nombre`, `vitesse`, `graine` |
 | `eclat` | `texte` |
+| `lettres` | `texte`, `accents`, `taille` (130), `mode` (`ressort`, `chute`, `vague`, `machine`), `haut` (0.45), `sortie` (true), `pas` |
+| `terminal` | `titre`, `lignes: [{texte, type: commande, ia, sortie, ok, erreur, attention, note, a}]`, `vitesse` (32), `haut`, `max_lignes`, `taille` (27) |
+| `horloge` | `heure` (« 01:00 »), `legende`, `haut` |
+
+`camera` et `optique` s'appliquent aussi aux plans `titre`, `citation` et `motion` (zoom, drone, épaule sur du motion design).
+
+Composants du projet : la clé racine `"composants": "composants.js"` charge un fichier du dossier de la vidéo qui déclare
+`IMPRVD.composant("nom", ({ el, props, fps, duree, largeur, hauteur }) => (frame) => { ... })`, avec les mêmes outils
+(`IMPRVD.interpolate`, `spring`, `Easing`, `graine`, `bruit`, `chemins`, `formes`). Horloge, hasard sans graine et réseau sont refusés.
 
 ## Habillage, sous-titres
 
