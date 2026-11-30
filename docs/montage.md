@@ -90,8 +90,8 @@ Communs : `type`, `debut`, `duree`/`fin`, `position` (`haut`, `haut_gauche`, `ha
 | `trace` | `d` (chemin SVG en pixels du cadre), `epaisseur`, `repere` |
 | `particules` | `nombre`, `vitesse`, `graine` |
 | `eclat` | `texte` |
-| `lettres` | `texte`, `accents`, `taille` (130), `mode` (`ressort`, `chute`, `vague`, `machine`), `haut` (0.45), `sortie` (true), `pas` |
-| `terminal` | `titre`, `lignes: [{texte, type: commande, ia, sortie, ok, erreur, attention, note, a}]`, `vitesse` (32), `haut`, `max_lignes`, `taille` (27) |
+| `lettres` | `texte`, `accents`, `taille` (130), `mode` (`ressort`, `chute`, `vague`, `machine`), `haut` (0.45), `sortie` (true), `pas`, `marges` ([gauche, droite]) |
+| `terminal` | `titre`, `lignes: [{texte, type: commande, ia, sortie, ok, erreur, attention, note, a}]`, `vitesse` (32), `haut`, `max_lignes`, `taille` (27), `marges` |
 | `horloge` | `heure` (« 01:00 »), `legende`, `haut` |
 
 `camera` et `optique` s'appliquent aussi aux plans `titre`, `citation` et `motion` (zoom, drone, épaule sur du motion design).
@@ -107,13 +107,14 @@ Composants du projet : la clé racine `"composants": "composants.js"` charge un 
 
 `sous_titres` : `style` (`progressif`, `boite`, `couleur`), `position` (`haut`, `milieu`, `bas`), `taille`,
 `majuscules`, `max_caracteres`, `masquer_pendant` (types de plans, défaut : fin, titre, citation, motion, mots).
+Un plan peut aussi forcer `"masquer_sous_titres": true` ou `false`.
 Un fichier `sous_titres.srt` est écrit à côté du montage. Corriger les fautes de transcription dans le JSON des mots.
 
 ## Boucle de travail
 
 1. `analyser`, `transcrire`, relire le texte, `derusher` (utiliser ensuite le rush net, ses mots et ses coupes).
 2. Écrire `montage.json`.
-3. `verifier`, puis `apercu` et **regarder** les images (`apercus/contact-sheet.jpg` les réunit toutes).
+3. `verifier`, puis `apercu` et **regarder** les images (`apercus/contact-sheet*.jpg` les réunit toutes).
 4. Corriger, puis `rendre`. Lire le rapport de contrôle.
 5. `livrer <dossier>` (ajouter `--voix` s'il y a de la parole et de la musique) : crée `livraison/<vidéo>/` avec le MP4,
    une couverture JPG (milieu du premier titre, ou `--couverture-a 2.5`), le SRT, `rapport.json` et `LISEZMOI.txt`.

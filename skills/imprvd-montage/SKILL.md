@@ -19,7 +19,7 @@ demander l'accord avant d'installer).
 5. Regarder les B-rolls (images extraites) avant de les placer. Écrire `montage.json` en suivant le schéma
    (`guide` sujet `schema`) : un champ inconnu est signalé et non appliqué.
 6. `apercu` : il lance aussi les contrôles automatiques (`problemes` : plan concerné et correction ; débordements,
-   marges sûres, contraste, temps de lecture, première image vide). Corriger toutes les erreurs, puis ouvrir la planche (`apercus/contact-sheet.jpg`, une image pour tout le montage),
+   marges sûres, contraste, temps de lecture, première image vide). Corriger toutes les erreurs, puis ouvrir les planches (`apercus/contact-sheet*.jpg`, une image pour tout le montage),
    puis les images en détail en cas de doute. Corriger chevauchements, textes coupés et contrastes, et recommencer.
 7. `rendre` en `draft`, contrôler, puis `standard` pour livrer.
 8. `livrer` (avec `--voix` s'il y a parole et musique) : dossier `livraison/<vidéo>/` avec le MP4, une couverture,

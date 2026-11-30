@@ -114,7 +114,9 @@ def _variantes(champs, communs, nom):
 
 def construire():
     assert set(CHAMPS_PLANS) == TYPES_PLANS and set(CHAMPS_CALQUES) == TYPES_CALQUES
-    plan = _variantes(CHAMPS_PLANS, {**MINUTAGE, "transition": _enum(cameras.TRANSITIONS, "Entrée du plan (coupe par défaut).")}, "plan")
+    plan = _variantes(CHAMPS_PLANS, {**MINUTAGE, "transition": _enum(cameras.TRANSITIONS, "Entrée du plan (coupe par défaut)."),
+                                       "masquer_sous_titres": _s("boolean", "Masquer (true) ou montrer (false) les sous-titres "
+                                                                 "pendant ce plan, quel que soit sous_titres.masquer_pendant.")}, "plan")
     calque = _variantes(CHAMPS_CALQUES, {**MINUTAGE, "position": _enum(POSITIONS, "Place à l'écran, dans les marges sûres.")}, "calque")
     media = lambda description, **autres: {"type": "object", "required": ["fichier"], "description": description,
                                             "properties": {"fichier": REF("fichier"), **autres}}

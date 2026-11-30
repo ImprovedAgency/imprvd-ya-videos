@@ -105,7 +105,9 @@ export const composants = {
     const bloc = creer(el, 'div', { class: `mo-lettres mo-${mode}` });
     bloc.style.fontSize = `${taille}px`;
     bloc.style.top = `${(props.haut ?? 0.45) * hauteur}px`;
-    bloc.style.left = bloc.style.right = `${props.marge ?? 110}px`;
+    const [gauche, droite] = props.marges || (props.marge !== undefined ? [props.marge, props.marge] : hauteur > largeur ? [120, 192] : [110, 110]);
+    bloc.style.left = `${gauche}px`;
+    bloc.style.right = `${droite}px`;
     const estAccent = accentue(props.accents);
     const lettres = [], mots = [];
     String(props.texte || '').split(/\s+/).filter(Boolean).forEach((mot) => {
@@ -157,7 +159,10 @@ export const composants = {
   terminal({ el, props, fps, largeur, hauteur }) {
     const taille = props.taille || 27;
     const fenetre = creer(el, 'div', { class: 'mo-terminal' });
-    fenetre.style.width = `${props.largeur || largeur - 160}px`;
+    // marges sûres : en vertical, l'interface des réseaux couvre davantage le bord droit
+    const [gauche, droite] = props.marges || (hauteur > largeur ? [120, 192] : [110, 110]);
+    fenetre.style.width = `${props.largeur || largeur - gauche - droite}px`;
+    fenetre.style.left = `${gauche + ((largeur - gauche - droite) - (props.largeur || largeur - gauche - droite)) / 2}px`;
     fenetre.style.top = `${(props.haut ?? 0.42) * hauteur}px`;
     fenetre.style.fontSize = `${taille}px`;
     const barre = creer(fenetre, 'div', { class: 'mo-terminal-barre' });

@@ -6,7 +6,7 @@ Reels, TikTok, publicités, spots immobiliers, coulisses, formats talk.
 - **Montage multi-pistes** : rush face caméra avec son, B-roll calé sur les mots, sous-titres karaoké, appel et
   notification en incrustation, vignette, trois bandes, habillage de marque, carte de fin, musique baissée sous la voix.
 - **Formats** 9:16, 4:5, 1:1, 16:9.
-- **Caméra et image** : 22 mouvements simulés, 6 rendus, 12 transitions (dont « coupe »), mots géants calés sur la voix.
+- **Caméra et image** : 25 mouvements simulés (dont rampe de vitesse, secousse, tonneau), 6 rendus, 12 transitions (dont « coupe »), mots géants calés sur la voix.
 - **Motion façon Remotion** : `interpolate`, `spring`, `Easing`, `sequence`, avec `@remotion/paths`, `noise` et `shapes`.
 - **Studio IA** : genres, caméras, optiques, lumières, personnages constants, images et vidéos via OpenRouter.
 - **Écriture** : script depuis un brief, textes Facebook, Instagram, LinkedIn et TikTok vérifiés, style professionnel.

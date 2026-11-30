@@ -140,8 +140,8 @@ def verifier(dossier):
 def apercu(dossier, instants=None):
     from moteur.rendu import apercu as faire
     avis, images, _, problemes = faire(dossier, instants, capturer=True)
-    planche = next((p for p in images.glob("contact-sheet.*")), None)
-    return {"avertissements": avis, "problemes": problemes, "planche": str(planche) if planche else None,
+    planches = sorted(str(p) for p in images.glob("contact-sheet*.jpg"))
+    return {"avertissements": avis, "problemes": problemes, "planches": planches,
             "images": [str(p) for p in sorted(images.glob("frame-*")) if p.is_file()]}
 
 

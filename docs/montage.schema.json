@@ -86,6 +86,9 @@
     "point_bascule",
     "contre_plongee",
     "cadre_penche",
+    "rampe",
+    "secousse_impact",
+    "tonneau",
     "bras_robot"
    ],
    "description": "Mouvement simulé sur le cadrage (pas de vraie 3D)."
@@ -262,6 +265,10 @@
         ],
         "description": "Entrée du plan (coupe par défaut)."
        },
+       "masquer_sous_titres": {
+        "type": "boolean",
+        "description": "Masquer (true) ou montrer (false) les sous-titres pendant ce plan, quel que soit sous_titres.masquer_pendant."
+       },
        "fichier": {
         "$ref": "#/$defs/fichier"
        },
@@ -345,6 +352,10 @@
         ],
         "description": "Entrée du plan (coupe par défaut)."
        },
+       "masquer_sous_titres": {
+        "type": "boolean",
+        "description": "Masquer (true) ou montrer (false) les sous-titres pendant ce plan, quel que soit sous_titres.masquer_pendant."
+       },
        "texte": {
         "$ref": "#/$defs/texte"
        },
@@ -408,6 +419,10 @@
         ],
         "description": "Entrée du plan (coupe par défaut)."
        },
+       "masquer_sous_titres": {
+        "type": "boolean",
+        "description": "Masquer (true) ou montrer (false) les sous-titres pendant ce plan, quel que soit sous_titres.masquer_pendant."
+       },
        "texte": {
         "$ref": "#/$defs/texte"
        },
@@ -470,6 +485,10 @@
         ],
         "description": "Entrée du plan (coupe par défaut)."
        },
+       "masquer_sous_titres": {
+        "type": "boolean",
+        "description": "Masquer (true) ou montrer (false) les sous-titres pendant ce plan, quel que soit sous_titres.masquer_pendant."
+       },
        "fichiers": {
         "type": "array",
         "items": {
@@ -526,6 +545,10 @@
          "fuite_lumiere"
         ],
         "description": "Entrée du plan (coupe par défaut)."
+       },
+       "masquer_sous_titres": {
+        "type": "boolean",
+        "description": "Masquer (true) ou montrer (false) les sous-titres pendant ce plan, quel que soit sous_titres.masquer_pendant."
        },
        "accents": {
         "$ref": "#/$defs/accents"
@@ -584,6 +607,10 @@
          "fuite_lumiere"
         ],
         "description": "Entrée du plan (coupe par défaut)."
+       },
+       "masquer_sous_titres": {
+        "type": "boolean",
+        "description": "Masquer (true) ou montrer (false) les sous-titres pendant ce plan, quel que soit sous_titres.masquer_pendant."
        },
        "accroche": {
         "$ref": "#/$defs/texte"
@@ -684,6 +711,10 @@
         ],
         "description": "Entrée du plan (coupe par défaut)."
        },
+       "masquer_sous_titres": {
+        "type": "boolean",
+        "description": "Masquer (true) ou montrer (false) les sous-titres pendant ce plan, quel que soit sous_titres.masquer_pendant."
+       },
        "composant": {
         "$ref": "#/$defs/composant"
        },
@@ -752,6 +783,10 @@
          "fuite_lumiere"
         ],
         "description": "Entrée du plan (coupe par défaut)."
+       },
+       "masquer_sous_titres": {
+        "type": "boolean",
+        "description": "Masquer (true) ou montrer (false) les sous-titres pendant ce plan, quel que soit sous_titres.masquer_pendant."
        },
        "fichier": {
         "$ref": "#/$defs/fichier"

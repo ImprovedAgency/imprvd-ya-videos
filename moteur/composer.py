@@ -428,7 +428,8 @@ class Compositeur:
         haut, hauteur = bandes[position]
         taille = int(reglage.get("taille", 60) * (1.0 if self.L == 1080 else 0.95))
         masquer = set(reglage.get("masquer_pendant", ["fin", "titre", "citation", "motion", "mots"]))
-        caches = [(p["debut"], p["debut"] + p["duree"]) for p in self.m["plans"] if p["type"] in masquer]
+        caches = [(p["debut"], p["debut"] + p["duree"]) for p in self.m["plans"]
+                  if p.get("masquer_sous_titres", p["type"] in masquer)]
         # un calque motion (compteur, titre...) occupe le centre : les sous-titres s'effacent sauf demande contraire
         caches += [(c["debut"], c["debut"] + c["duree"]) for c in self.m["calques"] if c["type"] == "motion" and c.get("masquer_sous_titres", True)]
         mots = [m for m in self.m["mots"]

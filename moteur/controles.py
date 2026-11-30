@@ -64,6 +64,8 @@ def traduire(rapport, montage):
             code = f.get("code", "")
             if code in IGNORES or f.get("severity") == "info":
                 continue
+            if code == "line_unread" and re.match(r"#st\d+\b", f.get("selector") or ""):
+                continue  # un sous-titre suit la parole : sa durée est celle des mots dits
             instant = float(f.get("time") or f.get("firstSeen") or 0)
             texte = f.get("text") or ""
             if not texte:

@@ -111,7 +111,7 @@ def cmd_apercu(args):
     avis, dossier, _, problemes = apercu(args.dossier, instants, capturer=True)
     avertir(avis)
     print("\n".join(resume(problemes)))
-    print(f"Aperçus : {dossier} (planche : contact-sheet.jpg)")
+    print(f"Aperçus : {dossier} (planches : {', '.join(p.name for p in sorted(dossier.glob('contact-sheet*.jpg')))})")
 
 
 def cmd_rendre(args):

@@ -16,7 +16,7 @@ def _champs_inconnus(element, quoi, connus, avis):
     """Une faute de frappe (« text » pour « texte ») serait sinon ignorée sans bruit."""
     from .schema import CHAMPS_CALQUES, CHAMPS_PLANS
     table = CHAMPS_PLANS if connus == "plan" else CHAMPS_CALQUES
-    extra = {"transition"} if connus == "plan" else {"position"}
+    extra = {"transition", "masquer_sous_titres"} if connus == "plan" else {"position"}
     permis = COMMUNS | extra | set(table.get(element.get("type"), {}))
     inconnus = sorted(k for k in element if k not in permis and not k.startswith("_"))
     if inconnus:

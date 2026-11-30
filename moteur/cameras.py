@@ -64,6 +64,14 @@ CAMERAS = {
     "point_bascule": _impulsion({"scale": 1.1, "filter": "blur(14px)"}, {"scale": 1.08, "filter": "blur(0px)"}, {"scale": 1.12, "filter": "blur(0px)"}, 0.4, 0.9, "power2.out"),
     "contre_plongee": _trajet({"scale": 1.1, "yPercent": -3}, {"scale": 1.2, "yPercent": 3}),
     "cadre_penche": _trajet({"scale": 1.18, "rotation": -5.5}, {"scale": 1.2, "rotation": -3.5}, "none"),
+    "rampe": lambda d: [({"scale": 1.0, "rotation": -1.5}, {"scale": 1.22, "rotation": 0.4}, 0.0, min(0.45, d * 0.2), "expo.out"),
+                        ({"scale": 1.22, "rotation": 0.4}, {"scale": 1.25, "rotation": 0.6}, min(0.45, d * 0.2), max(d * 0.65, 0.1), "none"),
+                        ({"scale": 1.25, "rotation": 0.6}, {"scale": 1.5, "rotation": 2.5}, min(0.45, d * 0.2) + max(d * 0.65, 0.1),
+                         max(d - min(0.45, d * 0.2) - max(d * 0.65, 0.1), 0.05), "expo.in")],
+    "secousse_impact": _secousses(0.06, lambda i: {"x": round(math.sin(i * 2.3) * 22 * 0.72 ** i, 1),
+                                                   "y": round(math.cos(i * 1.7) * 18 * 0.72 ** i, 1),
+                                                   "rotation": round(math.sin(i * 1.3) * 1.2 * 0.72 ** i, 2)}, 1.06),
+    "tonneau": _impulsion({"scale": 1.35, "rotation": -14}, {"scale": 1.08, "rotation": 0}, {"scale": 1.1, "rotation": 0.8}, 0.4, 0.55, "expo.out"),
     "bras_robot": _impulsion({"scale": 1.24, "rotation": 6, "xPercent": 4}, {"scale": 1.08, "rotation": 0, "xPercent": 0}, {"scale": 1.1, "rotation": 0, "xPercent": 0}, 0.45, 0.45, "back.out(1.2)"),
 }
 

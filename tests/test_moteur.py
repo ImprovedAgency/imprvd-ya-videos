@@ -225,7 +225,8 @@ class Controles(unittest.TestCase):
             "lint": {"findings": [{"code": "nested_structure_needs_subcomposition", "severity": "warning", "time": 0}]},
             "layout": {"findings": [{"code": "text_box_overflow", "severity": "error", "time": 3.2, "text": "Offre limitée"},
                                     {"code": "text_box_overflow", "severity": "error", "time": 3.5, "text": "Offre limitée"}]},
-            "craft": {"findings": [{"code": "line_unread", "severity": "warning", "time": 0.1,
+            "craft": {"findings": [{"code": "line_unread", "severity": "warning", "time": 0.2, "selector": "#st4 > p", "text": "SOUS-TITRE"},
+                                   {"code": "line_unread", "severity": "warning", "time": 0.1,
                                     "message": '"Fuyez les bailleurs" (3 words) ... (1.40 s here) before it leaves'}]},
         }
         res = controles.traduire(rapport, montage)
