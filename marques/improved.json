@@ -1,10 +1,30 @@
 {
-  "nom": "Improved Agency",
-  "couleurs": { "fond": "#101312", "texte": "#F5F7F6", "accent": "#00D26A", "accent2": "#FFE600", "sur_accent": "#06140C" },
-  "polices": { "titre": "Montserrat", "texte": "Outfit" },
+  "nom": "Improved",
+  "couleurs": {
+    "fond": "#1A1A18",
+    "texte": "#FAF8F3",
+    "accent": "#008765",
+    "accent2": "#FFDE59",
+    "sur_accent": "#FAF8F3"
+  },
+  "polices": {
+    "titre": "Montserrat",
+    "texte": "Inter"
+  },
   "logo": null,
   "contact": {},
-  "slogan": "",
-  "sous_titres": { "style": "boite", "taille": 60, "position": "bas", "majuscules": true },
-  "vocabulaire": ["Improved Agency", "Douala", "FCFA"]
+  "slogan": "Faire Mieux.",
+  "sous_titres": {
+    "style": "boite",
+    "taille": 60,
+    "position": "bas",
+    "majuscules": true
+  },
+  "vocabulaire": [
+    "Improved",
+    "Improved Agency",
+    "Douala",
+    "Libreville",
+    "FCFA"
+  ]
 }
