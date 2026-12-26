@@ -66,12 +66,11 @@ def charger(dossier):
     }
     if montage["ips"] not in (24, 25, 30, 50, 60):
         raise Erreur("ips : 24, 25, 30, 50 ou 60.")
-    if isinstance(montage["marque"], dict):
-        charte.charger_marque(montage["marque"], dossier)  # couleurs et noms vérifiés avant d'aller plus loin
+    charte_ = charte.charger_marque(montage["marque"], dossier)  # couleurs et noms vérifiés avant d'aller plus loin
     sources = _plans(brut)
     a_des_scenes = any(s.get("type") == "scene" for s in sources)
     montage["style"] = styles.style(brut.get("style"))["id"] if a_des_scenes or brut.get("style") else None
-    montage["ambiance"] = styles.ambiance(montage["style"], brut.get("ambiance"), bool(montage["marque"])) if montage["style"] else None
+    montage["ambiance"] = styles.ambiance(montage["style"], brut.get("ambiance"), charte_["_couleurs"]) if montage["style"] else None
 
     fin_principal = 0.0
     montage["principal"] = None

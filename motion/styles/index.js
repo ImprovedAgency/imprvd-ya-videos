@@ -3,6 +3,7 @@ import catalogue from './catalogue.json';
 import { creerFilm, FORMATS } from './film.js';
 import { minuter } from './minutage.js';
 import { installerPolices } from './polices.js';
+import * as recette from './recette.js';
 import papierDechire from './papier-dechire.js';
 import papierDecoupe from './papier-decoupe.js';
 import compteARebours from './compte-a-rebours.js';
@@ -36,4 +37,4 @@ function brancher(tl, { toile, donnees, images = {}, duree }) {
   tl.fromTo(sonde, { t: 0 }, { t: duree, duration: duree, ease: 'none', immediateRender: false }, 0);
 }
 
-window.IMPRVD_STYLES = { catalogue, film, brancher, minuter, FORMATS, polices: installerPolices, liste: () => Object.keys(STYLES), styles: STYLES };
+window.IMPRVD_STYLES = { catalogue, film, brancher, minuter, recette, FORMATS, polices: installerPolices, liste: () => Object.keys(STYLES), styles: STYLES };

@@ -9,6 +9,7 @@ export const courbes = {
   ligne: (x) => x,
   sortie: (x) => (x >= 1 ? 1 : 1 - 2 ** (-10 * x)),
   sortie3: (x) => 1 - (1 - x) ** 3,
+  entree2: (x) => x * x,
   entree3: (x) => x ** 3,
   doux: (x) => (x < 0.5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2),
   sinus: (x) => 0.5 - Math.cos(Math.PI * x) / 2,

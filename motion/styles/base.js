@@ -84,10 +84,12 @@ export function habiller(o) {
   const scenes = {
     chiffre(S) {
       const z = S.zone, c = O.tons(S), v = compteur(S), a = O.centrer ? 0.5 : 0, pol = O.policeChiffre || O.police, x = z.x + z.l * a;
-      const b = composer(v.fin, { police: pol, largeur: z.l, hauteur: z.h * 0.42, max: (O.maxChiffre || 480) * S.u, min: 50 * S.u, lignesMax: 1, inter: O.inter }), suf = S.d.suffixe && composer(S.d.suffixe, { police: O.police, largeur: z.l * 0.7, max: 130 * S.u, min: 24 * S.u, lignesMax: 1, inter: O.inter, majuscules: O.majuscules }), l = S.d.legende && composer(S.d.legende, { police: O.texte, largeur: z.l, max: 58 * S.u, min: 24 * S.u, interligne: 1.16, lignesMax: 3 });
+      // dans un rond, le nombre laisse voir l'anneau de chaque côté
+      const place = O.dansRond ? Math.min(z.l * 0.96, z.h * 0.8) * 0.84 : z.l;
+      const b = composer(v.fin, { police: pol, largeur: place, hauteur: z.h * 0.42, max: (O.maxChiffre || 480) * S.u, min: 50 * S.u, lignesMax: 1, inter: O.inter }), suf = S.d.suffixe && composer(S.d.suffixe, { police: O.police, largeur: z.l * 0.7, max: 130 * S.u, min: 24 * S.u, lignesMax: 1, inter: O.inter, majuscules: O.majuscules }), l = S.d.legende && composer(S.d.legende, { police: O.texte, largeur: z.l, max: 58 * S.u, min: 24 * S.u, interligne: 1.16, lignesMax: 3 });
       const hn = b.h + (suf ? suf.h * 1.2 : 0), el = (O.ecartLegende || 50) * S.u, tot = hn + (l ? l.h + el : 0), y = z.y + (z.h - tot) * 0.42;
       return (ctx, t) => {
-        const p = prog(t, 0, 0.4); O.sousChiffre?.(ctx, S, rect(z.x, y, z.l, b.h), t, v.p(t), rect(z.x, y, z.l, hn), rect(z.x, y, z.l, tot));
+        const p = prog(t, 0, 0.4); O.sousChiffre?.(ctx, S, rect(z.x, y, z.l, b.h), t, v.p(t), { ...rect(z.x, y, z.l, hn), nombre: b.l }, rect(z.x, y, z.l, tot));
         ctx.save(); ctx.globalAlpha *= p; regler(ctx, pol, b.taille, O.inter); const w = b.l, gx = x - w * a; if (O.nombre) O.nombre(ctx, S, v.a(t), gx, y + b.taille * BASE, b.taille, w, t); else { ctx.fillStyle = c.vif; ctx.fillText(v.a(t), gx, y + b.taille * BASE); } ctx.restore();
         if (suf) O.mots(ctx, S, suf, x, y + b.h + suf.h * 0.1, a, t, { c, retard: 0.3, petit: true });
         if (l) O.mots(ctx, S, l, x, y + hn + el, a, t, { c, retard: S.T.legende, petit: true, couleur: c.encre });

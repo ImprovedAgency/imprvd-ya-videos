@@ -165,6 +165,61 @@ def cmd_schema(args):
     print(schema.texte(), end="")
 
 
+def cmd_styles(args):
+    from moteur import styles
+    if args.action == "liste":
+        if args.json:
+            return afficher(styles.liste())
+        print(styles.question() + "\n")
+        for n, s in enumerate(styles.catalogue()["styles"], 1):
+            print(f"{n:2}. {s['nom']} ({s['id']})\n    Pour : {', '.join(s['pour'])}. À éviter pour {s['eviter']}.\n"
+                  f"    Ambiances : {', '.join(f'{k} ({v})' for k, v in s['ambiances'].items())}, ou marque")
+        print("\nEn images : python imprvd.py styles comparer --texte \"Votre accroche\"")
+    elif args.action == "comparer":
+        afficher(styles.comparer(args.dossier, args.texte, _liste(args.accents), _liste(args.styles), args.format, args.sortie))
+    elif args.action == "ambiances":
+        if not args.styles:
+            raise Erreur("Indique le style : styles ambiances --styles affiche-suisse")
+        afficher(styles.comparer_ambiances(_liste(args.styles)[0], args.dossier, args.texte, args.format, args.sortie))
+    else:
+        print(styles.ecrire_recette({**styles.exemple(), "style": (_liste(args.styles) or ["affiche-suisse"])[0]}))
+
+
+def _liste(texte):
+    return [x.strip() for x in (texte or "").split(",") if x.strip()]
+
+
+def cmd_film(args):
+    from moteur import styles
+    if args.fichier:
+        texte = sys.stdin.read() if args.fichier == "-" else pathlib.Path(args.fichier).read_text(encoding="utf-8-sig")
+        film, remarques = styles.lire_film(texte)
+        resultat = styles.creer(args.dossier, styles.regler(film, args.style, args.ambiance, args.format))
+        resultat["avertissements"] = remarques + resultat["avertissements"]
+    else:
+        resultat = styles.changer(args.dossier, args.style, args.ambiance, args.format)
+    afficher(resultat)
+    if args.rendre:
+        from moteur.livraison import livrer
+        from moteur.rendu import rendre
+        rendre(args.dossier, None, args.qualite)
+        afficher(livrer(args.dossier))
+
+
+def cmd_atelier(args):
+    import webbrowser
+    from moteur import styles
+    page = RACINE / "docs" / "index.html"
+    film = None
+    if args.film:
+        source = pathlib.Path(args.film)
+        film = styles.film_du_montage(source) if source.is_dir() else styles.lire_film(source.read_text(encoding="utf-8-sig"))[0]
+    local = styles.lien_atelier(film, page.as_uri()) if film else page.as_uri()
+    afficher({"en_ligne": styles.lien_atelier(film) if film else styles.catalogue()["atelier"], "sur_cet_ordinateur": local})
+    if args.ouvrir:
+        webbrowser.open(local)
+
+
 def cmd_marques(args):
     afficher({n: charte.charger_marque(n, args.dossier)["nom"] for n in charte.lister_marques(args.dossier)})
 
@@ -224,6 +279,18 @@ def construire_analyseur():
     c.add_argument("--expiration", default="90-days", help="1-day, 7-days, 30-days, 90-days (défaut), 1-year, never")
     c.add_argument("--sans-navigateur", action="store_true", help="SSH ou conteneur : saisir le code affiché par OpenRouter")
     c.add_argument("--dossier", help="pour etat : dossier de vidéo qui aurait son propre .env")
+    c = ajouter("styles", cmd_styles, "les douze styles de motion design : liste, comparaison en images, ambiances, exemple")
+    c.add_argument("action", nargs="?", default="liste", choices=["liste", "comparer", "ambiances", "exemple"])
+    c.add_argument("--texte", help="phrase à montrer dans chaque style"); c.add_argument("--accents", help="mots mis en valeur, séparés par des virgules")
+    c.add_argument("--styles", help="identifiants séparés par des virgules (défaut : les douze)")
+    c.add_argument("--format", default="9:16", choices=list(charte.FORMATS)); c.add_argument("--dossier"); c.add_argument("--sortie", help="image JPG à écrire")
+    c.add_argument("--json", action="store_true", help="liste complète en JSON, avec les modèles de scène")
+    c = ajouter("film", cmd_film, "crée un film en motion design depuis un texte simple, ou change son style")
+    c.add_argument("dossier"); c.add_argument("--fichier", help="film.txt ou film.json (« - » : entrée standard) ; sans fichier, reprend le film du dossier")
+    c.add_argument("--style"); c.add_argument("--ambiance"); c.add_argument("--format", choices=list(charte.FORMATS))
+    c.add_argument("--rendre", action="store_true", help="rend et livre le MP4 à la suite"); c.add_argument("--qualite", default="standard", choices=["draft", "standard", "high"])
+    c = ajouter("atelier", cmd_atelier, "lien vers la page web où choisir un style, corriger le texte et exporter le MP4")
+    c.add_argument("--film", help="film.txt, film.json ou dossier d'un film"); c.add_argument("--ouvrir", action="store_true")
     ajouter("schema", cmd_schema, "affiche le schéma JSON de montage.json (aussi dans docs/montage.schema.json)")
     ajouter("marques", cmd_marques, "liste les chartes de marque").add_argument("dossier", nargs="?")
 

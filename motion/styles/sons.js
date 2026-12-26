@@ -105,6 +105,38 @@ const PARTITIONS = {
     for (let k = 0; k < 8; k++) M.taper('hochet', k / 2, k % 2 ? 0.18 : 0.1, 0.4);
     if (M.e === 1) ([[[0, 79], [0.5, 76], [1, 79], [1.5, 84], [2.5, 83], [3, 79]], [[0, 74], [0.5, 79], [1.5, 83], [2.5, 81], [3, 79]], [[0, 76], [0.5, 81], [1.5, 84], [2, 83], [3, 81]], [[0, 77], [1, 81], [1.5, 79], [2.5, 77], [3, 76]]][M.i % 4]).forEach(([t, n]) => M.jouer('carillon', n, t, 0.14, 0.3));
   } },
+  // ---- films construits sur de vraies images
+  'collage-vivant': { salle: 0.7, swing: 0.1, accords: [majeur(60), mineur(57), majeur(53), majeur(55)], mesure(M) {
+    [[0, 1], [0.5, 0.55], [1.5, 0.8], [2.5, 0.6], [3, 0.85], [3.5, 0.5]].forEach(([t, g], k) => { const c = [...M.acc.map((n) => n + 12), M.acc[0] + 24]; (k % 2 ? [...c].reverse() : c).forEach((n, j) => M.jouer('ukulele', n, t + j * 0.016, 0.15 * g, -0.4 + j * 0.1)); });
+    M.jouer('contrebasse', M.basse, 0, 0.42, 0); M.jouer('contrebasse', M.basse + 7, 1.5, 0.32, 0); M.jouer('contrebasse', M.basse + 12, 2.5, 0.34, 0); M.jouer('contrebasse', M.suivant + (M.suivant > M.basse ? -2 : 2), 3.5, 0.26, 0);
+    if (M.e) { M.taper('grosseCaisse', 0, 0.58); M.taper('grosseCaisse', 2.5, 0.46); M.taper('mains', 1, 0.42, 0.1); M.taper('mains', 3, 0.42, -0.1); M.taper('doigts', 3.5, 0.2, 0.3); }
+    for (let k = 0; k < 8; k++) M.taper('hochet', k / 2, k % 2 ? 0.19 : 0.1, 0.4);
+    if (M.e === 1) ([[[0, 79], [0.5, 76], [1.5, 79], [2, 81]], [[0, 76], [1, 81], [2.5, 79]], [[0, 77], [0.5, 81], [1.5, 84], [3, 81]], [[0, 79], [1, 83], [2, 81], [3, 79]]][M.i % 4]).forEach(([t, n]) => M.jouer('marimba', n, t, 0.2, 0.32));
+  } },
+  'pulsation-cinema': { salle: 0.88, accords: [mineur(45), mineur(45), majeur(41), majeur(43)], mesure(M) {
+    M.jouer('nappe', M.acc[0], 0, 0.13, -0.4, M.d(4.1)); M.jouer('nappe', M.acc[2], 0, 0.1, 0.4, M.d(4.1)); M.jouer('sousBasse', M.basse, 0, 0.5, 0, M.d(3.6));
+    M.taper('grosseCaisse', 0, 0.72); M.taper('grosseCaisse', 1.5, 0.4); M.taper('grosseCaisse', 2, 0.62); if (M.i % 2) M.taper('grosseCaisse', 3.5, 0.5);
+    if (M.e) { M.taper('caisseAmple', 1, 0.32); M.taper('caisseAmple', 3, 0.36); for (let k = 0; k < 16; k++) M.taper(k % 4 === 2 ? 'boisGrave' : 'charley', k / 4, k % 4 === 2 ? 0.2 : k % 2 ? 0.05 : 0.11, k % 2 ? 0.45 : -0.45); for (let k = 0; k < 8; k++) M.jouer('basseSynthe', M.basse + (k === 6 ? 3 : 0), k / 2, k % 2 ? 0.2 : 0.3, 0, 0.16); }
+  } },
+  'enquete-documentaire': { salle: 0.86, accords: [mineur(50), mineur(50), majeur(46), majeur(45)], mesure(M) {
+    M.jouer('cordes', M.acc[0], 0, 0.12, -0.5, M.d(4.1)); M.jouer('cordes', M.acc[1] + 12, 0, 0.08, 0.5, M.d(4.1)); [0, 1, 2, 1, 0, 1, 2, 1].forEach((d, k) => M.jouer('pizz', M.acc[d] + 12, k / 2, k % 4 ? 0.16 : 0.26, -0.3 + d * 0.3)); M.jouer('contrebasse', M.basse, 0, 0.44, 0); M.jouer('contrebasse', M.basse + 7, 2.5, 0.26, 0);
+    for (let k = 0; k < 4; k++) M.taper(k % 2 ? 'boisGrave' : 'bois', k + 0.5, 0.13, 0.4); if (M.e) { M.taper('grosseCaisseDouce', 0, 0.55); M.taper('grosseCaisseDouce', 2.5, 0.35); M.taper('doigts', 2, 0.3); }
+    if (M.e === 1) ([[[0, 77], [1.5, 76], [2, 74]], [[0.5, 74], [2, 81]], [[0, 77], [1, 74], [2.5, 70]], [[0, 76], [2, 73]]][M.i % 4]).forEach(([t, n]) => M.jouer('piano', n, t, 0.17, 0.25));
+  } },
+  'arret-heros': { salle: 0.7, accords: [mineur(57), majeur(53), majeur(48), majeur(55)], mesure(M) {
+    M.taper('grosseCaisse', 0, 0.75); M.taper('grosseCaisse', 0.75, 0.42); M.taper('grosseCaisse', 2.5, 0.62); M.taper('mains', 1, 0.5, 0.08); M.taper('mains', 3, 0.5, -0.08); M.taper('caisseClaire', 3, 0.2);
+    for (let k = 0; k < 16; k++) M.taper('charley', k / 4, k % 4 === 0 ? 0.16 : k % 2 ? 0.05 : 0.1, 0.3); M.jouer('sousBasse', M.basse, 0, 0.5, 0, M.d(0.7)); M.jouer('sousBasse', M.basse, 0.75, 0.42, 0, M.d(0.5)); M.jouer('sousBasse', M.basse + 12, 2.5, 0.38, 0, M.d(0.6));
+    if (M.e) [[0, 1], [0.75, 0.7], [1.5, 0.8], [2.75, 0.7]].forEach(([t, g]) => M.acc.forEach((n, j) => M.jouer('accordSec', n + 12, t, 0.15 * g, -0.4 + j * 0.4))); if (M.e === 1 && M.i % 2) [[0, 1], [0.25, 2], [0.5, 0]].forEach(([t, d]) => M.jouer('carillon', M.acc[d] + 24, 3 + t, 0.1, 0.4));
+  } },
+  'planche-contact': { salle: 0.76, swing: 0.16, accords: [[50, 53, 57, 60], [55, 59, 62, 65], [48, 52, 55, 59], [45, 48, 52, 55]], mesure(M) {
+    M.acc.forEach((n, j) => { M.jouer('electrique', n + 12, 0, 0.13, -0.4 + j * 0.25, M.d(1.6)); if (M.e) M.jouer('electrique', n + 12, 2.5, 0.09, -0.4 + j * 0.25, M.d(1)); }); [M.basse, M.basse + 7, M.basse + 12, M.suivant + (M.suivant > M.basse ? -1 : 1)].forEach((n, k) => M.jouer('contrebasse', n, k, 0.4, 0));
+    for (let k = 0; k < 4; k++) { M.taper('balai', k, k % 2 ? 0.3 : 0.18, 0.3); M.taper('charley', k + 0.5, 0.1, 0.35); } if (M.e) { M.taper('grosseCaisseDouce', 0, 0.42); M.taper('grosseCaisseDouce', 2.5, 0.3); M.taper('doigts', 1, 0.3, 0.2); M.taper('doigts', 3, 0.3, -0.2); }
+    if (M.e === 1) ([[[0.5, 72], [1, 74], [2, 77]], [[0, 76], [1.5, 74], [2.5, 71]], [[0.5, 72], [1.5, 76], [3, 79]], [[0, 76], [1, 72]]][M.i % 4]).forEach(([t, n]) => M.jouer('vibraphone', n, t, 0.15, 0.35));
+  } },
+  'galerie-elegance': { salle: 0.9, accords: [[53, 57, 60, 64], [52, 55, 59, 62], [50, 53, 57, 60], [48, 52, 55, 60]], mesure(M) {
+    M.acc.forEach((n, j) => M.jouer('cordes', n, 0, 0.07, -0.6 + j * 0.4, M.d(4.1))); [[0, 0], [0.5, 2], [1, 3], [1.5, 1], [2, 2], [3, 3]].forEach(([t, d], k) => M.jouer('piano', M.acc[d] + (k > 2 ? 12 : 0), t, k ? 0.2 : 0.28, -0.25 + d * 0.15)); M.jouer('piano', M.basse + 12, 0, 0.3, -0.3); if (M.e) M.jouer('contrebasse', M.basse, 0, 0.3, 0);
+    if (M.e === 1) ([[[1, 84], [2.5, 81]], [[0.5, 79], [2, 83]], [[1, 81], [3, 77]], [[0, 79], [2, 76]]][M.i % 4]).forEach(([t, n]) => M.jouer('piano', n, t, 0.16, 0.35)); if (M.e) M.taper('balai', 2, 0.1, 0.3);
+  } },
   'craie-tableau': { salle: 0.72, accords: [majeur(55), mineur(52), majeur(60), majeur(62)], mesure(M) {
     [0, 1, 2, 1, 3, 2, 1, 2].forEach((d, k) => M.jouer('pizz', (d === 3 ? M.acc[0] + 12 : M.acc[d]) + 12, k / 2, k % 4 ? 0.26 : 0.34, -0.3 + d * 0.15)); M.jouer('pizz', M.basse + 12, 0, 0.42, 0); M.jouer('pizz', M.basse + 19, 2, 0.34, 0); M.jouer('basse', M.basse, 0, 0.26, 0, 0.4); M.jouer('basse', M.basse + 7, 2, 0.22, 0, 0.3);
     M.taper('bois', 1.5, 0.18, 0.4); M.taper('boisGrave', 3.5, 0.18, 0.4); if (M.e) { M.taper('grosseCaisseDouce', 0, 0.5); M.taper('grosseCaisseDouce', 2, 0.42); M.taper('doigts', 1, 0.32, 0.2); M.taper('doigts', 3, 0.32, -0.2); for (let k = 0; k < 8; k++) M.taper('hochet', k / 2, k % 2 ? 0.14 : 0.08, -0.4); }
@@ -112,9 +144,12 @@ const PARTITIONS = {
   } },
 };
 
+/** Les films construits sur de vraies images arrivent déjà minutés ; les autres sont minutés ici. */
+const deroule = (d) => (d.fiche ? d.scenes : minuter(d.scenes, d.style));
+
 /** Musique du style : légère au début, pleine ensuite, un silence d'un temps avant la dernière scène, un accord final tenu. */
 export function musique(donnees) {
-  const fiche = catalogue.styles.find((s) => s.id === donnees.style), P = PARTITIONS[donnees.style], scenes = minuter(donnees.scenes, donnees.style);
+  const fiche = donnees.fiche || catalogue.styles.find((s) => s.id === donnees.style), P = PARTITIONS[fiche.partition || donnees.style], scenes = deroule(donnees);
   const duree = donnees.duree ?? Math.max(...scenes.map((s) => s.debut + s.duree)), noire = 60 / fiche.bpm, sec = new Piste(duree), envoi = new Piste(duree), nappes = new Piste(duree), pompe = [];
   const plein = scenes.length > 2 ? scenes[1].debut : 0, der = scenes[scenes.length - 1], finale = scenes.length > 1 ? der.debut : duree, mesures = Math.ceil(duree / (noire * 4)), basseDe = (a) => { let b = a[0] - 24; while (b < 31) b += 12; while (b > 43) b -= 12; return b; };
   // l'accord final tombe sur un temps, avec au moins 1,5 s de résonance
@@ -136,7 +171,7 @@ export function musique(donnees) {
   }
   if (silence[0] > 0) { const m = garde('montee', PERCUSSIONS.montee); sec.poser(m, finale - m.length / SR, 0.15); taperA('cymbale', finale, 0.22); }
   { // accord final, dans le timbre du style
-    const a = P.accords[0], r = duree - accordFinal, timbre = { 'papier-dechire': 'guitare', 'papier-decoupe': 'marimba', 'compte-a-rebours': 'accordSec', 'demo-application': 'nappe', 'affiche-suisse': 'accordSec', 'interface-verre': 'electrique', 'neon-nuit': 'nappe', 'plan-architecte': 'piano', 'pagne-geometrique': 'kora', 'tableau-departs': 'vibraphone', 'cite-isometrique': 'ukulele', 'craie-tableau': 'pizz' }[donnees.style];
+    const a = P.accords[0], r = duree - accordFinal, timbre = { 'collage-vivant': 'marimba', 'pulsation-cinema': 'nappe', 'enquete-documentaire': 'piano', 'arret-heros': 'accordSec', 'planche-contact': 'electrique', 'galerie-elegance': 'piano', 'papier-dechire': 'guitare', 'papier-decoupe': 'marimba', 'compte-a-rebours': 'accordSec', 'demo-application': 'nappe', 'affiche-suisse': 'accordSec', 'interface-verre': 'electrique', 'neon-nuit': 'nappe', 'plan-architecte': 'piano', 'pagne-geometrique': 'kora', 'tableau-departs': 'vibraphone', 'cite-isometrique': 'ukulele', 'craie-tableau': 'pizz' }[fiche.partition || donnees.style];
     [...a, a[0] + 12].forEach((n, j) => { jouerA(timbre, n + (timbre === 'accordSec' ? 12 : 0), accordFinal + j * 0.02, 0.24, -0.4 + j * 0.2, ['nappe', 'electrique', 'piano', 'vibraphone'].includes(timbre) ? r : undefined); jouerA('carillon', n + 24, accordFinal + 0.05 + j * 0.05, 0.07, 0.4 - j * 0.2); });
     jouerA('basse', basseDe(a), accordFinal, 0.42, 0, Math.min(1.4, r)); taperA('grosseCaisseDouce', accordFinal, 0.6);
   }
@@ -148,6 +183,7 @@ export function musique(donnees) {
 
 /** Les bruits d'un film : { t, nom, gain, pan }. */
 export function evenements(donnees) {
+  if (donnees.sons) return donnees.sons.map((e) => ({ nom: e.effet, ...e })).filter((e) => EFFETS[e.nom]);
   const fiche = catalogue.styles.find((s) => s.id === donnees.style), b = fiche.bruitages, scenes = minuter(donnees.scenes, donnees.style), l = [];
   scenes.forEach((s, i) => {
     const T = minutage(s, s.duree), a = (t, nom, gain, pan = 0) => { if (nom && t < s.duree - 0.05) l.push({ t: s.debut + t, nom, gain, pan }); };
@@ -163,7 +199,7 @@ export function evenements(donnees) {
 }
 
 export function bruitages(donnees) {
-  const scenes = minuter(donnees.scenes, donnees.style), duree = donnees.duree ?? Math.max(...scenes.map((s) => s.debut + s.duree)), p = new Piste(duree), envoi = new Piste(duree);
+  const scenes = deroule(donnees), duree = donnees.duree ?? Math.max(...scenes.map((s) => s.debut + s.duree)), p = new Piste(duree), envoi = new Piste(duree);
   for (const { t, nom, gain, pan } of evenements(donnees)) { const s = garde(`e:${nom}`, EFFETS[nom]); p.poser(s, t, gain, pan); envoi.poser(s, t, gain * 0.16, -pan); }
   p.ajouter(reverbe(envoi, 0.6), 0.7);
   return finir(p, null, duree);
@@ -186,3 +222,4 @@ export function wav({ gauche, droite, frequence }) {
   return new Uint8Array(o.buffer);
 }
 export { minuter };
+export { lire as lireRecette, ecrire as ecrireRecette } from './recette.js';

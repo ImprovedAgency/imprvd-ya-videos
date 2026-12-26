@@ -49,7 +49,7 @@ def lister_marques(dossier_video=None):
 def charger_marque(nom=None, dossier_video=None):
     """Charge marques/<nom>.json (ou une marque écrite dans le montage) : d'abord celles du dossier vidéo, puis celles livrées avec l'application."""
     if not nom:
-        return {**NEUTRE, "_dossier": RACINE}
+        return {**NEUTRE, "_dossier": RACINE, "_couleurs": False}
     if isinstance(nom, dict):  # marque écrite directement dans le montage
         return _completer(nom, "la marque du montage", pathlib.Path(dossier_video or "."))
     if not re.fullmatch(r"[A-Za-z0-9_-]+", str(nom)):
@@ -69,6 +69,7 @@ def _completer(brut, source, dossier):
         if not re.fullmatch(r"#[0-9A-Fa-f]{6}", str(valeur)):
             raise Erreur(f"Couleur « {cle_couleur} » invalide dans {source} : {valeur} (attendu #RRGGBB)")
     marque["_dossier"] = dossier
+    marque["_couleurs"] = bool(brut.get("couleurs"))  # sinon, le style garde ses propres couleurs
     return marque
 
 

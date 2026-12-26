@@ -112,6 +112,13 @@ export const EFFETS = {
   volet_long: () => rafale('vl', 34, 0.85, volet),
   bloc: () => ajoute(force(glissando(210, 105, 32, 0.2, 17), 0.85), force(frappe('bl', 0.03, 150, 900, 0.9, 'bande'), 0.5)),
   craie: () => ajoute(force(craque('cq', 0.26, 260, 2500, 3600, 1.4), 0.6), force(frappe('cr1', 0.02, 260, 2000, 1.4, 'bande'), 0.9), decale(force(frappe('cr2', 0.02, 260, 2300, 1.4, 'bande'), 0.7), 0.14)),
+  dechire: () => ajoute(force(craque('de1', 0.62, 1500, 1500, 5200, 0.7), 1.1), force(balaye('de2', 0.5, 900, 5200, 0.8, 0.3), 0.5)),
+  impact: () => ajoute(force(glissando(118, 31, 11, 1.1, 3.4).map((x) => Math.tanh(x * 2.2) * 0.8), 1), force(frappe('im', 0.5, 9, 420, 0.7, 'bas'), 0.8), force(frappe('im2', 0.03, 170, 2600, 0.8, 'bande'), 0.5)),
+  aspire: () => { const b = souffleBlanc('as'), f = filtre(1.1), d = 0.55; return son(d, (t) => f(b(), 300 + 5200 * (t / d) ** 2.2).bande * (t / d) ** 2.6 * borne((d - t) / 0.006)); },
+  obturateur: () => ajoute(force(frappe('ob1', 0.02, 260, 5200, 1.2, 'bande'), 1), decale(force(frappe('ob2', 0.045, 110, 3000, 1.4, 'bande'), 0.8), 0.05), decale(force(frappe('ob3', 0.02, 260, 4300, 1.2, 'bande'), 0.7), 0.105)),
+  metal: () => ajoute(...[1, 2.76, 5.4, 8.93].map((r, i) => force(son(0.5, (t) => Math.sin(TAU * 612 * r * t) * decrue(t, 9 + i * 7)), 0.34 / (i + 1))), force(frappe('mt', 0.02, 240, 5200, 1, 'bande'), 0.6)),
+  machine: () => ajoute(force(frappe('ma1', 0.03, 150, 1900, 1.8, 'bande'), 1), force(glissando(240, 150, 40, 0.05, 70), 0.5)),
+  tampon: () => ajoute(force(glissando(160, 60, 26, 0.24, 14), 0.9), force(frappe('ta', 0.06, 60, 1500, 0.8, 'bande'), 0.7)),
   eponge: () => ajoute(force(balaye('e1', 0.36, 500, 1300, 0.9, 0.5), 0.8), decale(force(balaye('e2', 0.36, 1300, 520, 0.9, 0.5), 0.8), 0.3)),
 };
 // même force ressentie pour tous les bruitages : énergie des 40 ms les plus fortes, sans dépasser la crête

@@ -56,9 +56,9 @@ const H = habiller({
   apresPanneau(ctx, S, r, { role, t, bloc, yBloc }) { if (role !== 'avant') return; const p = prog(t, S.duree * 0.3, 0.5, courbes.doux); ctx.save(); ctx.globalAlpha *= 0.55 * p; ctx.fillStyle = S.pal.carte; ctx.restore(); ctx.fillStyle = voile(S.pal.texte, 0.75); bloc.lignes.forEach((l) => ctx.fillRect(r.x + r.l * 0.08, yBloc + l.y + bloc.taille * 0.48, l.l * p, 5 * S.u)); },
   app: (S) => ({ fond: S.pal.ecran, texte: S.pal.surEcran, carte: melange(S.pal.ecran, S.pal.surEcran, 0.08), a: S.pal.a, b: S.pal.b, surA: lisible(S.pal.a, ['#FFFFFF', '#0b0b12'], 3.4), fort: gros, normal: texte }),
   ecartLegende: 190, maxChiffre: 440,
-  sousChiffre(ctx, S, r, t, p, n) { const cx = n.cx, cy = n.cy + n.h * 0.03, R = Math.min(S.zone.l * 0.48, S.zone.h * 0.4, n.h * 0.86); ctx.save(); ctx.lineCap = 'round'; ctx.lineWidth = 16 * S.u; ctx.strokeStyle = voile(S.pal.texte, 0.09); ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.stroke(); ctx.shadowColor = S.pal.a; ctx.shadowBlur = 50 * S.u; ctx.strokeStyle = degrade(ctx, S, cx - R, cx + R, cy - R, cy + R); ctx.beginPath(); ctx.arc(cx, cy, R, -Math.PI / 2, -Math.PI / 2 + TAU * p * 0.999); ctx.stroke(); ctx.restore(); },
+  sousChiffre(ctx, S, r, t, p, n) { const cx = n.cx, cy = n.cy + n.h * 0.03, R = Math.min(S.zone.l * 0.48, S.zone.h * 0.4, Math.max(n.h * 0.86, n.nombre * 0.6)); ctx.save(); ctx.lineCap = 'round'; ctx.lineWidth = 16 * S.u; ctx.strokeStyle = voile(S.pal.texte, 0.09); ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.stroke(); ctx.shadowColor = S.pal.a; ctx.shadowBlur = 50 * S.u; ctx.strokeStyle = degrade(ctx, S, cx - R, cx + R, cy - R, cy + R); ctx.beginPath(); ctx.arc(cx, cy, R, -Math.PI / 2, -Math.PI / 2 + TAU * p * 0.999); ctx.stroke(); ctx.restore(); },
   nombre(ctx, S, s, x, y, taille, w) { ctx.shadowColor = voile(S.pal.a, 0.8); ctx.shadowBlur = taille * 0.22; ctx.fillStyle = degrade(ctx, S, x, x + w, y - taille, y); ctx.fillText(s, x, y); },
-  centrer: true,
+  centrer: true, dansRond: true,
 });
 H.trousse.telephone = (S, r, d) => {
   const h = Math.min(r.h * (S.large ? 0.98 : 1.04), r.l * 2.1), im = H.trousse.ecran(S, h, d, '#08090c'), cx = r.cx, cy = r.y + h / 2;

@@ -1,0 +1,399 @@
+{
+ "styles": [
+  {
+   "id": "collage-vivant",
+   "nom": "Collage vivant",
+   "ambiances": {
+    "recre": {
+     "nom": "Récré",
+     "fonds": [
+      "#3A3FC4",
+      "#F6C22B",
+      "#39C063",
+      "#EF5DA8"
+     ],
+     "b": "#FFC93C",
+     "c": "#35BF61",
+     "d": "#E6433C",
+     "e": "#EC5FC0",
+     "f": "#5663F2",
+     "encre": "#12261B",
+     "blanc": "#FFFFFF",
+     "papier": "#F5EEDD"
+    },
+    "marche": {
+     "nom": "Marché",
+     "fonds": [
+      "#1E5B4A",
+      "#F2A33A",
+      "#D9542B",
+      "#F0C9A0"
+     ],
+     "b": "#FFB83E",
+     "c": "#E2582E",
+     "d": "#B8321F",
+     "e": "#8E3B5E",
+     "f": "#1F6F5C",
+     "encre": "#22150E",
+     "blanc": "#FFFFFF",
+     "papier": "#F8ECD8"
+    },
+    "boutique": {
+     "nom": "Boutique",
+     "fonds": [
+      "#6B1F3A",
+      "#F7B7C6",
+      "#E9536F",
+      "#C9D37A"
+     ],
+     "b": "#FFD0DA",
+     "c": "#D93A63",
+     "d": "#B31E46",
+     "e": "#7A2C58",
+     "f": "#7E8F3A",
+     "encre": "#2A0E1A",
+     "blanc": "#FFFFFF",
+     "papier": "#FBF0EC"
+    },
+    "atelier": {
+     "nom": "Atelier",
+     "fonds": [
+      "#14305C",
+      "#FF8A2A",
+      "#1FA3B8",
+      "#F3D9A6"
+     ],
+     "b": "#FFA23A",
+     "c": "#1C93A8",
+     "d": "#E4502E",
+     "e": "#F06A4E",
+     "f": "#2C5FB8",
+     "encre": "#0E1B33",
+     "blanc": "#FFFFFF",
+     "papier": "#F4EEE1"
+    }
+   },
+   "bpm": 108
+  },
+  {
+   "id": "pulsation-cinema",
+   "nom": "Pulsation cinéma",
+   "bpm": 120,
+   "ambiances": {
+    "neon-rose": {
+     "nom": "Chambre noire",
+     "vif": "#FF1464",
+     "ombre1": "#3B0A12",
+     "ombre2": "#062A33",
+     "fonds": [],
+     "b": "#FF1464",
+     "c": "#FF1464",
+     "encre": "#0A0A0B",
+     "blanc": "#FFFFFF"
+    },
+    "braise": {
+     "nom": "Braise",
+     "vif": "#FF5A1F",
+     "ombre1": "#3A1606",
+     "ombre2": "#0A1F2E",
+     "fonds": [],
+     "b": "#FF5A1F",
+     "c": "#FF5A1F",
+     "encre": "#0A0A0B",
+     "blanc": "#FFFFFF"
+    },
+    "acide": {
+     "nom": "Acide",
+     "vif": "#D4FF1F",
+     "ombre1": "#12280E",
+     "ombre2": "#0C1633",
+     "fonds": [],
+     "b": "#D4FF1F",
+     "c": "#D4FF1F",
+     "encre": "#0A0A0B",
+     "blanc": "#FFFFFF"
+    }
+   }
+  },
+  {
+   "id": "arret-heros",
+   "nom": "Arrêt héros",
+   "bpm": 100,
+   "ambiances": {
+    "stade": {
+     "nom": "Stade",
+     "vif": "#FFD400",
+     "fonds": [],
+     "b": "#FFD400",
+     "c": "#E4002B",
+     "encre": "#101010",
+     "blanc": "#FFFFFF",
+     "scenes": [
+      {
+       "fond": "#FFD400",
+       "encre": "#D99A00",
+       "trait": "#FFFFFF",
+       "nom": "#101010",
+       "ombre": "#FFFFFF",
+       "echo1": "#E4002B",
+       "echo2": "#1746C8",
+       "plaque": "#E4002B"
+      },
+      {
+       "fond": "#E4002B",
+       "encre": "#9E0020",
+       "trait": "#FFD400",
+       "nom": "#FFFFFF",
+       "ombre": "#5E0012",
+       "echo1": "#FFD400",
+       "echo2": "#101010",
+       "plaque": "#101010"
+      },
+      {
+       "fond": "#1746C8",
+       "encre": "#0C2A85",
+       "trait": "#FFFFFF",
+       "nom": "#FFD400",
+       "ombre": "#081C5C",
+       "echo1": "#FFFFFF",
+       "echo2": "#E4002B",
+       "plaque": "#FFD400"
+      }
+     ]
+    },
+    "studio": {
+     "nom": "Studio",
+     "vif": "#FF6B4A",
+     "fonds": [],
+     "b": "#FF6B4A",
+     "c": "#243B6B",
+     "encre": "#1A1A22",
+     "blanc": "#FFFFFF",
+     "scenes": [
+      {
+       "fond": "#F4E9DA",
+       "encre": "#D8BFA0",
+       "trait": "#FF6B4A",
+       "nom": "#1A2B55",
+       "ombre": "#FFFFFF",
+       "echo1": "#FF6B4A",
+       "echo2": "#F2B544",
+       "plaque": "#FF6B4A"
+      },
+      {
+       "fond": "#1A2B55",
+       "encre": "#101C3B",
+       "trait": "#F2B544",
+       "nom": "#F4E9DA",
+       "ombre": "#0A1228",
+       "echo1": "#FF6B4A",
+       "echo2": "#F2B544",
+       "plaque": "#F2B544"
+      },
+      {
+       "fond": "#FF6B4A",
+       "encre": "#C94325",
+       "trait": "#F4E9DA",
+       "nom": "#FFFFFF",
+       "ombre": "#7A2413",
+       "echo1": "#1A2B55",
+       "echo2": "#F2B544",
+       "plaque": "#1A2B55"
+      }
+     ]
+    },
+    "rue": {
+     "nom": "Rue",
+     "vif": "#B6FF3C",
+     "fonds": [],
+     "b": "#B6FF3C",
+     "c": "#7A3CFF",
+     "encre": "#111114",
+     "blanc": "#FFFFFF",
+     "scenes": [
+      {
+       "fond": "#111114",
+       "encre": "#2C2C36",
+       "trait": "#7A3CFF",
+       "nom": "#B6FF3C",
+       "ombre": "#000000",
+       "echo1": "#7A3CFF",
+       "echo2": "#FF3C8E",
+       "plaque": "#B6FF3C"
+      },
+      {
+       "fond": "#7A3CFF",
+       "encre": "#4F1DC0",
+       "trait": "#B6FF3C",
+       "nom": "#FFFFFF",
+       "ombre": "#2B0C73",
+       "echo1": "#B6FF3C",
+       "echo2": "#111114",
+       "plaque": "#111114"
+      },
+      {
+       "fond": "#B6FF3C",
+       "encre": "#7FC41A",
+       "trait": "#111114",
+       "nom": "#111114",
+       "ombre": "#FFFFFF",
+       "echo1": "#FF3C8E",
+       "echo2": "#7A3CFF",
+       "plaque": "#7A3CFF"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "enquete-documentaire",
+   "nom": "Enquête documentaire",
+   "bpm": 92,
+   "ambiances": {
+    "dossier-rouge": {
+     "nom": "Dossier rouge",
+     "mur": "#8E1418",
+     "matiere": "feutre",
+     "fil": "#F4C22B",
+     "feutre": "#C4161C",
+     "punaise": "#1E5FBF",
+     "surligneur": "#FFE25A",
+     "b": "#F4C22B",
+     "c": "#C4161C",
+     "fonds": [],
+     "encre": "#1E1914",
+     "blanc": "#F3ECDB"
+    },
+    "liege": {
+     "nom": "Liège",
+     "mur": "#A9743F",
+     "matiere": "liege",
+     "fil": "#D32A22",
+     "feutre": "#C4161C",
+     "punaise": "#1F7A4C",
+     "surligneur": "#FFE25A",
+     "b": "#F4C22B",
+     "c": "#C4161C",
+     "fonds": [],
+     "encre": "#1E1914",
+     "blanc": "#F3ECDB"
+    },
+    "salle-nuit": {
+     "nom": "Salle de nuit",
+     "mur": "#1C3140",
+     "matiere": "feutre",
+     "fil": "#FF8A3C",
+     "feutre": "#E4472E",
+     "punaise": "#F3ECDB",
+     "surligneur": "#9FF0C8",
+     "b": "#FF8A3C",
+     "c": "#E4472E",
+     "fonds": [],
+     "encre": "#1E1914",
+     "blanc": "#F3ECDB"
+    }
+   }
+  },
+  {
+   "id": "planche-contact",
+   "nom": "Planche contact",
+   "bpm": 96,
+   "ambiances": {
+    "tirage-chaud": {
+     "nom": "Tirage chaud",
+     "table": "#0C0A09",
+     "pellicule": "#1C1613",
+     "bord": "#F2A541",
+     "crayon": "#E8321E",
+     "texte": "#FBF5EA",
+     "fuite1": "#FF5A1F",
+     "fuite2": "#FFB02E",
+     "fonds": [],
+     "b": "#F2A541",
+     "c": "#E8321E",
+     "encre": "#0C0A09",
+     "blanc": "#FBF5EA"
+    },
+    "bleu-labo": {
+     "nom": "Bleu labo",
+     "table": "#070B12",
+     "pellicule": "#101A28",
+     "bord": "#8FD3FF",
+     "crayon": "#FFD21F",
+     "texte": "#F2F7FB",
+     "fuite1": "#2E6BFF",
+     "fuite2": "#35E0D0",
+     "fonds": [],
+     "b": "#FFD21F",
+     "c": "#2E6BFF",
+     "encre": "#070B12",
+     "blanc": "#F2F7FB"
+    },
+    "table-claire": {
+     "nom": "Table claire",
+     "table": "#F4F1EA",
+     "pellicule": "#1A1817",
+     "bord": "#F2A541",
+     "crayon": "#D9261C",
+     "texte": "#17130F",
+     "fuite1": "#FFC48A",
+     "fuite2": "#FFE9B8",
+     "fonds": [],
+     "b": "#F2A541",
+     "c": "#D9261C",
+     "encre": "#17130F",
+     "blanc": "#FFFFFF"
+    }
+   }
+  },
+  {
+   "id": "galerie-elegance",
+   "nom": "Galerie",
+   "bpm": 76,
+   "ambiances": {
+    "ivoire": {
+     "nom": "Ivoire",
+     "fonds": [
+      "#F3EDE2",
+      "#E4D8C5",
+      "#23312B"
+     ],
+     "encre": "#1F2723",
+     "clair": "#F3EDE2",
+     "trait": "#A9824C",
+     "b": "#A9824C",
+     "c": "#23312B",
+     "blanc": "#FFFFFF"
+    },
+    "nuit-verte": {
+     "nom": "Nuit verte",
+     "fonds": [
+      "#12241F",
+      "#1B332C",
+      "#E9E1D0"
+     ],
+     "encre": "#16241F",
+     "clair": "#EFE7D6",
+     "trait": "#D0A75F",
+     "b": "#D0A75F",
+     "c": "#1B332C",
+     "blanc": "#FFFFFF"
+    },
+    "terre-rose": {
+     "nom": "Terre rose",
+     "fonds": [
+      "#F2DFD5",
+      "#C98468",
+      "#4A2320"
+     ],
+     "encre": "#3A1A17",
+     "clair": "#FBEFE8",
+     "trait": "#A2543C",
+     "b": "#A2543C",
+     "c": "#4A2320",
+     "blanc": "#FFFFFF"
+    }
+   }
+  }
+ ]
+}

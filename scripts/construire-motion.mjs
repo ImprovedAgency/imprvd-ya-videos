@@ -19,7 +19,7 @@ const commun = {
   logLevel: 'warning',
   loader: { '.woff2': 'binary' }, // polices embarquées : le rendu ne dépend d'aucun réseau
 };
-const CIBLES = [['motion/index.js', 'imprvd-motion.js'], ['motion/styles/index.js', 'imprvd-styles.js'], ['motion/styles/sons.js', 'imprvd-sons.mjs', { format: 'esm' }]];
+const CIBLES = [['motion/index.js', 'imprvd-motion.js'], ['motion/styles/index.js', 'imprvd-styles.js'], ['motion/films/index.js', 'imprvd-films.js'], ['motion/styles/sons.js', 'imprvd-sons.mjs', { format: 'esm' }]];
 for (const [entree, sortie, propre] of CIBLES) {
   await build({ ...commun, ...propre, entryPoints: [path.join(racine, entree)], outfile: path.join(racine, 'motion/dist', sortie) });
   console.log(`motion/dist/${sortie} construit`);

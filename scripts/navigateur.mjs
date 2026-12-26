@@ -7,7 +7,7 @@ import puppeteer from 'puppeteer-core';
 
 export const RACINE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-function trouverChrome() {
+export function trouverChrome() {
   const noms = process.platform === 'win32' ? ['chrome.exe', 'chrome-headless-shell.exe'] : ['Google Chrome for Testing', 'chrome', 'chrome-headless-shell'];
   const candidats = [process.env.CHROME_PATH, process.env.PUPPETEER_EXECUTABLE_PATH, '/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium', '/usr/bin/chromium-browser', '/opt/pw-browsers/chromium',
     '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',

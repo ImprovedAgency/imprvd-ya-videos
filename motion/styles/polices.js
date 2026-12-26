@@ -14,6 +14,9 @@ import unbounded from '../../node_modules/@fontsource-variable/unbounded/files/u
 import barlow from '../../node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-600-normal.woff2';
 import sora from '../../node_modules/@fontsource-variable/sora/files/sora-latin-wght-normal.woff2';
 import caveat from '../../node_modules/@fontsource/caveat-brush/files/caveat-brush-latin-400-normal.woff2';
+import spartan from '../../node_modules/@fontsource-variable/league-spartan/files/league-spartan-latin-wght-normal.woff2';
+import playfair from '../../node_modules/@fontsource/playfair-display/files/playfair-display-latin-400-normal.woff2';
+import playfairI from '../../node_modules/@fontsource/playfair-display/files/playfair-display-latin-400-italic.woff2';
 
 const FACES = [
   ['V Jakarta', jakarta, { weight: '200 800' }], ['V Bricolage', bricolage, { weight: '200 800' }],
@@ -21,7 +24,8 @@ const FACES = [
   ['V Urbanist', urbanist, { weight: '100 900' }], ['V Urbanist', urbanistI, { weight: '100 900', style: 'italic' }],
   ['V Nunito', nunito, { weight: '200 1000' }], ['V Nunito', nunitoI, { weight: '200 1000', style: 'italic' }],
   ['V Neon', neon, {}], ['V Chakra', chakra, { weight: '700' }], ['V Plex', plex, { weight: '500' }],
-  ['V Unbounded', unbounded, { weight: '200 900' }], ['V Barlow', barlow, { weight: '600' }], ['V Sora', sora, { weight: '100 800' }], ['V Craie', caveat, {}],
+  ['V Unbounded', unbounded, { weight: '200 900' }], ['V Barlow', barlow, { weight: '600' }], ['V Sora', sora, { weight: '100 800' }], ['V Craie', caveat, {}], ['V Spartan', spartan, { weight: '100 900' }],
+  ['V Playfair', playfair, { weight: '400' }], ['V Playfair', playfairI, { weight: '400', style: 'italic' }],
 ];
 
 let pretes = null;

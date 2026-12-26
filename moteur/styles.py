@@ -6,7 +6,9 @@ import hashlib
 import json
 import math
 import pathlib
+import subprocess
 import tempfile
+import urllib.parse
 
 from .commun import EXT_IMAGE, RACINE, Erreur, ecrire_json, lancer, lire_json
 
@@ -121,7 +123,7 @@ def controler_lecture(scene, ident, quoi, avis):
 def donnees_film(montage, marque, scenes):
     """Ce que le moteur de dessin reçoit. Une image y est désignée par son nom dans images_de()."""
     propres = lambda s: {k: v for k, v in s.items() if not k.startswith("_") and not k.endswith("_chemin") and k not in ("type", "transition")}
-    couleurs = marque["couleurs"] if montage["marque"] else None
+    couleurs = marque["couleurs"] if marque["_couleurs"] else None
     return {
         "style": montage["style"], "ambiance": montage["ambiance"], "format": montage["format"], "duree": montage["duree"],
         "marque": {"nom": marque["nom"] if montage["marque"] else "", "slogan": marque.get("slogan", ""), "contact": marque.get("contact", {}),
@@ -131,7 +133,7 @@ def donnees_film(montage, marque, scenes):
 
 
 def ambiance(ident, voulue, a_une_marque):
-    """Ambiance validée ; sans choix : les couleurs de la marque s'il y en a une, sinon la première du style."""
+    """Ambiance validée ; sans choix : les couleurs de la marque si elle en a, sinon la première du style."""
     fiche = style(ident)
     if not voulue:
         return "marque" if a_une_marque else next(iter(fiche["ambiances"]))
@@ -140,7 +142,7 @@ def ambiance(ident, voulue, a_une_marque):
             return cle_
     if _simple(voulue) == "marque":
         if not a_une_marque:
-            raise Erreur("ambiance « marque » : indique d'abord « marque » (nom ou couleurs).")
+            raise Erreur("ambiance « marque » : la marque n'a pas de couleurs. Ajoute-les (couleurs: #E8381B #F2A900) ou choisis une ambiance.")
         return "marque"
     choix = ", ".join(f"{k} ({v})" for k, v in fiche["ambiances"].items())
     raise Erreur(f"Ambiance inconnue pour {fiche['id']} : {voulue}. Choix : {choix}, ou « marque ».")
@@ -246,8 +248,71 @@ def images_de(montage, marque, scenes):
     return images
 
 
+# ---- film écrit en texte simple (motion/styles/recette.js est le seul lecteur)
+def _recette(texte, *options):
+    if not (DIST / "imprvd-sons.mjs").is_file():
+        raise Erreur("Moteur non construit. Lance « python imprvd.py installer ».")
+    res = subprocess.run(["node", str(RACINE / "scripts" / "recette.mjs"), *options], input=texte.encode("utf8"), capture_output=True, timeout=60)
+    if res.returncode:
+        raise Erreur(res.stderr.decode("utf8", "replace").strip()[-600:])
+    return res.stdout.decode("utf8")
+
+
+def lire_film(source):
+    """(film, remarques) à partir d'un dictionnaire, d'un JSON ou d'une recette « accroche: ... »."""
+    lu = json.loads(_recette(source if isinstance(source, str) else json.dumps(source, ensure_ascii=False)))
+    if not lu["film"]["scenes"]:
+        raise Erreur("Aucune scène lisible. " + " ".join(lu["remarques"][:4]) + "\nExemple :\n" + ecrire_recette({"style": noms()[0], "scenes": exemple()["scenes"][:2]}))
+    return lu["film"], lu["remarques"]
+
+
+def ecrire_recette(film):
+    """Le film en texte simple, une scène par ligne, que la personne peut relire et corriger."""
+    return _recette(json.dumps(film, ensure_ascii=False), "--texte")
+
+
+def lien_atelier(film, base=None):
+    """Lien qui ouvre le film dans l'atelier (page web, rien n'est envoyé à un serveur)."""
+    return f"{base or catalogue()['atelier']}#film={urllib.parse.quote(ecrire_recette(film).strip(), safe='')}"
+
+
+def film_du_montage(dossier):
+    """Le film court contenu dans un montage.json fait de scènes."""
+    chemin = pathlib.Path(dossier).resolve() / "montage.json"
+    if not chemin.is_file():
+        raise Erreur(f"Pas de montage.json dans {chemin.parent}")
+    brut = lire_json(chemin)
+    scenes = brut.get("scenes") or [p for p in brut.get("plans") or [] if p.get("type") == "scene"]
+    if not scenes:
+        raise Erreur("Ce montage n'est pas un film en motion design (aucune scène).")
+    return {k: v for k, v in {**brut, "scenes": scenes}.items() if k not in ("plans", "$schema")}
+
+
+def regler(film, style_=None, ambiance_=None, format_=None):
+    """Applique au film le style, l'ambiance et le format choisis par la personne."""
+    if style_:
+        nouveau = style(style_)["id"]
+        if nouveau != film.get("style"):
+            film.pop("ambiance", None)  # une ambiance appartient à un style
+            for s in film["scenes"]:
+                s.pop("debut", None)
+        film["style"] = nouveau
+    film.update({k: v for k, v in (("ambiance", ambiance_), ("format", format_)) if v})
+    return film
+
+
+def changer(dossier, style_=None, ambiance_=None, format_=None):
+    """Le même film dans un autre style, une autre ambiance ou un autre format."""
+    return creer(dossier, regler(film_du_montage(dossier), style_, ambiance_, format_))
+
+
 def creer(dossier, donnees):
-    """Écrit montage.json à partir d'un film court { style, ambiance, format, marque, scenes } et le relit."""
+    """Écrit montage.json à partir d'un film court (dictionnaire, JSON ou recette en texte) et le relit en images."""
+    if isinstance(donnees, str):
+        donnees, remarques = lire_film(donnees)
+        resultat = creer(dossier, donnees)
+        resultat["avertissements"] = remarques + resultat["avertissements"]
+        return resultat
     from . import charte
     from .composer import monter
     base = pathlib.Path(dossier).resolve()
