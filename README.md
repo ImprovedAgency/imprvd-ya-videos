@@ -7,6 +7,7 @@ On choisit un style, on écrit quelques lignes, on obtient un MP4 avec sa musiqu
 
 **Six styles filmés**, avec vos vidéos ou vos photos : collage vivant, pulsation cinéma, arrêt héros, enquête documentaire,
 planche contact, galerie. **Douze styles simples**, avec du texte seulement. Tous sont dans [docs/styles.md](docs/styles.md).
+Les personnes de ces exemples sont des personnages créés par IA (plans libres de Coverr) ; les marques sont fictives.
 
 C'est toujours la personne qui choisit le style. Un prix, une date, un nom ou un chiffre qui manque est demandé, jamais inventé.
 
