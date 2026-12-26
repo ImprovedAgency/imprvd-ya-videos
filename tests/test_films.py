@@ -104,6 +104,14 @@ class Catalogue(unittest.TestCase):
             with self.subTest(texte[:30]):
                 self.assertEqual(web, films.lire_texte(texte))
 
+    def test_l_atelier_a_tous_ses_elements(self):
+        page, code = ((RACINE / f).read_text(encoding="utf8") for f in ("docs/index.html", "motion/atelier/page.js"))
+        voulus, presents = set(re.findall(r"\$\('([\w-]+)'\)", code)), set(re.findall(r'\bid="([\w-]+)"', page))
+        self.assertEqual(voulus - presents, set())
+        for s in films.catalogue()["styles"] + styles.catalogue()["styles"]:
+            for ext in ("jpg", "mp4"):
+                self.assertTrue((RACINE / "docs" / "galerie" / f"{s['id']}.{ext}").is_file(), s["id"])
+
     def test_documents_et_paquets_a_jour(self):
         r = subprocess.run([sys.executable, str(RACINE / "scripts" / "documenter.py"), "--verifier"], capture_output=True, text=True, encoding="utf8")
         self.assertEqual(r.returncode, 0, r.stderr)
