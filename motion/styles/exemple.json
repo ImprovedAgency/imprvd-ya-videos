@@ -1,0 +1,18 @@
+{
+  "titre": "Fournil Exemple",
+  "format": "9:16",
+  "marque": { "nom": "Fournil Exemple", "slogan": "Le pain du quartier", "contact": { "whatsapp": "+237 6 00 00 00 00" }, "couleurs": { "fond": "#FAF8F5", "texte": "#141414", "accent": "#E8381B", "accent2": "#F2A900", "sur_accent": "#FFFFFF" } },
+  "scenes": [
+    { "modele": "accroche", "texte": "Votre bureau a faim à 10 h.", "accents": ["10 h"], "surtitre": "Fournil Exemple" },
+    { "modele": "mot", "texte": "Livré.", "legende": "avant la pause" },
+    { "modele": "liste", "titre": "Dans le panier", "accents": ["panier"], "elements": ["Pains au chocolat chauds", "Jus de fruits pressés", "Une seule facture par mois"] },
+    { "modele": "chiffre", "valeur": 45, "suffixe": "min", "legende": "entre la commande et la porte" },
+    { "modele": "etapes", "titre": "Commander, c'est simple", "accents": ["simple"], "elements": ["Écrivez votre liste", "Choisissez l'heure", "Recevez à la porte"] },
+    { "modele": "comparaison", "titre": "Le matin au bureau", "avant": { "titre": "Avant", "texte": "Vingt minutes de file" }, "apres": { "titre": "Maintenant", "texte": "Le panier vous attend" } },
+    { "modele": "message", "titre": "Une question ?", "messages": [{ "de": "client", "texte": "Vous livrez à Bonapriso ?", "heure": "08:12" }, { "de": "nous", "texte": "Oui, dès 7 h. Pour combien de personnes ?", "heure": "08:13" }, { "de": "client", "texte": "Douze.", "heure": "08:13" }] },
+    { "modele": "ecran", "texte": "Tout se commande ici.", "accents": ["ici"], "titre_ecran": "Votre panier", "lignes": ["12 pains au chocolat", "6 jus d'ananas", "Livraison à 10 h"], "bouton": "Commander" },
+    { "modele": "image", "fichier": "photo", "legende": "Pétri chaque nuit.", "accents": ["nuit"] },
+    { "modele": "citation", "texte": "Le pain n'attend pas, alors nous non plus.", "accents": ["pain"], "auteur": "Exemple de citation" },
+    { "modele": "fin", "texte": "On passe demain matin ?", "accents": ["demain"], "action": "Commandez sur WhatsApp" }
+  ]
+}

@@ -7,7 +7,7 @@ import html
 import json
 import shutil
 
-from . import cameras, charte, montage as lecture, texte
+from . import cameras, charte, montage as lecture, styles, texte
 from .commun import EXT_IMAGE, EXT_VIDEO, RACINE, Erreur, deposer_media, gif_en_video
 
 E = lambda v: html.escape(str(v), quote=True)
@@ -136,6 +136,26 @@ class Compositeur:
             eclair = self.uid("eclat")
             self.html.append(f'<div id="{eclair}" class="flash" data-layout-allow-overflow style="z-index:{z};background:{fond}"></div>')
             self.tw("fromTo", f"#{eclair}", depart, {**arrivee, "duration": duree, "ease": "power2.out", "immediateRender": False}, a=a)
+
+    # ---- scènes en motion design : une seule toile pour tout le film, repeinte à chaque image
+    def scenes(self):
+        scenes = [p for p in self.m["plans"] if p["type"] == "scene"]
+        if not scenes:
+            return
+        chemins = styles.images_de(self.m, self.marque, scenes)
+        images = {nom: f"scene-image{i}" for i, nom in enumerate(chemins)}
+        for nom, chemin in chemins.items():
+            self.html.append(f'<img id="{images[nom]}" class="source-scene" src="{self.media(chemin)}" alt="">')
+        film = []
+        for s in scenes:
+            nomme = {c: str(s[f"{c}_chemin"]) for c in styles.CHAMPS_IMAGE if s.get(f"{c}_chemin")}
+            tenue = 0 if s.get("transparent") else round(self.duree_a_l_ecran(s) - s["duree"], 3)  # sous l'entrée du plan suivant
+            film.append({**s, **nomme, **({"tenue": tenue} if tenue > 0 else {})})
+        # une scène transparente passe devant les plans ; sinon la toile reste dessous, pour que les transitions la recouvrent
+        z = 200 if any(s.get("transparent") for s in scenes) else 9
+        self.html.append(f'<canvas id="scenes" width="{self.L}" height="{self.H}" data-layout-ignore style="position:absolute;inset:0;width:{self.L}px;height:{self.H}px;z-index:{z}"></canvas>')
+        donnees = json.dumps(styles.donnees_film(self.m, self.marque, film), ensure_ascii=False)
+        self.js.append(f'IMPRVD_STYLES.brancher(tl,{{toile:document.getElementById("scenes"),donnees:{donnees},images:{json.dumps(images, ensure_ascii=False)},duree:{self.m["duree"]:.3f}}});')
 
     def mouvement(self, cible, genre, debut, duree):
         etats = {"avant": (1.0, 1.1), "arriere": (1.1, 1.0), "aucun": None}
@@ -407,7 +427,7 @@ class Compositeur:
             raise Erreur("sous_titres.position : haut, milieu ou bas.")
         haut, hauteur = bandes[position]
         taille = int(reglage.get("taille", 60) * (1.0 if self.L == 1080 else 0.95))
-        masquer = set(reglage.get("masquer_pendant", ["fin", "titre", "citation", "motion", "mots"]))
+        masquer = set(reglage.get("masquer_pendant", ["fin", "titre", "citation", "motion", "mots", "scene"]))
         caches = [(p["debut"], p["debut"] + p["duree"]) for p in self.m["plans"] if p["type"] in masquer]
         # un calque motion (compteur, titre...) occupe le centre : les sous-titres s'effacent sauf demande contraire
         caches += [(c["debut"], c["debut"] + c["duree"]) for c in self.m["calques"] if c["type"] == "motion" and c.get("masquer_sous_titres", True)]
@@ -450,7 +470,10 @@ class Compositeur:
     # ---- assemblage
     def ecrire(self):
         self.principal()
+        self.scenes()
         for rang, p in enumerate(self.m["plans"]):
+            if p["type"] == "scene":
+                continue
             self.plan({**p, "duree": self.duree_a_l_ecran(p), "duree_prevue": p["duree"]}, rang)
         for rang, c in enumerate(self.m["calques"]):
             self.calque(c, rang)
@@ -462,7 +485,10 @@ class Compositeur:
             self.audio(s["chemin"], s["debut"], s["duree"], 0, s.get("volume", 0.8))
 
         polices = charte.installer_polices(self.marque, self.projet)
-        for source in (RACINE / "node_modules" / "gsap" / "dist" / "gsap.min.js", RACINE / "motion" / "dist" / "imprvd-motion.js"):
+        moteurs = [RACINE / "node_modules" / "gsap" / "dist" / "gsap.min.js", RACINE / "motion" / "dist" / "imprvd-motion.js"]
+        if self.m["style"]:
+            moteurs.append(styles.DIST / "imprvd-styles.js")
+        for source in moteurs:
             if not source.is_file():
                 raise Erreur(f"Fichier moteur absent : {source.name}. Lance « python imprvd.py installer ».")
             shutil.copy2(source, self.projet / source.name)
@@ -474,7 +500,7 @@ class Compositeur:
 <meta name="viewport" content="width={self.L}, height={self.H}">
 <title>{E(self.m["titre"])}</title>
 <script src="gsap.min.js"></script>
-<script src="imprvd-motion.js"></script>
+<script src="imprvd-motion.js"></script>{chr(10) + '<script src="imprvd-styles.js"></script>' if self.m["style"] else ""}
 <style>
 {polices}
 {charte.variables_css(self.marque)}
@@ -502,6 +528,7 @@ def monter(dossier):
     montage, avis = lecture.charger(dossier)
     projet = montage["dossier"] / "projet"
     projet.mkdir(exist_ok=True)
+    styles.preparer_sons(montage, charte.charger_marque(montage["marque"], montage["dossier"]))
     Compositeur(montage, projet).ecrire()
     if montage["sous_titres"] is not None and montage["mots"]:
         (montage["dossier"] / "sous_titres.srt").write_text(texte.vers_srt(montage["mots"]), encoding="utf8")

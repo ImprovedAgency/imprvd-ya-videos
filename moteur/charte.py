@@ -47,23 +47,28 @@ def lister_marques(dossier_video=None):
 
 
 def charger_marque(nom=None, dossier_video=None):
-    """Charge marques/<nom>.json : d'abord celles du dossier vidéo, puis celles livrées avec l'application."""
+    """Charge marques/<nom>.json (ou une marque écrite dans le montage) : d'abord celles du dossier vidéo, puis celles livrées avec l'application."""
     if not nom:
         return {**NEUTRE, "_dossier": RACINE}
+    if isinstance(nom, dict):  # marque écrite directement dans le montage
+        return _completer(nom, "la marque du montage", pathlib.Path(dossier_video or "."))
     if not re.fullmatch(r"[A-Za-z0-9_-]+", str(nom)):
         raise Erreur(f"Nom de marque invalide : {nom!r}")
     candidats = ([pathlib.Path(dossier_video) / "marques" / f"{nom}.json"] if dossier_video else []) + [RACINE / "marques" / f"{nom}.json"]
     chemin = next((c for c in candidats if c.is_file()), None)
     if chemin is None:
         raise Erreur(f"Marque inconnue : {nom}. Disponibles : {', '.join(lister_marques(dossier_video))}")
-    brut = lire_json(chemin)
+    return _completer(lire_json(chemin), chemin.name, chemin.parent)
+
+
+def _completer(brut, source, dossier):
     marque = {**NEUTRE, **brut}
     for bloc in ("couleurs", "polices", "sous_titres"):
         marque[bloc] = {**NEUTRE[bloc], **brut.get(bloc, {})}
     for cle_couleur, valeur in marque["couleurs"].items():
         if not re.fullmatch(r"#[0-9A-Fa-f]{6}", str(valeur)):
-            raise Erreur(f"Couleur « {cle_couleur} » invalide dans {chemin.name} : {valeur} (attendu #RRGGBB)")
-    marque["_dossier"] = chemin.parent
+            raise Erreur(f"Couleur « {cle_couleur} » invalide dans {source} : {valeur} (attendu #RRGGBB)")
+    marque["_dossier"] = dossier
     return marque
 
 

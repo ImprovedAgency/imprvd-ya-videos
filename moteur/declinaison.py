@@ -11,7 +11,7 @@ from . import charte
 from .commun import Erreur, ecrire_json, lire_json
 from .composer import monter
 
-CHAMPS_CHEMIN = {"fichier", "fond_media", "image", "photo", "logo", "cadre_image", "mots", "coupes"}
+CHAMPS_CHEMIN = {"fichier", "fond_media", "image", "photo", "logo", "cadre_image", "mots", "coupes", "personnage"}
 VOISINS = ("mots.json", "rythme.json")
 
 

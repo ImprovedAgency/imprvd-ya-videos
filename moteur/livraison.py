@@ -12,7 +12,7 @@ from .commun import Erreur, ecrire_json, lancer
 from .composer import monter
 from .rendu import controler, controler_voix
 
-PLANS_DE_COUVERTURE = ("titre", "mots", "citation", "motion")
+PLANS_DE_COUVERTURE = ("titre", "mots", "citation", "motion", "scene")
 VERSION = re.compile(r"_v(\d+)$")
 
 
@@ -25,7 +25,7 @@ def dernier_rendu(base):
 
 
 def instant_de_couverture(montage):
-    """Milieu du premier plan de texte (titre, mots, citation, motion), sinon 1 s ; jamais la carte de fin."""
+    """Milieu du premier plan de texte (titre, mots, citation, motion, scène), sinon 1 s ; jamais la carte de fin."""
     for p in sorted(montage["plans"], key=lambda x: x["debut"]):
         if p["type"] in PLANS_DE_COUVERTURE:
             return round(p["debut"] + p["duree"] / 2, 2)
@@ -89,7 +89,7 @@ def livrer(dossier, video=None, couverture_a=None, voix=False):
 
     rapport = {
         "titre": montage.get("titre") or base.name,
-        "marque": montage.get("marque"),
+        "marque": montage["marque"]["nom"] if isinstance(montage.get("marque"), dict) else montage.get("marque"),
         "format": montage["format"],
         "livre_le": datetime.datetime.now().isoformat(timespec="seconds"),
         "fichiers": {k: v.name for k, v in fichiers.items()},

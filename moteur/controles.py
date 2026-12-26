@@ -26,6 +26,8 @@ TRADUCTIONS = {
 }
 # structure voulue du moteur (une seule composition), vidéo muette assumée, diagnostics internes de mesure
 IGNORES = {"nested_structure_needs_subcomposition", "timeline_track_too_dense", "audio_none", "video_alpha_unread"}
+# une scène est peinte dans une toile : l'outil de mesure ne voit pas ce qui y bouge
+AVEUGLE_AUX_SCENES = {"dead_stretch", "first_frame_empty"}
 SECTIONS = ("runtime", "layout", "contrast", "craft", "audio", "motion", "lint")
 
 
@@ -37,7 +39,7 @@ def dernier_rapport(projet):
 
 
 def _textes(element):
-    return " ".join(str(element.get(k, "")) for k in ("texte", "surtitre", "sous_titre", "accroche", "accroche_accent", "nom", "titre", "message"))
+    return " ".join(str(element.get(k, "")) for k in ("texte", "surtitre", "sous_titre", "legende", "accroche", "accroche_accent", "nom", "titre", "message"))
 
 
 def _element(montage, instant, texte):
@@ -62,7 +64,7 @@ def traduire(rapport, montage):
     for section in SECTIONS:
         for f in (rapport.get(section) or {}).get("findings", []):
             code = f.get("code", "")
-            if code in IGNORES or f.get("severity") == "info":
+            if code in IGNORES or f.get("severity") == "info" or (montage.get("style") and code in AVEUGLE_AUX_SCENES):
                 continue
             instant = float(f.get("time") or f.get("firstSeen") or 0)
             texte = f.get("text") or ""

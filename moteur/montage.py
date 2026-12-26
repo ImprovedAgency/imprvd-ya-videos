@@ -1,23 +1,25 @@
 """Lecture de montage.json : validation et calcul de tous les temps (secondes, mots dits ou temps forts)."""
 import pathlib
 
+from . import charte, styles
 from .commun import EXT_VIDEO, Erreur, lire_json, resoudre, sonder
 from .texte import aplatir, trouver
 
-TYPES_PLANS = {"video", "image", "titre", "citation", "trois_bandes", "fin", "motion", "mots"}
+TYPES_PLANS = {"video", "image", "titre", "citation", "trois_bandes", "fin", "motion", "mots", "scene"}
 TYPES_CALQUES = {"appel", "notification", "vignette", "badge", "decoupe", "texte", "motion"}
 DUREE_PAR_DEFAUT = {"fin": 4.5, "titre": 2.5, "citation": 3.5}
 CLES_RACINE = {"titre", "marque", "format", "ips", "mots", "principal", "voix", "plans", "calques", "habillage",
-               "sous_titres", "musique", "sons", "duree", "$schema"}
+               "sous_titres", "musique", "sons", "duree", "$schema", "style", "ambiance", "scenes", "bruitages"}
 COMMUNS = {"type", "debut", "duree", "fin"}
 
 
 def _champs_inconnus(element, quoi, connus, avis):
     """Une faute de frappe (« text » pour « texte ») serait sinon ignorée sans bruit."""
-    from .schema import CHAMPS_CALQUES, CHAMPS_PLANS
+    from .schema import CHAMPS_CALQUES, CHAMPS_PLANS, CHAMPS_SCENES
     table = CHAMPS_PLANS if connus == "plan" else CHAMPS_CALQUES
-    extra = {"transition"} if connus == "plan" else {"position"}
-    permis = COMMUNS | extra | set(table.get(element.get("type"), {}))
+    extra = {"transition"} if connus == "plan" and element.get("type") != "scene" else {"position"} if connus == "calque" else set()
+    propres = CHAMPS_SCENES[element["modele"]] if element.get("type") == "scene" else table.get(element.get("type"), {})
+    permis = COMMUNS | extra | set(propres)
     inconnus = sorted(k for k in element if k not in permis and not k.startswith("_"))
     if inconnus:
         avis.append(f"{quoi} ({element.get('type')}) : champ(s) ignoré(s) : {', '.join(inconnus)}. "
@@ -64,6 +66,12 @@ def charger(dossier):
     }
     if montage["ips"] not in (24, 25, 30, 50, 60):
         raise Erreur("ips : 24, 25, 30, 50 ou 60.")
+    if isinstance(montage["marque"], dict):
+        charte.charger_marque(montage["marque"], dossier)  # couleurs et noms vérifiés avant d'aller plus loin
+    sources = _plans(brut)
+    a_des_scenes = any(s.get("type") == "scene" for s in sources)
+    montage["style"] = styles.style(brut.get("style"))["id"] if a_des_scenes or brut.get("style") else None
+    montage["ambiance"] = styles.ambiance(montage["style"], brut.get("ambiance"), bool(montage["marque"])) if montage["style"] else None
 
     fin_principal = 0.0
     montage["principal"] = None
@@ -100,12 +108,13 @@ def charger(dossier):
     reperes = Reperes(mots, _charger_temps_forts(brut, dossier))
 
     plans, curseur, apres_mot = [], 0.0, 0.0
-    sources = brut.get("plans", [])
     for n, source in enumerate(sources):
         p, quoi = dict(source), f"plan {n + 1}"
         genre = p.get("type")
         if genre not in TYPES_PLANS:
             raise Erreur(f"{quoi} : type {genre!r} inconnu. Choix : {', '.join(sorted(TYPES_PLANS))}")
+        if genre == "scene":
+            styles.controler_scene(p, quoi, avis)
         _champs_inconnus(p, quoi, "plan", avis)
         if "debut" in p:
             debut = reperes.instant(p["debut"], f"{quoi}.debut", apres_mot)
@@ -117,7 +126,7 @@ def charger(dossier):
         p["_n"] = n
         _preparer_medias(p, dossier, quoi)
         plans.append(p)
-        curseur = debut + float(p["duree"]) if isinstance(p.get("duree"), (int, float)) else debut + DUREE_PAR_DEFAUT.get(genre, 3.0)
+        curseur = debut + float(p["duree"]) if isinstance(p.get("duree"), (int, float)) else debut + _duree_par_defaut(p, montage)
 
     for i, p in enumerate(plans):
         quoi = f"plan {i + 1}"
@@ -128,8 +137,10 @@ def charger(dossier):
             if suivant is not None and suivant > p["debut"]:
                 p["duree"] = suivant - p["debut"]
             else:
-                p["duree"] = DUREE_PAR_DEFAUT.get(p["type"], 3.0)
+                p["duree"] = _duree_par_defaut(p, montage)
         p["duree"] = round(_nombre(p["duree"], f"{quoi}.duree", 0.1), 3)
+        if p["type"] == "scene":
+            styles.controler_lecture(p, montage["style"], quoi, avis)
         if p["type"] == "video" and p.get("_info"):
             reste = p["_info"]["duree"] - float(p.get("depuis", 0))
             if p["duree"] > reste + 0.05:
@@ -197,14 +208,35 @@ def charger(dossier):
             montage["sons"].append(s)
 
     montage["musique"] = None
-    if brut.get("musique"):
-        m = dict(brut["musique"])
+    musique = brut.get("musique")
+    # un film en scènes a la musique et les bruitages de son style, sauf « false » ; sur un rush parlé, il faut les demander
+    montage["musique_du_style"] = a_des_scenes and (musique == "style" or (musique is None and not montage["principal"]))
+    montage["bruitages"] = a_des_scenes and bool(brut.get("bruitages", not montage["principal"]))
+    if musique == "style" and not a_des_scenes:
+        raise Erreur("musique « style » : ce montage n'a aucune scène.")
+    if isinstance(musique, dict):
+        m = dict(musique)
         m["chemin"] = resoudre(m.get("fichier", ""), dossier)
         m["volume"] = _nombre(m.get("volume", 0.5), "musique.volume")
         m["depuis"] = _nombre(m.get("depuis", 0), "musique.depuis")
         m["sous_voix"] = bool(m.get("sous_voix", True))
         montage["musique"] = m
     return montage, avis
+
+
+def _plans(brut):
+    """« scenes » est l'écriture courte d'un film en motion design : une liste de scènes sans « type »."""
+    if brut.get("scenes") is None:
+        return brut.get("plans", [])
+    if brut.get("plans"):
+        raise Erreur("Utilise « scenes » (film en motion design) ou « plans » (montage), pas les deux. Dans « plans », une scène s'écrit {\"type\": \"scene\", \"modele\": ...}.")
+    if not isinstance(brut["scenes"], list) or not all(isinstance(s, dict) for s in brut["scenes"]):
+        raise Erreur("« scenes » doit être une liste d'objets {\"modele\": ...}.")
+    return [{**s, "type": "scene"} for s in brut["scenes"]]
+
+
+def _duree_par_defaut(plan, montage):
+    return styles.duree_scene(plan, montage["style"]) if plan["type"] == "scene" else DUREE_PAR_DEFAUT.get(plan["type"], 3.0)
 
 
 def _voisin(media, suffixe):
@@ -242,7 +274,7 @@ def _charger_mots(brut, dossier, montage, avis):
 
 
 def _charger_temps_forts(brut, dossier):
-    musique = brut.get("musique") or {}
+    musique = brut["musique"] if isinstance(brut.get("musique"), dict) else {}
     fichier = dossier / "rythme.json"
     if not fichier.is_file() and musique.get("fichier"):
         fichier = _voisin(resoudre(musique["fichier"], dossier), "rythme.json")
@@ -257,7 +289,7 @@ def _preparer_medias(element, dossier, quoi):
     genre = element["type"]
     if genre in ("video", "image", "vignette", "decoupe") and not element.get("fichier"):
         raise Erreur(f"{quoi} ({genre}) : « fichier » est obligatoire.")
-    for champ in ("fichier", "fond_media", "image", "photo", "logo"):
+    for champ in ("fichier", "fond_media", "image", "photo", "logo", "personnage"):
         valeur = element.get(champ)
         if isinstance(valeur, str) and valeur:
             element[f"{champ}_chemin"] = resoudre(valeur, dossier)

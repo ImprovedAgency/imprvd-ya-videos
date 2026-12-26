@@ -107,3 +107,4 @@ html,body{background:var(--fond);overflow:hidden}
 .mo-eclat svg{position:absolute}
 .mo-etoile{fill:var(--accent)}
 .mo-eclat-texte{position:relative;font:900 58px var(--police-titre);color:var(--sur-accent);text-align:center;max-width:290px}
+.source-scene{position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;z-index:0}

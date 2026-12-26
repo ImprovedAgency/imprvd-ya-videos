@@ -6,7 +6,7 @@ phrase trouvée dans la transcription, temps fort existant).
 """
 import json
 
-from . import cameras, charte
+from . import cameras, charte, styles
 from .composer import POSITIONS
 from .montage import TYPES_CALQUES, TYPES_PLANS
 
@@ -79,6 +79,29 @@ CHAMPS_PLANS = {
 }
 CHAMPS_PLANS["image"] = CHAMPS_PLANS["video"]
 
+PHRASE = {"oneOf": [TEXTE, {"type": "object", "required": ["texte"], "properties": {"titre": TEXTE, "texte": TEXTE}}]}
+TYPES_DE_SCENE = {
+    "accents": ACCENTS, "fichier": REF("fichier"), "image": REF("fichier"), "logo": REF("fichier"), "personnage": REF("fichier"),
+    "valeur": {"type": ["number", "string"]}, "de": {"type": "number"}, "avant": PHRASE, "apres": PHRASE,
+    "messages": {"type": "array", "minItems": 1, "items": {"type": "object", "required": ["texte"], "properties": {
+        "de": _enum(["client", "nous"], "Qui parle."), "texte": TEXTE, "heure": _s("string", "ex. 08:12")}}},
+    "elements": {"type": "array", "items": {"type": "string"}, "minItems": 1}, "lignes": {"type": "array", "items": {"type": "string"}},
+}
+
+
+def _champs_de_scene(modele):
+    champs = {}
+    for nom, aide in modele["champs"].items():
+        forme = TYPES_DE_SCENE.get(nom, {"type": "string"})
+        limite = {"maxItems": modele["max"]} if forme.get("type") == "array" and nom != "accents" and "max" in modele else {}
+        champs[nom] = {**(forme if "$ref" not in forme else {"allOf": [forme]}), **limite, "description": aide[0].upper() + aide[1:] + "."}
+    return {**champs, "transparent": _s("boolean", "Scène posée sur la vidéo qui est dessous (sans fond)."),
+            "voile": _s("boolean", "false : ne pas assombrir la vidéo sous une scène transparente.")}
+
+
+CHAMPS_SCENES = {nom: {"modele": _s("string", "Modèle de scène."), **_champs_de_scene(m)} for nom, m in styles.modeles().items()}
+CHAMPS_PLANS["scene"] = {"modele": _enum(styles.modeles(), "Modèle de scène (motion design dans le style choisi).")}
+
 CHAMPS_CALQUES = {
     "appel": {"nom": TEXTE, "sous_titre": TEXTE, "photo": REF("fichier")},
     "notification": {"application": TEXTE, "titre": TEXTE, "message": TEXTE, "heure": _s("string", "ex. 09:41"), "image": REF("fichier")},
@@ -95,9 +118,20 @@ OBLIGATOIRES = {"video": ["fichier"], "image": ["fichier"], "trois_bandes": ["fi
                 "vignette": ["fichier"], "decoupe": ["fichier"]}
 
 
+def _scenes():
+    """Une variante par modèle de scène ; « type » n'est utile que dans « plans »."""
+    return {"description": "Scène de motion design, dessinée dans le style choisi.", "oneOf": [{
+        "title": f"scène {nom}", "type": "object", "required": ["modele", *m["requis"]],
+        "properties": {"type": {"const": "scene"}, **CHAMPS_SCENES[nom], "modele": {"const": nom, "description": m["role"]}, **MINUTAGE},
+        "additionalProperties": False} for nom, m in styles.modeles().items()]}
+
+
 def _variantes(champs, communs, nom):
     variantes = []
     for genre, propres in champs.items():
+        if genre == "scene":
+            variantes.append({"title": "plan scene", "allOf": [{"required": ["type"], "properties": {"type": {"const": "scene"}}}, REF("scene")]})
+            continue
         variantes.append({
             "title": f"{nom} {genre}", "type": "object",
             "required": ["type", *OBLIGATOIRES.get(genre, [])],
@@ -119,13 +153,21 @@ def construire():
         "description": "Montage vidéo : temps en secondes, médias relatifs au dossier de la vidéo. "
                        "Le texte à l'écran reprend les mots du rush ou du brief.",
         "type": "object",
-        "$defs": DEFS,
+        "$defs": {**DEFS, "scene": _scenes()},
         "additionalProperties": False,
         "patternProperties": {"^_": {"description": "Commentaire libre, ignoré par le moteur."}},
         "properties": {
             "$schema": _s("string", "Chemin de ce schéma, pour l'éditeur."),
             "titre": _s("string", "Nom de la vidéo (fichiers de rendu)."),
-            "marque": _s("string", "Nom d'un fichier de marques/ (outil marques)."),
+            "marque": {"description": "Nom d'un fichier de marques/ (outil marques), ou la marque écrite ici.", "oneOf": [{"type": "string"}, {
+                "type": "object", "properties": {"nom": _s("string", "Nom affiché."), "slogan": TEXTE, "logo": REF("fichier"),
+                    "couleurs": {"type": "object", "description": "#RRGGBB : fond, texte, accent, accent2, sur_accent.", "additionalProperties": {"type": "string", "pattern": "^#[0-9A-Fa-f]{6}$"}},
+                    "contact": {"type": "object", "properties": {"whatsapp": _s("string", "Numéro exact."), "telephone": _s("string", "Numéro exact.")}}}}]},
+            "style": _enum(styles.noms(), "Style de motion design des scènes, choisi par la personne (outil styles)."),
+            "ambiance": _s("string", "Couleurs : une ambiance du style, ou « marque » pour celles de la charte."),
+            "scenes": {"type": "array", "minItems": 1, "description": "Écriture courte d'un film en motion design : à la place de « plans ». Sans duree, une scène dure le temps de la lire.",
+                       "items": REF("scene")},
+            "bruitages": _s("boolean", "Bruitages du style (true pour un film en scènes sans rush)."),
             "format": _enum(charte.FORMATS, "Format de l'image (9:16 par défaut)."),
             "ips": _enum([24, 25, 30, 50, 60], "Images par seconde (30)."),
             "mots": _s("string", "Transcription (défaut : mots.json, puis <rush>.mots.json)."),
@@ -161,9 +203,10 @@ def construire():
                     "max_caracteres": _s("integer", "Caractères par ligne (20).", minimum=8),
                     "masquer_pendant": {"type": "array", "items": {"enum": sorted(TYPES_PLANS)},
                                         "description": "Types de plans sans sous-titres."}}}]},
-            "musique": media("Musique de fond, bouclée et baissée sous la voix.",
+            "musique": {"description": "Absent : musique du style pour un film en scènes. false : aucune. « style » : la demander sur un rush.",
+                        "oneOf": [{"const": False}, {"const": "style"}, media("Musique de fond, bouclée et baissée sous la voix.",
                              volume=_s("number", "0 à 1 (0.5).", minimum=0), sous_voix=_s("boolean", "Baisser sous la voix (true)."),
-                             depuis=_s("number", "Point d'entrée dans la musique (s).", minimum=0)),
+                             depuis=_s("number", "Point d'entrée dans la musique (s).", minimum=0))]},
             "sons": {"type": "array", "description": "Bruitages.", "items": media("Bruitage.", a=INSTANT,
                      volume=_s("number", "Volume (1).", minimum=0))},
             "duree": _s("number", "Force la durée totale (s).", minimum=0.5, maximum=900),
