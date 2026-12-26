@@ -16,7 +16,8 @@ LLMS = """# imprvd-ya-videos
 1. La personne choisit le style. Proposer trois styles, en recommander un avec la raison, attendre sa réponse.
 2. Ne rien inventer : prix, date, chiffre, nom, adresse, lien, téléphone, citation. S'il manque une information, la demander. Quatre questions au plus, en une seule fois.
 3. Montrer l'aperçu et le corriger avant le rendu.
-4. Parler à la personne avec des mots simples, dans sa langue.
+4. Les personnes à l'écran ressemblent au public de la vidéo : pays, âge, métier, décor, vêtements. Demander où vit ce public. D'abord des gens filmés avec leur accord ; sinon le dire avant de prendre un plan libre ou une image d'IA.
+5. Parler à la personne avec des mots simples, dans sa langue.
 
 ## Les questions
 - Avez-vous des vidéos ou des photos ?

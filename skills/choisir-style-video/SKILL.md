@@ -12,6 +12,11 @@ Appeler l'outil MCP `questions`, ou `python imprvd.py questions --sujet "..." --
 
 Première question utile : **« Avez-vous des vidéos ou des photos ? »** Elle décide de la famille de styles.
 
+**Qui voit-on à l'écran ?** Les personnes montrées ressemblent au public : pays, âge, métier, décor, vêtements. Demander où vit ce public ; ne jamais prendre le premier plan venu. Dans l'ordre :
+1. la personne, son équipe ou ses clients, filmés avec leur accord : un téléphone suffit ;
+2. un plan libre de droits qui correspond vraiment, sans affirmer une nationalité que la source ne donne pas ;
+3. un personnage créé par IA, décrit avec précision, après devis et accord, et présenté comme tel.
+
 ## 2. Proposer trois styles
 `styles` (MCP) ou `python imprvd.py styles` donne la liste à jour.
 

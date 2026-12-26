@@ -13,6 +13,8 @@ Lire `<racine>/docs/studio.md` (outil `guide`, sujet `studio`) avant de commence
 1. Réunir le brief : objectif, public, offre, preuves réelles, ton, durée, format, références autorisées.
 2. Choisir le genre avec `studio catalogue`. Écrire toi-même `studio.json` (gratuit) : une action par plan,
    `image` et `mouvement` en anglais, personnages décrits une fois et réutilisés.
+   Les décrire d'après le public du brief : pays et ville, teint, âge, coiffure, tenue, décor local. Sans ces mots, le modèle
+   choisit à votre place. Exemple : « Cameroonian woman in her thirties, dark brown skin, short braids, wax-print blouse, small shop in Douala ».
 3. Faire valider le découpage.
 4. Avec une clé OpenRouter (voir Règles pour la connecter) : devis, **accord explicite avec un plafond**, images, validation des images, nouveau devis,
    vidéos. Sans clé : `studio fiches`, puis importer les fichiers dans `studio/`.

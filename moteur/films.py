@@ -284,9 +284,11 @@ def _node(entree, dire=None):
 
 def _detourer(fiches, infos, instants=None):
     from . import medias_film as mf
+    """Découpe les personnes. Pour un aperçu, seuls les instants montrés sont découpés, plus les poses figées (plages très courtes)."""
     for nom, plages in infos["detourage"].items():
         if instants is not None and nom == "rush":
-            plages = [[t, t] for t in instants if any(a <= t <= b for a, b in plages)]
+            poses = [[a, b] for a, b in plages if b - a <= 0.25]
+            plages = poses + [[t, t] for t in instants if any(a <= t <= b for a, b in plages)]
         if plages:
             mf.detourer(fiches[nom], plages)
 

@@ -132,6 +132,16 @@ class Catalogue(unittest.TestCase):
         self.assertTrue(choisi[0][0] <= 2.8 <= choisi[0][1], choisi)
         self.assertLess(seul[0][1], 2)
 
+    def test_l_apercu_decoupe_aussi_les_poses_figees(self):
+        from unittest import mock
+        from moteur import medias_film
+        infos = {"detourage": {"rush": [[2.9, 3.1], [5.0, 8.0]]}}
+        with mock.patch.object(medias_film, "detourer") as decoupe:
+            films._detourer({"rush": {}}, infos, [1.0, 6.0])
+            self.assertEqual(decoupe.call_args.args[1], [[2.9, 3.1], [6.0, 6.0]])
+            films._detourer({"rush": {}}, infos)
+            self.assertEqual(decoupe.call_args.args[1], [[2.9, 3.1], [5.0, 8.0]])
+
     def test_objets_annonces_et_dessines(self):
         source = (RACINE / "motion" / "films" / "papier.js").read_text(encoding="utf8")
         source = source[source.index("OBJETS"):]
