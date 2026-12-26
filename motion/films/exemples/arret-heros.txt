@@ -1,0 +1,11 @@
+# Une personne par scène ; l'image se fige sur son geste.
+style: arret-heros
+ambiance: stade
+format: 9:16
+marque: La Brigade
+media: karim = rushes/karim.mp4 | lina = rushes/lina.mp4 | noah = rushes/noah.mp4
+faits: Karim est chef de cuisine, il travaille au feu vif avec des produits du marché. Lina est en salle. Noah fait les desserts.
+personnage: Karim | Chef de cuisine | Feu vif | Produits du marché | media = karim
+personnage: Lina | En salle | media = lina
+personnage: Noah | Desserts | media = noah
+fin: Une équipe, une table | Venez nous voir

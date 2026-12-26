@@ -73,7 +73,36 @@
      "papier": "#F4EEE1"
     }
    },
-   "bpm": 108
+   "bpm": 108,
+   "phrase": "La personne parle, découpée comme un autocollant ; des papiers, des photos et des objets se collent autour d'elle à chaque mot.",
+   "pour": [
+    "annonce ou atelier présenté par une personne",
+    "école, association, commerce",
+    "offre avec prix et date"
+   ],
+   "eviter": "un sujet grave ou très institutionnel",
+   "musique": "marimba et ukulélé joyeux, claquements de mains",
+   "besoins": {
+    "rush": "indispensable",
+    "medias": 0,
+    "conseil": "Un plan de la personne face caméra, bien éclairée, bras visibles, plus 3 à 6 photos du sujet."
+   },
+   "modeles": [
+    "accroche",
+    "marque",
+    "texte",
+    "objets",
+    "photos",
+    "extrait",
+    "mot",
+    "lieu",
+    "calendrier",
+    "prix",
+    "chiffre",
+    "citation",
+    "action",
+    "fin"
+   ]
   },
   {
    "id": "pulsation-cinema",
@@ -113,7 +142,27 @@
      "encre": "#0A0A0B",
      "blanc": "#FFFFFF"
     }
-   }
+   },
+   "phrase": "Très gros plans sombres coupés sur chaque temps de la musique, avec des pavés de couleur et des mots géants.",
+   "pour": [
+    "produit, geste, savoir-faire",
+    "restaurant, garage, sport",
+    "teaser de moins de 20 secondes"
+   ],
+   "eviter": "un message long à expliquer",
+   "musique": "pulsation grave à 120, coups et souffles de cinéma",
+   "besoins": {
+    "rush": "inutile",
+    "medias": 3,
+    "conseil": "5 à 10 plans courts et variés : matières, mains, visages, détails de très près."
+   },
+   "modeles": [
+    "accroche",
+    "texte",
+    "chiffre",
+    "citation",
+    "fin"
+   ]
   },
   {
    "id": "arret-heros",
@@ -243,7 +292,25 @@
       }
      ]
     }
-   }
+   },
+   "phrase": "L'image se fige, la personne devient une affiche géante avec son nom derrière elle, puis l'action repart.",
+   "pour": [
+    "présenter une équipe",
+    "sportif, artiste, chef, intervenant",
+    "casting d'un événement"
+   ],
+   "eviter": "un film sans personne à l'image",
+   "musique": "cuivres et batterie d'entrée en scène",
+   "besoins": {
+    "rush": "inutile",
+    "medias": 1,
+    "personnes": true,
+    "conseil": "Un plan par personne, tête entière dans le cadre, avec un geste fort."
+   },
+   "modeles": [
+    "personnage",
+    "fin"
+   ]
   },
   {
    "id": "enquete-documentaire",
@@ -292,7 +359,28 @@
      "encre": "#1E1914",
      "blanc": "#F3ECDB"
     }
-   }
+   },
+   "phrase": "La caméra parcourt un grand tableau où un fil relie les photos, les notes tapées et les preuves entourées.",
+   "pour": [
+    "raconter une histoire vraie",
+    "expliquer une cause et ses effets",
+    "coulisses, reportage, étude de cas"
+   ],
+   "eviter": "une promotion flash",
+   "musique": "piano et cordes pincées, suspense léger",
+   "besoins": {
+    "rush": "possible (voix seule)",
+    "medias": 3,
+    "conseil": "3 à 8 photos ou plans : lieux, objets, documents, visages."
+   },
+   "modeles": [
+    "accroche",
+    "texte",
+    "citation",
+    "chiffre",
+    "lieu",
+    "fin"
+   ]
   },
   {
    "id": "planche-contact",
@@ -344,7 +432,28 @@
      "encre": "#17130F",
      "blanc": "#FFFFFF"
     }
-   }
+   },
+   "phrase": "Les images vivent sur une pellicule ; un crayon gras en choisit une et la caméra plonge dedans.",
+   "pour": [
+    "photographe, mode, événement",
+    "portrait d'une marque ou d'un métier",
+    "souvenir, bilan, rétrospective"
+   ],
+   "eviter": "une liste d'informations pratiques",
+   "musique": "basse électrique feutrée, batterie légère",
+   "besoins": {
+    "rush": "possible (voix seule)",
+    "medias": 4,
+    "conseil": "4 à 12 plans ou photos d'un même sujet, cadrages différents."
+   },
+   "modeles": [
+    "accroche",
+    "texte",
+    "citation",
+    "chiffre",
+    "lieu",
+    "fin"
+   ]
   },
   {
    "id": "galerie-elegance",
@@ -393,7 +502,295 @@
      "c": "#4A2320",
      "blanc": "#FFFFFF"
     }
-   }
+   },
+   "phrase": "Des fenêtres s'ouvrent lentement sur les images, une ligne fine relie tout, les mots sont rares.",
+   "pour": [
+    "immobilier, hôtel, architecture",
+    "mariage, bijou, soin",
+    "marque haut de gamme"
+   ],
+   "eviter": "une promotion ou un ton comique",
+   "musique": "piano calme et nappes",
+   "besoins": {
+    "rush": "possible (voix seule)",
+    "medias": 3,
+    "conseil": "3 à 6 plans lents et lumineux, ou de très belles photos."
+   },
+   "modeles": [
+    "accroche",
+    "texte",
+    "citation",
+    "chiffre",
+    "lieu",
+    "fin"
+   ]
   }
- ]
+ ],
+ "modeles": {
+  "accroche": {
+   "role": "La première phrase",
+   "ordre": [
+    "texte",
+    "legende"
+   ],
+   "un_de": [
+    "texte",
+    "bandes",
+    "titre"
+   ],
+   "champs": "texte (mot important entre *étoiles*), bandes (liste, collage-vivant), media, legende, appareil (tablette, telephone ou ordinateur : le rush passe dans l'écran), surAppareil (mot prononcé qui déclenche)"
+  },
+  "marque": {
+   "role": "Le logo et le nom arrivent",
+   "ordre": [
+    "titre",
+    "texte"
+   ],
+   "un_de": [],
+   "champs": "titre (défaut : nom de la marque), texte"
+  },
+  "texte": {
+   "role": "Une idée",
+   "ordre": [
+    "texte",
+    "legende"
+   ],
+   "un_de": [
+    "texte",
+    "titre",
+    "bandes"
+   ],
+   "champs": "texte ou titre + texte, media, legende"
+  },
+  "objets": {
+   "role": "Des objets en papier illustrent la phrase",
+   "liste": "objets",
+   "sous": [
+    "nom",
+    "sur"
+   ],
+   "ordre": [],
+   "un_de": [
+    "objets"
+   ],
+   "champs": "objets : liste de {nom, sur}, « sur » étant le mot prononcé qui fait apparaître l'objet"
+  },
+  "photos": {
+   "role": "Jusqu'à trois photos étiquetées",
+   "liste": "photos",
+   "sous": [
+    "image",
+    "legende"
+   ],
+   "ordre": [],
+   "un_de": [
+    "photos"
+   ],
+   "champs": "photos : liste de {image, legende, sur}"
+  },
+  "extrait": {
+   "role": "Un plan plein cadre",
+   "ordre": [
+    "media",
+    "texte"
+   ],
+   "un_de": [
+    "media"
+   ],
+   "champs": "media, texte ou bandes"
+  },
+  "mot": {
+   "role": "Un mot géant derrière la personne",
+   "ordre": [
+    "mot",
+    "surtitre"
+   ],
+   "un_de": [
+    "mot",
+    "texte"
+   ],
+   "champs": "mot, surtitre, date"
+  },
+  "lieu": {
+   "role": "Où cela se passe",
+   "ordre": [
+    "nom",
+    "adresse"
+   ],
+   "un_de": [
+    "nom"
+   ],
+   "champs": "nom, adresse, media"
+  },
+  "calendrier": {
+   "role": "Les dates entourées",
+   "liste": "jours",
+   "ordre": [
+    "titre"
+   ],
+   "un_de": [
+    "jours"
+   ],
+   "champs": "titre, jours (numéros du mois)"
+  },
+  "prix": {
+   "role": "Des tickets de prix",
+   "liste": "billets",
+   "sous": [
+    "nom",
+    "prix",
+    "unite"
+   ],
+   "ordre": [],
+   "un_de": [
+    "billets"
+   ],
+   "champs": "billets : liste de {nom, prix, unite, sur}, badge {texte, sous}"
+  },
+  "chiffre": {
+   "role": "Un chiffre fort",
+   "ordre": [
+    "valeur",
+    "unite",
+    "texte"
+   ],
+   "un_de": [
+    "valeur"
+   ],
+   "champs": "valeur, unite, texte, media"
+  },
+  "citation": {
+   "role": "Une phrase réellement dite",
+   "ordre": [
+    "texte",
+    "auteur"
+   ],
+   "un_de": [
+    "texte"
+   ],
+   "champs": "texte, auteur, media"
+  },
+  "personnage": {
+   "role": "Une personne présentée en affiche",
+   "liste": "points",
+   "ordre": [
+    "titre",
+    "texte"
+   ],
+   "un_de": [
+    "titre",
+    "nom"
+   ],
+   "champs": "titre (nom), texte (fonction), points (3 au plus), media, gel (seconde où l'image se fige)"
+  },
+  "action": {
+   "role": "Ce que la personne doit faire",
+   "ordre": [
+    "mot",
+    "date",
+    "lien"
+   ],
+   "un_de": [
+    "mot",
+    "texte"
+   ],
+   "champs": "mot, date, lien, surLien, surFleches"
+  },
+  "fin": {
+   "role": "Nom, action, contact",
+   "ordre": [
+    "texte",
+    "action",
+    "contact"
+   ],
+   "un_de": [
+    "texte",
+    "titre",
+    "lignes"
+   ],
+   "champs": "texte ou lignes, action, contact, lieu, image"
+  }
+ },
+ "objets": [
+  "eclat",
+  "etoile",
+  "coeur",
+  "feuille",
+  "tulipe",
+  "fleur",
+  "plus",
+  "asterisque",
+  "triangle",
+  "cloche",
+  "bulle",
+  "fusee",
+  "planete",
+  "ballon",
+  "livre",
+  "crayon",
+  "palette",
+  "maison",
+  "cle",
+  "panier",
+  "camion",
+  "piece",
+  "telephone",
+  "ampoule",
+  "horloge",
+  "tasse",
+  "couvert",
+  "epingle",
+  "courbe",
+  "coche",
+  "medaille",
+  "cadeau",
+  "micro",
+  "camera",
+  "sac",
+  "soin",
+  "outil",
+  "engrenage",
+  "musique",
+  "avion"
+ ],
+ "etalonnages": [
+  "naturel",
+  "eclatant",
+  "nuit",
+  "pellicule",
+  "archive",
+  "doux"
+ ],
+ "etalonnage_par_style": {
+  "collage-vivant": "eclatant",
+  "pulsation-cinema": "nuit",
+  "arret-heros": "eclatant",
+  "enquete-documentaire": "archive",
+  "planche-contact": "pellicule",
+  "galerie-elegance": "doux"
+ },
+ "par_besoin": {
+  "Une personne parle à la caméra": [
+   "collage-vivant",
+   "enquete-documentaire"
+  ],
+  "Montrer un produit ou un geste": [
+   "pulsation-cinema",
+   "planche-contact"
+  ],
+  "Présenter une équipe ou un invité": [
+   "arret-heros"
+  ],
+  "Raconter une histoire vraie": [
+   "enquete-documentaire",
+   "planche-contact"
+  ],
+  "Immobilier, hôtel, haut de gamme": [
+   "galerie-elegance"
+  ],
+  "Événement, mode, portrait": [
+   "planche-contact",
+   "arret-heros"
+  ]
+ }
 }

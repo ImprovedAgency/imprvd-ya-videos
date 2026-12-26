@@ -45,7 +45,9 @@ def _placer(source, cible):
 
 
 def livrer(dossier, video=None, couverture_a=None, voix=False):
-    montage, avis = monter(dossier)
+    from . import films
+    filme = films.est_un_film(dossier)
+    montage, avis = films.pour_livraison(dossier) if filme else monter(dossier)
     base = montage["dossier"]
     video = pathlib.Path(video).resolve() if video else dernier_rendu(base)
     if not video.is_file():
@@ -53,7 +55,7 @@ def livrer(dossier, video=None, couverture_a=None, voix=False):
 
     rapport_controle = controler(video)
     if couverture_a is None:
-        couverture_a = instant_de_couverture(montage)
+        couverture_a = montage["couverture"] if filme else instant_de_couverture(montage)
     if not 0 <= couverture_a < rapport_controle["duree"]:
         raise Erreur(f"Instant de couverture hors de la vidéo : {couverture_a} s (durée {rapport_controle['duree']} s).")
 
@@ -76,7 +78,7 @@ def livrer(dossier, video=None, couverture_a=None, voix=False):
         a_verifier.append("Relire les sous-titres : la transcription automatique peut se tromper.")
     if voix:
         if montage["mots"]:
-            rapport_controle["voix"] = controler_voix(video, dossier)
+            rapport_controle["voix"] = controler_voix(video, dossier, attendus=[m for m in montage["mots"] if m["s"] < montage["duree"]])
         else:
             avis.append("Contrôle de la voix demandé, mais le montage n'a pas de transcription.")
     elif montage["mots"] and montage["musique"]:

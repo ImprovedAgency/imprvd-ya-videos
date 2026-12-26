@@ -1,0 +1,13 @@
+# Avec ou sans voix. Une citation doit être une phrase réellement dite.
+style: enquete-documentaire
+ambiance: dossier-rouge
+format: 9:16
+marque: Café Horizon
+media: machine = rushes/machine.mp4 | feu = rushes/feu.mp4 | grains = rushes/grains.mp4
+faits: Tout commence par un feu, 14 minutes de cuisson lente. La torréfactrice dit : « Un grain brûlé, c'est un mois de travail perdu. » Atelier Horizon, rue des Palmiers. Site cafe-horizon.example.
+accroche: D'où vient *vraiment* votre café ? | media = machine
+texte: Tout commence par *un feu* | la torréfaction | media = feu
+chiffre: 14 | min | Une cuisson *lente*
+citation: Un grain brûlé, c'est *un mois de travail* perdu. | la torréfactrice
+lieu: Atelier Horizon | Rue des Palmiers | media = grains
+fin: Venez voir par vous-même | contact = cafe-horizon.example

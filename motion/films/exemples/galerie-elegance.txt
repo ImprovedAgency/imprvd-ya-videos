@@ -1,0 +1,12 @@
+# Peu de mots, de belles images.
+style: galerie-elegance
+ambiance: ivoire
+format: 9:16
+marque: Maison Alba
+media: facade = images/facade.jpg | salon = images/salon.jpg | chambre = images/chambre.jpg
+faits: Maison de 180 m² de plain-pied, deux chambres sur le jardin, au bord du lac. Visites sur rendez-vous. Site maison-alba.example.
+accroche: Une maison où l'on *respire* | media = facade
+texte: La lumière entre *partout* | media = salon
+texte: titre = Deux *chambres* | ouvertes sur le jardin | media = chambre
+chiffre: 180 | m² | de plain-pied
+fin: Visites sur rendez-vous | contact = maison-alba.example

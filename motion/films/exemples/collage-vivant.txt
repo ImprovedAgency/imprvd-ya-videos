@@ -1,0 +1,16 @@
+# La personne parle face caméra (rush). Les scènes se calent seules sur ses mots.
+style: collage-vivant
+ambiance: recre
+format: 9:16
+marque: Atelier Mirabelle
+rush: rushes/presentation.mp4
+media: dessin = images/dessin.jpg | lecture = images/lecture.jpg | salle = images/salle.jpg
+faits: Ateliers créatifs pour les enfants, le samedi 16 janvier. 15 000 F pour un enfant, 25 000 F pour deux. Salle Horizon. Réservation sur atelier-mirabelle.example.
+accroche: Votre enfant passe sa journée *sur la tablette ?* | appareil = tablette
+marque: Atelier Mirabelle
+objets: planete, découvrir | fusee, univers | livre, lire
+photos: dessin, dessiner | lecture, lire
+lieu: Salle Horizon | media = salle
+prix: Un enfant, 15 000, F | Deux enfants, 25 000, F
+action: Réservez | samedi 16 janvier | atelier-mirabelle.example
+fin: Prochain atelier | Réservez votre place | atelier-mirabelle.example

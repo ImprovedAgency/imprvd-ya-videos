@@ -1,0 +1,12 @@
+# Pas de voix : des plans courts, très près de la matière.
+style: pulsation-cinema
+ambiance: neon-rose
+format: 9:16
+marque: Café Horizon
+media: machine = rushes/machine.mp4 | feu = rushes/feu.mp4 | grains = rushes/grains.mp4 | tasse = rushes/tasse.mp4
+faits: On torréfie avant l'aube, 14 minutes à feu lent. Site cafe-horizon.example.
+accroche: Avant l'aube, on *torréfie*.
+texte: Du feu. Du grain. *Du temps.*
+chiffre: 14 | min | de torréfaction lente
+texte: Chaque tasse *se mérite*
+fin: Torréfié chaque matin | contact = cafe-horizon.example

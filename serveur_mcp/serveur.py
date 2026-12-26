@@ -1,10 +1,16 @@
 #!/usr/bin/env python
-"""Serveur MCP (stdio, bibliothèque standard uniquement) : donne les outils d'imprvd-ya-videos à une IA."""
+"""Serveur MCP d'imprvd-ya-videos.
+
+Sur l'ordinateur : python serveur_mcp/serveur.py (stdio). En ligne : python serveur_mcp/enligne.py (HTTP, voir docs/connecteur.md).
+"""
+import base64
 import contextlib
+import io
 import json
 import pathlib
 import subprocess
 import sys
+import threading
 import uuid
 
 RACINE = pathlib.Path(__file__).resolve().parent.parent
@@ -13,9 +19,12 @@ sys.path.insert(0, str(RACINE))
 from moteur import charte  # noqa: E402
 from moteur.commun import Erreur, ecrire_json, sonder  # noqa: E402
 
-VERSION = "1.0.0"
+VERSION = "2.0.0"
 PROTOCOLE = "2025-06-18"
 RENDUS = {}
+
+ATTENTE = 45  # secondes avant de rendre la main : beaucoup de clients coupent un appel vers 60 s
+TRAVAUX = {}
 
 T = {"type": "string"}
 B = {"type": "boolean"}
@@ -38,6 +47,130 @@ def outil(nom, description, requis=(), **proprietes):
             "type": "object", "properties": proprietes, "required": list(requis), "additionalProperties": False}})
         return fonction
     return enregistrer
+
+
+def image(chemin, cote=1500, poids=650_000):
+    """Image jointe à la réponse : l'IA et la personne la voient directement."""
+    from PIL import Image
+    im = Image.open(chemin).convert("RGB")
+    im.thumbnail((cote, cote * 2))
+    for qualite in (84, 72, 60, 45):
+        tampon = io.BytesIO()
+        im.save(tampon, "JPEG", quality=qualite)
+        if tampon.tell() < poids:
+            break
+    return {"type": "image", "data": base64.b64encode(tampon.getvalue()).decode("ascii"), "mimeType": "image/jpeg"}
+
+
+def patienter(fonction, *arguments):
+    """Lance un travail long ; rend son résultat s'il finit vite, sinon un identifiant à suivre avec etat_travail."""
+    ident, boite, fini = uuid.uuid4().hex[:8], {}, threading.Event()
+
+    def faire():
+        try:
+            boite["resultat"] = fonction(*arguments)
+        except Exception as e:  # rendu à l'IA par etat_travail
+            boite["erreur"] = e
+        fini.set()
+    threading.Thread(target=faire, daemon=True).start()
+    TRAVAUX[ident] = (boite, fini)
+    return _suivre(ident)
+
+
+def _suivre(ident):
+    boite, fini = TRAVAUX[ident]
+    if not fini.wait(ATTENTE):
+        return {"etat": "en cours", "travail": ident, "suite": "Rappeler etat_travail avec cet identifiant. Le calcul continue, ne pas le relancer."}
+    if "erreur" in boite:
+        raise boite["erreur"]
+    return boite["resultat"]
+
+
+@outil("styles", "Les styles à PROPOSER à la personne avant tout film : six styles filmés (F1 à F6, avec ses vidéos ou photos, le meilleur rendu) et douze styles simples "
+       "(1 à 12, texte seulement). Donne pour chacun ce qu'il faut fournir, les ambiances et les scènes permises. C'est la personne qui choisit.",
+       detail=D("Vrai : fiche complète avec les scènes et leurs champs. Faux (défaut) : la liste courte à montrer.", B), style=D("Une seule fiche : identifiant, nom ou numéro."))
+def styles(detail=False, style=None):
+    from moteur import films, styles as st
+    if style:
+        f = films.trouver(style)
+        if f:
+            return next(x for x in films.liste() if x["style"] == f["id"])
+        ident = st.style(style)["id"]
+        tout = st.liste()
+        return {**next(x for x in tout["styles"] if x["style"] == ident), "scenes": tout["modeles_de_scene"]}
+    return st.liste() if detail else st.question() + "\n\nMontrer trois choix adaptés au sujet, puis demander à la personne lequel elle préfère."
+
+
+@outil("exemple_film", "Un film complet en texte simple dans le style voulu, à recopier puis adapter. Le plus sûr pour écrire un film du premier coup.", ["style"],
+       style=D("Identifiant, nom ou numéro (F1 à F6, 1 à 12)."))
+def exemple_film(style):
+    from moteur import films, styles as st
+    return films.exemple_texte(style) if films.est_filme(style) else st.ecrire_recette({**st.exemple(), "style": st.style(style)["id"]})
+
+
+@outil("questions", "À appeler AVANT d'écrire un film : donne ce que la personne a déjà dit, renvoie les questions qui restent à lui poser (quatre au plus). "
+       "Ne jamais répondre à sa place.", sujet=T, objectif=T, public=T, style=T, marque=D("Nom à afficher, ou « aucun »."), contact=D("Numéro, site ou adresse à afficher, ou « aucun »."),
+       dossier=DOSSIER, rush=D("Vidéo où la personne parle."))
+def questions(dossier=None, rush=None, **donnees):
+    from moteur import brief, films
+    fiche = films.trouver(donnees.get("style"))
+    medias = films.medias_manquants(fiche, films.inventaire(pathlib.Path(dossier)) if dossier else {}, rush) if fiche else None
+    return brief.questions(donnees, medias=medias)
+
+
+@outil("comparer_styles", "Image : la même phrase dans les douze styles simples, numérotés. À montrer à la personne pour qu'elle choisisse.",
+       texte=D("Première phrase de sa vidéo."), format=D("9:16, 4:5, 1:1 ou 16:9."), dossier=DOSSIER)
+def comparer_styles(texte=None, format="9:16", dossier=None):
+    from moteur import styles as st
+    return patienter(lambda: _avec_image(st.comparer(dossier, texte, None, None, format)))
+
+
+@outil("comparer_ambiances", "Image : les ambiances de couleur d'un style simple, côte à côte.", ["style"], style=T, texte=T, dossier=DOSSIER)
+def comparer_ambiances(style, texte=None, dossier=None):
+    from moteur import styles as st
+    return patienter(lambda: _avec_image(st.comparer_ambiances(style, dossier, texte)))
+
+
+@outil("creer_film", "Crée le film et renvoie une planche d'images à montrer. Écrire le film comme dans exemple_film. "
+       "REFUSE toute information absente de « faits » ou de la voix (prix, date, chiffre, nom, lien, citation) et renvoie alors les questions à poser : les poser, ne rien inventer. "
+       "Refaire l'appel avec le film corrigé pour modifier.", ["dossier", "film", "faits"], dossier=DOSSIER,
+       film=D("Film en texte simple, une scène par ligne (voir exemple_film), ou en JSON."),
+       faits=D("Les mots EXACTS de la personne : son message, son brief, ses réponses. Ne rien y ajouter soi-même."))
+def creer_film(dossier, film, faits):
+    from moteur import films, styles as st
+
+    def faire():
+        donnees = film if isinstance(film, dict) else json.loads(film) if film.lstrip().startswith("{") else films.lire_texte(film)
+        if films.est_filme(donnees.get("style")):
+            return _avec_image(films.creer(dossier, {**donnees, "faits": "\n".join(filter(None, [donnees.get("faits"), faits]))}))
+        texte = film if isinstance(film, str) else json.dumps(film, ensure_ascii=False)
+        return _avec_image(st.creer(dossier, texte, faits))
+    return patienter(faire)
+
+
+@outil("changer_film", "Le même film dans un autre style, une autre ambiance ou un autre format, au choix de la personne. Renvoie la nouvelle planche.", ["dossier"], dossier=DOSSIER,
+       style=T, ambiance=T, format=D("Format de l'image.", {"type": "string", "enum": ["9:16", "4:5", "1:1", "16:9"]}))
+def changer_film(dossier, style=None, ambiance=None, format=None):
+    from moteur import films, styles as st
+    return patienter(lambda: _avec_image((films if films.est_un_film(dossier) else st).changer(dossier, style, ambiance, format)))
+
+
+@outil("etat_travail", "Résultat d'un travail long (creer_film, changer_film, comparer_styles, apercu) quand il répond « en cours ».", ["travail"], travail=T)
+def etat_travail(travail):
+    if travail not in TRAVAUX:
+        raise Erreur("Travail inconnu : le serveur a sans doute redémarré. Relancer l'outil.")
+    return _suivre(travail)
+
+
+def _avec_image(resultat):
+    chemin = resultat.get("image")
+    return {**resultat, "_images": [chemin]} if chemin else resultat
+
+
+@outil("installation", "Dit ce qui manque sur cette machine pour fabriquer des vidéos, avec la commande à lancer.")
+def installation():
+    from moteur import installation as i
+    return i.etat()
 
 
 @outil("guide", "Mode d'emploi. À lire une fois avant d'écrire un montage.json (sujet montage), un studio.json (sujet studio) "
@@ -138,18 +271,25 @@ def verifier(dossier):
        "Corriger les erreurs, ouvrir la planche, puis les images en détail en cas de doute.", ["dossier"], dossier=DOSSIER,
        instants=D("Instants en secondes ; par défaut le milieu de chaque plan et calque.", {"type": "array", "items": N}))
 def apercu(dossier, instants=None):
+    from moteur import films
+    if films.est_un_film(dossier):
+        return patienter(lambda: _avec_image(films.apercu(dossier, instants)))
     from moteur.rendu import apercu as faire
     avis, images, _, problemes = faire(dossier, instants, capturer=True)
     planche = next((p for p in images.glob("contact-sheet.*")), None)
-    return {"avertissements": avis, "problemes": problemes, "planche": str(planche) if planche else None,
+    return {"avertissements": avis, "problemes": problemes, "planche": str(planche) if planche else None, "_images": [str(planche)] if planche else [],
             "images": [str(p) for p in sorted(images.glob("frame-*")) if p.is_file()]}
 
 
 @outil("rendre", "Démarre le rendu MP4 en arrière-plan. Suivre avec etat_rendu, puis livrer.", ["dossier"], dossier=DOSSIER,
        qualite=D("draft pour valider, standard pour livrer, high pour un grand écran.", {"type": "string", "enum": ["draft", "standard", "high"]}))
 def rendre(dossier, qualite="standard"):
-    from moteur.montage import charger
-    charger(dossier)  # signale tout de suite un montage invalide
+    from moteur import films
+    if films.est_un_film(dossier):
+        films.lire(dossier)
+    else:
+        from moteur.montage import charger
+        charger(dossier)  # signale tout de suite un montage invalide
     base = pathlib.Path(dossier).resolve()
     identifiant = uuid.uuid4().hex[:8]
     journal = base / f"rendu-{identifiant}.log"
@@ -321,12 +461,13 @@ def assembler_studio(dossier):
 
 
 INSTRUCTIONS = (
-    "Montage vidéo en code. Ordre de travail : guide, analyser_media, transcrire (relire), derusher, ecrire_montage, "
-    "apercu (ouvrir la planche et corriger), rendre (draft puis standard), etat_rendu, livrer. "
-    "Texte à l'écran : uniquement les mots du rush ou du brief, aucun prix, numéro ou lieu inventé. "
+    "Fabrique des vidéos : films dans un style choisi, montage de rushs, motion design, contenus IA. "
+    "POUR UN FILM : 1) questions, puis poser à la personne ce qui manque ; 2) styles, lui proposer trois styles et la laisser choisir ; 3) exemple_film ; "
+    "4) creer_film avec ses mots exacts dans « faits », montrer la planche reçue, corriger ; 5) rendre, etat_rendu, livrer, transmettre le rapport. "
+    "S'il manque une information, la DEMANDER : ne jamais inventer un prix, une date, un chiffre, un nom, un lien ou un témoignage, et ne jamais compléter « faits » soi-même. "
+    "POUR MONTER UN RUSH en détail : guide, analyser_media, transcrire (relire), derusher, ecrire_montage, apercu, rendre, etat_rendu, livrer. "
     "Ne jamais lancer une génération payante sans devis montré et accord explicite avec un plafond. "
-    "Style toujours professionnel : faits concrets, phrases courtes, aucune formule creuse (guide reseaux pour les publications ; "
-    "vérifier chaque texte avec verifier_publication). "
+    "Style toujours professionnel : faits concrets, phrases courtes, aucune formule creuse (guide reseaux pour les publications ; vérifier chaque texte avec verifier_publication). "
     "Dire à la personne ce qui n'a pas été contrôlé.")
 
 
@@ -352,8 +493,9 @@ def traiter(message):
             # la sortie standard est réservée au protocole : tout affichage part sur la sortie d'erreur
             with contextlib.redirect_stdout(sys.stderr):
                 resultat = OUTILS[params["name"]][0](**(params.get("arguments") or {}))
+            images = resultat.pop("_images", []) if isinstance(resultat, dict) else []
             texte = resultat if isinstance(resultat, str) else json.dumps(resultat, ensure_ascii=False, indent=2, default=str)
-            return repondre({"content": [{"type": "text", "text": texte}], "isError": False})
+            return repondre({"content": [{"type": "text", "text": texte}, *(image(c) for c in images)], "isError": False})
         except Exception as e:  # toute erreur d'outil est renvoyée à l'IA sans arrêter le serveur
             texte = str(e) if isinstance(e, Erreur) else f"{type(e).__name__} : {e}"
             return repondre({"content": [{"type": "text", "text": texte}], "isError": True})
@@ -363,6 +505,7 @@ def traiter(message):
 def main():
     protocole = sys.stdout
     protocole.reconfigure(encoding="utf-8", newline="\n")
+    sys.stdout = sys.stderr  # un travail en arrière-plan ne doit jamais écrire dans le protocole
     sys.stdin.reconfigure(encoding="utf-8")
     for ligne in sys.stdin:
         if not ligne.strip():

@@ -100,7 +100,7 @@ export class Film {
     ctx.drawImage(im, P.x, P.y + dy, l, h);
   }
   /** Média d'une scène, cadré pour remplir une zone. */
-  image(id, t = 0, genre = 'f') { return id && this.fiches[id] ? this.medias.lire(id, t % Math.max(0.04, this.fiches[id].n / this.fiches[id].ips), genre) : null; }
+  image(id, t = 0, genre = 'f') { const F = id && this.fiches[id]; if (!F) return null; const T = Math.max(0.04, (F.n - 1) / F.ips), k = t % (2 * T); return this.medias.lire(id, F.photo ? 0 : k <= T ? k : 2 * T - k, genre); } // plan trop court : aller-retour, sans saut
 
   /** Assombrit le bas pour les sous-titres. */
   bas(ctx, force = 0.8, couleur = this.p.encre) { const { L, H } = this, g = ctx.createLinearGradient(0, H * 0.6, 0, H); g.addColorStop(0, voile(couleur, 0)); g.addColorStop(0.55, voile(couleur, force * 0.45)); g.addColorStop(1, voile(couleur, force)); ctx.fillStyle = g; ctx.fillRect(0, H * 0.6, L, H * 0.4); }

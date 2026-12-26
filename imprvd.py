@@ -105,8 +105,11 @@ def cmd_verifier(args):
 
 
 def cmd_apercu(args):
+    from moteur import films
     from moteur.rendu import apercu
     instants = [float(x) for x in args.a.split(",")] if args.a else None
+    if films.est_un_film(args.dossier):
+        return afficher(films.apercu(args.dossier, instants))
     from moteur.controles import resume
     avis, dossier, _, problemes = apercu(args.dossier, instants, capturer=True)
     avertir(avis)
@@ -115,8 +118,9 @@ def cmd_apercu(args):
 
 
 def cmd_rendre(args):
+    from moteur import films
     from moteur.rendu import controler, rendre
-    avis, sortie = rendre(args.dossier, args.sortie, args.qualite)
+    avis, sortie = (films.rendre if films.est_un_film(args.dossier) else rendre)(args.dossier, args.sortie, args.qualite)
     avertir(avis)
     afficher(controler(sortie))
 
@@ -166,15 +170,20 @@ def cmd_schema(args):
 
 
 def cmd_styles(args):
-    from moteur import styles
+    from moteur import films, styles
     if args.action == "liste":
         if args.json:
             return afficher(styles.liste())
-        print(styles.question() + "\n")
+        print("STYLES FILMÉS, avec vos vidéos ou vos photos\n")
+        for n, s in enumerate(films.catalogue()["styles"], 1):
+            ambiances = ", ".join(f"{k} ({a['nom']})" for k, a in s["ambiances"].items())
+            print(f"F{n}. {s['nom']} ({s['id']})\n    {s['phrase']}\n    Pour : {', '.join(s['pour'])}. À éviter pour {s['eviter']}.\n    Il faut : {s['besoins']['conseil']}\n"
+                  f"    Ambiances : {ambiances}")
+        print("\nSTYLES SIMPLES, avec du texte seulement\n")
         for n, s in enumerate(styles.catalogue()["styles"], 1):
-            print(f"{n:2}. {s['nom']} ({s['id']})\n    Pour : {', '.join(s['pour'])}. À éviter pour {s['eviter']}.\n"
+            print(f"{n:2}. {s['nom']} ({s['id']})\n    {s['phrase']}\n    Pour : {', '.join(s['pour'])}. À éviter pour {s['eviter']}.\n"
                   f"    Ambiances : {', '.join(f'{k} ({v})' for k, v in s['ambiances'].items())}, ou marque")
-        print("\nEn images : python imprvd.py styles comparer --texte \"Votre accroche\"")
+        print("\nExemple à copier : python imprvd.py styles exemple --styles pulsation-cinema\nStyles simples en images : python imprvd.py styles comparer --texte \"Votre accroche\"")
     elif args.action == "comparer":
         afficher(styles.comparer(args.dossier, args.texte, _liste(args.accents), _liste(args.styles), args.format, args.sortie))
     elif args.action == "ambiances":
@@ -182,7 +191,8 @@ def cmd_styles(args):
             raise Erreur("Indique le style : styles ambiances --styles affiche-suisse")
         afficher(styles.comparer_ambiances(_liste(args.styles)[0], args.dossier, args.texte, args.format, args.sortie))
     else:
-        print(styles.ecrire_recette({**styles.exemple(), "style": (_liste(args.styles) or ["affiche-suisse"])[0]}))
+        voulu = (_liste(args.styles) or ["pulsation-cinema"])[0]
+        print(films.exemple_texte(voulu) if films.est_filme(voulu) else styles.ecrire_recette({**styles.exemple(), "style": styles.style(voulu)["id"]}))
 
 
 def _liste(texte):
@@ -190,20 +200,51 @@ def _liste(texte):
 
 
 def cmd_film(args):
-    from moteur import styles
+    from moteur import films, styles
+    dossier = pathlib.Path(args.dossier)
+    faits = "\n".join(pathlib.Path(f).read_text(encoding="utf-8-sig") for f in args.faits)
     if args.fichier:
         texte = sys.stdin.read() if args.fichier == "-" else pathlib.Path(args.fichier).read_text(encoding="utf-8-sig")
-        film, remarques = styles.lire_film(texte)
-        resultat = styles.creer(args.dossier, styles.regler(film, args.style, args.ambiance, args.format))
-        resultat["avertissements"] = remarques + resultat["avertissements"]
+        donnees = json.loads(texte) if texte.lstrip().startswith("{") else films.lire_texte(texte)
+        if films.est_filme(args.style or donnees.get("style")):
+            donnees.update({k: v for k, v in (("style", args.style), ("ambiance", args.ambiance), ("format", args.format)) if v})
+            donnees["faits"] = "\n".join(filter(None, [donnees.get("faits"), faits]))
+            resultat = films.creer(dossier, donnees, _dire)
+        else:
+            texte, dits = styles._separer_faits(texte) if not texte.lstrip().startswith("{") else (texte, "")
+            film, remarques = styles.lire_film(texte)
+            dits = "\n".join(filter(None, [dits, donnees.get("faits") if texte.lstrip().startswith("{") else "", faits]))
+            resultat = styles.creer(dossier, styles.regler(film, args.style, args.ambiance, args.format), dits)
+            resultat["avertissements"] = remarques + resultat.get("avertissements", [])
+    elif films.est_un_film(dossier):
+        resultat = films.changer(dossier, args.style, args.ambiance, args.format, _dire)
     else:
-        resultat = styles.changer(args.dossier, args.style, args.ambiance, args.format)
+        resultat = styles.changer(dossier, args.style, args.ambiance, args.format)
     afficher(resultat)
+    if resultat.get("etat") == "questions":
+        return 2
     if args.rendre:
         from moteur.livraison import livrer
         from moteur.rendu import rendre
-        rendre(args.dossier, None, args.qualite)
-        afficher(livrer(args.dossier))
+        if films.est_un_film(dossier):
+            films.rendre(dossier, None, args.qualite, _dire)
+        else:
+            rendre(dossier, None, args.qualite)
+        afficher(livrer(dossier))
+
+
+def _dire(texte):
+    print(texte, file=sys.stderr)
+
+
+def cmd_questions(args):
+    from moteur import brief, films
+    donnees = {k: getattr(args, k) for k in ("sujet", "objectif", "public", "style", "marque", "contact")}
+    fiche, medias = films.trouver(args.style), None
+    if fiche:
+        base = pathlib.Path(args.dossier or ".")
+        medias = films.medias_manquants(fiche, films.inventaire(base) if args.dossier else {}, args.rush)
+    afficher(brief.questions(donnees, medias=medias))
 
 
 def cmd_atelier(args):
@@ -279,16 +320,21 @@ def construire_analyseur():
     c.add_argument("--expiration", default="90-days", help="1-day, 7-days, 30-days, 90-days (défaut), 1-year, never")
     c.add_argument("--sans-navigateur", action="store_true", help="SSH ou conteneur : saisir le code affiché par OpenRouter")
     c.add_argument("--dossier", help="pour etat : dossier de vidéo qui aurait son propre .env")
-    c = ajouter("styles", cmd_styles, "les douze styles de motion design : liste, comparaison en images, ambiances, exemple")
+    c = ajouter("styles", cmd_styles, "les styles au choix (six filmés, douze simples) : liste, comparaison en images, ambiances, exemple")
     c.add_argument("action", nargs="?", default="liste", choices=["liste", "comparer", "ambiances", "exemple"])
     c.add_argument("--texte", help="phrase à montrer dans chaque style"); c.add_argument("--accents", help="mots mis en valeur, séparés par des virgules")
     c.add_argument("--styles", help="identifiants séparés par des virgules (défaut : les douze)")
     c.add_argument("--format", default="9:16", choices=list(charte.FORMATS)); c.add_argument("--dossier"); c.add_argument("--sortie", help="image JPG à écrire")
     c.add_argument("--json", action="store_true", help="liste complète en JSON, avec les modèles de scène")
-    c = ajouter("film", cmd_film, "crée un film en motion design depuis un texte simple, ou change son style")
+    c = ajouter("film", cmd_film, "crée un film depuis un texte simple (style filmé ou simple), ou change son style")
     c.add_argument("dossier"); c.add_argument("--fichier", help="film.txt ou film.json (« - » : entrée standard) ; sans fichier, reprend le film du dossier")
     c.add_argument("--style"); c.add_argument("--ambiance"); c.add_argument("--format", choices=list(charte.FORMATS))
+    c.add_argument("--faits", action="append", default=[], help="fichier avec les mots exacts de la personne ; tout chiffre, nom ou lien absent est demandé, jamais inventé")
     c.add_argument("--rendre", action="store_true", help="rend et livre le MP4 à la suite"); c.add_argument("--qualite", default="standard", choices=["draft", "standard", "high"])
+    c = ajouter("questions", cmd_questions, "les questions à poser à la personne avant de commencer, d'après ce qu'elle a déjà donné")
+    for champ in ("sujet", "objectif", "public", "style", "marque", "contact"):
+        c.add_argument(f"--{champ}")
+    c.add_argument("--dossier", help="dossier de la vidéo : ses rushes/ et images/ sont comptés"); c.add_argument("--rush", help="vidéo où la personne parle")
     c = ajouter("atelier", cmd_atelier, "lien vers la page web où choisir un style, corriger le texte et exporter le MP4")
     c.add_argument("--film", help="film.txt, film.json ou dossier d'un film"); c.add_argument("--ouvrir", action="store_true")
     ajouter("schema", cmd_schema, "affiche le schéma JSON de montage.json (aussi dans docs/montage.schema.json)")
@@ -303,11 +349,10 @@ def construire_analyseur():
 def main(argv=None):
     args = construire_analyseur().parse_args(argv)
     try:
-        args.fonction(args)
+        return args.fonction(args) or 0
     except Erreur as e:
         print(f"Erreur : {e}", file=sys.stderr)
         return 1
-    return 0
 
 
 if __name__ == "__main__":

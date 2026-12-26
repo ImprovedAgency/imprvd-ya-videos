@@ -1,4 +1,6 @@
-"""Films en motion design : douze styles au choix, onze modèles de scène (motion/styles/catalogue.json).
+"""Styles simples, sans images filmées : douze styles, onze modèles de scène (motion/styles/catalogue.json).
+
+Les styles construits sur de vraies images sont dans films.py ; question() et liste() présentent les deux familles.
 
 Le catalogue est la seule source : il sert au dessin (JavaScript), à ce module, au serveur MCP et à la documentation.
 """
@@ -10,6 +12,7 @@ import subprocess
 import tempfile
 import urllib.parse
 
+from . import brief, films
 from .commun import EXT_IMAGE, RACINE, Erreur, ecrire_json, lancer, lire_json
 
 CATALOGUE = RACINE / "motion" / "styles" / "catalogue.json"
@@ -35,7 +38,8 @@ def noms():
 def question():
     """Le choix du style appartient à la personne : texte prêt à lui montrer."""
     lignes = [f"{n}. {s['nom']} ({s['id']}) : {s['phrase']}" for n, s in enumerate(catalogue()["styles"], 1)]
-    return "\n".join([catalogue()["choisir"]["question"], *lignes])
+    return "\n".join([catalogue()["choisir"]["question"], "", "Styles filmés, avec vos vidéos ou vos photos (le meilleur rendu) :", films.question(),
+                      "", "Styles simples, avec du texte seulement :", *lignes])
 
 
 def style(ident):
@@ -58,7 +62,8 @@ def liste():
     """Ce qu'une IA montre à la personne pour qu'elle choisisse."""
     c = catalogue()
     return {
-        "a_faire": c["choisir"]["regles"], "question": c["choisir"]["question"], "par_besoin": c["choisir"]["par_besoin"],
+        "a_faire": c["choisir"]["regles"], "question": c["choisir"]["question"], "par_besoin": {"styles_filmes": films.catalogue()["par_besoin"], "styles_simples": c["choisir"]["par_besoin"]},
+        "styles_filmes": films.liste(), "objets_en_papier": films.catalogue()["objets"],
         "styles": [{"numero": n, "style": s["id"], "nom": s["nom"], "phrase": s["phrase"], "pour": s["pour"], "eviter": s["eviter"],
                     "ambiances": s["ambiances"], "musique": s["musique"]} for n, s in enumerate(c["styles"], 1)],
         "modeles_de_scene": {k: {"role": m["role"], "obligatoire": m["requis"], "champs": m["champs"], "exemple": {"modele": k, **m["exemple"]}}
@@ -303,16 +308,30 @@ def regler(film, style_=None, ambiance_=None, format_=None):
 
 def changer(dossier, style_=None, ambiance_=None, format_=None):
     """Le même film dans un autre style, une autre ambiance ou un autre format."""
-    return creer(dossier, regler(film_du_montage(dossier), style_, ambiance_, format_))
+    return creer(dossier, regler(film_du_montage(dossier), style_, ambiance_, format_), verifier=False)
 
 
-def creer(dossier, donnees):
-    """Écrit montage.json à partir d'un film court (dictionnaire, JSON ou recette en texte) et le relit en images."""
+def _separer_faits(texte):
+    """Sort les lignes « faits: ... » d'une recette : elles servent au contrôle, pas à l'écran."""
+    faits, reste = [], []
+    for ligne in texte.splitlines():
+        (faits if ligne.strip().lower().startswith("faits:") else reste).append(ligne)
+    return "\n".join(reste), "\n".join(x.split(":", 1)[1].strip() for x in faits)
+
+
+def creer(dossier, donnees, faits=None, verifier=True):
+    """Écrit montage.json à partir d'un film court (dictionnaire, JSON ou recette en texte) et le relit en images.
+
+    `faits` : les mots exacts de la personne. Une information absente de ces faits renvoie les questions à poser, sans créer le film."""
     if isinstance(donnees, str):
-        donnees, remarques = lire_film(donnees)
-        resultat = creer(dossier, donnees)
-        resultat["avertissements"] = remarques + resultat["avertissements"]
+        donnees, dits = _separer_faits(donnees)
+        film, remarques = lire_film(donnees)
+        resultat = creer(dossier, film, "\n".join(filter(None, [faits, dits])), verifier)
+        resultat["avertissements"] = remarques + resultat.get("avertissements", [])
         return resultat
+    if isinstance(donnees, dict) and "faits" in donnees:
+        donnees = dict(donnees)
+        faits = "\n".join(filter(None, [faits, donnees.pop("faits")]))
     from . import charte
     from .composer import monter
     base = pathlib.Path(dossier).resolve()
@@ -320,6 +339,15 @@ def creer(dossier, donnees):
         raise Erreur("Un film demande « scenes » (une liste). Exemple : " + json.dumps({"style": "affiche-suisse", "scenes": exemple()["scenes"][:2]}, ensure_ascii=False))
     style(donnees.get("style"))
     base.mkdir(parents=True, exist_ok=True)
+    if verifier:
+        nom = donnees.get("marque")
+        fiche = charte.charger_marque(nom, base) if isinstance(nom, str) and nom in charte.lister_marques(base) else nom if isinstance(nom, dict) else {"nom": nom}
+        points = brief.a_confirmer(donnees, brief.lire_faits(base, faits), [fiche.get("nom"), fiche.get("slogan"), *(fiche.get("contact") or {}).values(), donnees.get("titre")])
+        if points:
+            return brief.refuser(points)
+        if faits and faits not in brief.lire_faits(base):
+            with open(base / "faits.txt", "a", encoding="utf8") as f:
+                f.write(faits.strip() + "\n")
     cible, ancien = base / "montage.json", None
     if cible.is_file():
         ancien = cible.read_text(encoding="utf-8-sig")

@@ -134,21 +134,23 @@ def comparer_paroles(attendus, entendus):
     return {"mots_attendus": len(a), "part_retrouvee": round(retrouves / len(a), 3) if a else 1.0, "a_reecouter": doutes[:20]}
 
 
-def controler_voix(video, dossier, modele="small"):
+def controler_voix(video, dossier, modele="small", attendus=None):
     """Retranscrit le MP4 final et le compare à la transcription du montage.
 
     Un écart peut venir de la musique trop forte comme d'une erreur de transcription : il faut réécouter.
     """
     from outils.transcrire import transcrire
-    from .montage import charger
-    montage, _ = charger(dossier)
-    if not montage["mots"]:
+    if attendus is None:
+        from .montage import charger
+        montage, _ = charger(dossier)
+        attendus = [m for m in montage["mots"] if m["s"] < montage["duree"]]
+    if not attendus:
         raise Erreur("Ce montage n'a pas de transcription : impossible de contrôler la voix.")
     with tempfile.TemporaryDirectory() as temporaire:
         sortie = pathlib.Path(temporaire) / "entendu.json"
         transcrire(video, sortie, modele=modele)
         entendus = aplatir(lire_json(sortie))
-    return comparer_paroles([m for m in montage["mots"] if m["s"] < montage["duree"]], entendus)
+    return comparer_paroles(attendus, entendus)
 
 
 def controler(chemin):

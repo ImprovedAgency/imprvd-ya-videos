@@ -1,0 +1,12 @@
+# Plus il y a de plans différents, plus la pellicule est belle.
+style: planche-contact
+ambiance: tirage-chaud
+format: 9:16
+marque: Café Horizon
+media: tasse = rushes/tasse.mp4 | grains = rushes/grains.mp4 | feu = rushes/feu.mp4 | machine = rushes/machine.mp4
+faits: Ouvert dès 6 heures. 14 minutes de torréfaction. Site cafe-horizon.example.
+accroche: Une matinée *au comptoir* | media = tasse
+texte: Le geste, *répété* | media = grains
+chiffre: 14 | min | de torréfaction lente | media = feu
+texte: Et la première tasse | media = machine
+fin: Ouvert dès 6 heures | contact = cafe-horizon.example
