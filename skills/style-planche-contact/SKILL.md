@@ -23,7 +23,7 @@ L'idée : le regard d'un photographe. On voit le tri, puis l'image choisie prend
 - Ambiances : `tirage-chaud` (nuit et orange), `bleu-labo`, `table-claire`.
 
 ## Fabriquer
-Le moteur est à la racine du plugin : deux dossiers au-dessus de ce fichier. Avec le serveur MCP : `questions`, `exemple_film`, `creer_film`, `rendre`, `etat_rendu`, `livrer`. En ligne de commande, depuis la racine :
+Le moteur est à la racine du plugin : deux dossiers au-dessus de ce fichier. Avec le serveur MCP : `questions`, `exemple_film`, `creer_film`, `rendre`, `etat_travail`, `livrer`. En ligne de commande, depuis la racine :
 
 ```
 python imprvd.py styles exemple --styles planche-contact > mes-videos/film/film.txt   # adapter ce modèle

@@ -17,10 +17,12 @@ const commun = {
   define: { 'process.env.NODE_ENV': '"production"', 'Math.random': 'hasardInterdit' },
   banner: { js: 'function hasardInterdit(){throw new Error("Hasard sans graine interdit au rendu")}' },
   logLevel: 'warning',
-  loader: { '.woff2': 'binary' }, // polices embarquées : le rendu ne dépend d'aucun réseau
+  loader: { '.woff2': 'binary', '.txt': 'text' }, // polices embarquées : le rendu ne dépend d'aucun réseau
 };
-const CIBLES = [['motion/index.js', 'imprvd-motion.js'], ['motion/styles/index.js', 'imprvd-styles.js'], ['motion/films/index.js', 'imprvd-films.js'], ['motion/styles/sons.js', 'imprvd-sons.mjs', { format: 'esm' }]];
+const CIBLES = [['motion/index.js', 'imprvd-motion.js'], ['motion/styles/index.js', 'imprvd-styles.js'], ['motion/films/index.js', 'imprvd-films.js'], ['motion/styles/sons.js', 'imprvd-sons.mjs', { format: 'esm' }],
+  // atelier web, publié avec docs/ ; mediabunny (MPL 2.0) lit et écrit les vidéos dans le navigateur
+  ['motion/atelier/page.js', '../../docs/atelier.js', { define: { 'process.env.NODE_ENV': '"production"' }, banner: {}, legalComments: 'eof' }]];
 for (const [entree, sortie, propre] of CIBLES) {
   await build({ ...commun, ...propre, entryPoints: [path.join(racine, entree)], outfile: path.join(racine, 'motion/dist', sortie) });
-  console.log(`motion/dist/${sortie} construit`);
+  console.log(`${path.relative(racine, path.join(racine, 'motion/dist', sortie))} construit`);
 }

@@ -1,0 +1,127 @@
+# imprvd-ya-videos
+
+> Fabriquer une vraie vidéo courte (MP4 avec musique et bruitages) depuis un texte simple. Six styles filmés, avec les vidéos ou photos de la personne, et douze styles sans rien filmer. Ce fichier suffit pour commencer, même pour une petite IA.
+
+## Règles, dans tous les cas
+1. La personne choisit le style. Proposer trois styles, en recommander un avec la raison, attendre sa réponse.
+2. Ne rien inventer : prix, date, chiffre, nom, adresse, lien, téléphone, citation. S'il manque une information, la demander. Quatre questions au plus, en une seule fois.
+3. Montrer l'aperçu et le corriger avant le rendu.
+4. Parler à la personne avec des mots simples, dans sa langue.
+
+## Les questions
+- Avez-vous des vidéos ou des photos ?
+- Quel est le sujet, et le message principal ?
+- Que doit faire la personne qui regarde (venir, écrire, acheter) ? Quel contact afficher ?
+- Où sera publiée la vidéo ? (9:16 pour Reels, TikTok et statuts ; 16:9 pour YouTube)
+
+## Cas 1 : vous pouvez lancer des commandes (Claude Code, Codex, Cursor, Gemini CLI…)
+Il faut Python 3.10+, Node.js 22+, FFmpeg et Google Chrome.
+```
+git clone https://github.com/ImprovedAgency/imprvd-ya-videos
+cd imprvd-ya-videos
+python imprvd.py installer --python
+python imprvd.py styles
+python imprvd.py questions --sujet "..." --style F2
+```
+Mettre les vidéos dans `mes-videos/film/rushes/` et les photos dans `mes-videos/film/images/`, écrire `film.txt` (format plus bas), puis :
+```
+python imprvd.py film mes-videos/film --fichier film.txt
+```
+La commande répond par une image d'aperçu, ou par des questions à poser. Ouvrir l'image, corriger, la montrer, puis :
+```
+python imprvd.py film mes-videos/film --rendre
+```
+La vidéo, la couverture et le rapport de contrôle sont dans `mes-videos/film/livraison/`. Transmettre le rapport.
+
+## Cas 2 : vous avez les outils du connecteur (styles, questions, creer_film…)
+Dans l'ordre : `questions`, `styles`, `page_depot` si la personne a des vidéos et que le connecteur est en ligne, `creer_film`, montrer l'image, `rendre`, `etat_travail` jusqu'à « terminé », `livrer`.
+
+## Cas 3 : vous ne pouvez ni lancer de commande ni appeler d'outil
+Vous ne pouvez pas fabriquer le MP4 : le dire. Poser les questions, faire choisir le style, écrire le film au format ci-dessous, puis demander à la personne de le coller dans l'encadré « Votre texte » de l'atelier : https://improvedagency.github.io/imprvd-ya-videos/
+La page fabrique la vidéo dans son navigateur. Les styles F1 et F3, qui découpent une personne, demandent le cas 1 ou 2.
+
+## Le format d'un film
+Une ligne par réglage ou par scène : `nom: morceau | morceau | champ = valeur`. Un mot entre *étoiles* ressort. De 4 à 7 scènes, 12 mots au plus par phrase. La ligne `faits:` reçoit les mots exacts de la personne : tout chiffre, nom ou lien affiché doit s'y trouver.
+
+Style filmé (F2) :
+```
+style: pulsation-cinema
+ambiance: neon-rose
+format: 9:16
+marque: Café Horizon
+media: machine = rushes/machine.mp4 | feu = rushes/feu.mp4 | grains = rushes/grains.mp4 | tasse = rushes/tasse.mp4
+faits: On torréfie avant l'aube, 14 minutes à feu lent. Site cafe-horizon.example.
+accroche: Avant l'aube, on *torréfie*.
+texte: Du feu. Du grain. *Du temps.*
+chiffre: 14 | min | de torréfaction lente
+texte: Chaque tasse *se mérite*
+fin: Torréfié chaque matin | contact = cafe-horizon.example
+```
+Style simple (5) :
+```
+style: affiche-suisse
+marque: Musée Horizon
+faits: 12 salles, une seule exposition. Ouvert le dimanche. musee-horizon.example
+accroche: Voir *plus grand*
+chiffre: 12 | salles | une seule exposition
+liste: Le *dimanche* | Visite libre | Atelier pour enfants
+fin: Entrez, *c'est ouvert* | musee-horizon.example
+```
+
+## Styles filmés
+- F1 `collage-vivant`, Collage vivant : La personne parle, découpée comme un autocollant ; des papiers, des photos et des objets se collent autour d'elle à chaque mot. Pour : annonce ou atelier présenté par une personne, école, association, commerce, offre avec prix et date. À fournir : Un plan de la personne face caméra, bien éclairée, bras visibles, plus 3 à 6 photos du sujet. Scènes : accroche, marque, texte, objets, photos, extrait, mot, lieu, calendrier, prix, chiffre, citation, action, fin.
+- F2 `pulsation-cinema`, Pulsation cinéma : Très gros plans sombres coupés sur chaque temps de la musique, avec des pavés de couleur et des mots géants. Pour : produit, geste, savoir-faire, restaurant, garage, sport, teaser de moins de 20 secondes. À fournir : 5 à 10 plans courts et variés : matières, mains, visages, détails de très près. Scènes : accroche, texte, chiffre, citation, fin.
+- F3 `arret-heros`, Arrêt héros : L'image se fige, la personne devient une affiche géante avec son nom derrière elle, puis l'action repart. Pour : présenter une équipe, sportif, artiste, chef, intervenant, casting d'un événement. À fournir : Un plan par personne, tête entière dans le cadre, avec un geste fort. Scènes : personnage, fin.
+- F4 `enquete-documentaire`, Enquête documentaire : La caméra parcourt un grand tableau où un fil relie les photos, les notes tapées et les preuves entourées. Pour : raconter une histoire vraie, expliquer une cause et ses effets, coulisses, reportage, étude de cas. À fournir : 3 à 8 photos ou plans : lieux, objets, documents, visages. Scènes : accroche, texte, citation, chiffre, lieu, fin.
+- F5 `planche-contact`, Planche contact : Les images vivent sur une pellicule ; un crayon gras en choisit une et la caméra plonge dedans. Pour : photographe, mode, événement, portrait d'une marque ou d'un métier, souvenir, bilan, rétrospective. À fournir : 4 à 12 plans ou photos d'un même sujet, cadrages différents. Scènes : accroche, texte, citation, chiffre, lieu, fin.
+- F6 `galerie-elegance`, Galerie : Des fenêtres s'ouvrent lentement sur les images, une ligne fine relie tout, les mots sont rares. Pour : immobilier, hôtel, architecture, mariage, bijou, soin, marque haut de gamme. À fournir : 3 à 6 plans lents et lumineux, ou de très belles photos. Scènes : accroche, texte, citation, chiffre, lieu, fin.
+
+Scènes des styles filmés, morceaux dans l'ordre :
+- `accroche` : texte | legende. La première phrase.
+- `marque` : titre | texte. Le logo et le nom arrivent.
+- `texte` : texte | legende. Une idée.
+- `objets` : objets (nom, sur) | …. Des objets en papier illustrent la phrase.
+- `photos` : photos (image, legende) | …. Jusqu'à trois photos étiquetées.
+- `extrait` : media | texte. Un plan plein cadre.
+- `mot` : mot | surtitre. Un mot géant derrière la personne.
+- `lieu` : nom | adresse. Où cela se passe.
+- `calendrier` : titre | jours | …. Les dates entourées.
+- `prix` : billets (nom, prix, unite) | …. Des tickets de prix.
+- `chiffre` : valeur | unite | texte. Un chiffre fort.
+- `citation` : texte | auteur. Une phrase réellement dite.
+- `personnage` : titre | texte | points | …. Une personne présentée en affiche.
+- `action` : mot | date | lien. Ce que la personne doit faire.
+- `fin` : texte | action | contact. Nom, action, contact.
+
+## Styles simples, sans rien filmer
+- 1 `papier-dechire`, Papier déchiré : Des bandes de papier déchiré portent chaque mot, une feuille arrachée révèle la scène suivante.
+- 2 `papier-decoupe`, Papier découpé : Des formes découpées aux ciseaux sur une grande affiche que la caméra parcourt, puis dévoile en entier.
+- 3 `compte-a-rebours`, Compte à rebours : Un grand numéro par idée, des aplats francs, des coupes nettes et un chronomètre qui se vide.
+- 4 `demo-application`, Démonstration d'application : Un téléphone en volume flotte dans un décor lumineux, un rideau de lumière change l'écran.
+- 5 `affiche-suisse`, Affiche suisse : Une grille stricte, des lettres énormes, des cercles et des carrés qui se rangent au millimètre.
+- 6 `interface-verre`, Interface de verre : Des cartes de verre poli, un curseur qui clique, des bulles de lumière.
+- 7 `neon-nuit`, Néon de nuit : Une enseigne s'allume lettre après lettre sur un mur de briques mouillé.
+- 8 `plan-architecte`, Plan d'architecte : Un plan technique se trace, les lettres se dessinent au trait puis se remplissent.
+- 9 `pagne-geometrique`, Pagne géométrique : Des carreaux de pagne aux motifs originaux encadrent les textes et se retournent un à un.
+- 10 `tableau-departs`, Tableau des départs : Un panneau à volets : chaque lettre tourne et s'arrête avec son claquement.
+- 11 `cite-isometrique`, Cité isométrique : Une petite ville en volume pousse sous le texte, la caméra avance de quartier en quartier.
+- 12 `craie-tableau`, Craie sur tableau : La craie écrit, souligne et dessine en direct, l'éponge efface pour continuer.
+
+Scènes des styles simples, morceaux dans l'ordre :
+- `accroche` : phrase | petite ligne au-dessus. La première phrase, en très grand.
+- `mot` : 1 ou 2 mots | légende. Un seul mot, géant.
+- `liste` : titre | point | point | point. 2 à 5 points qui arrivent un par un.
+- `etapes` : titre | étape | étape | étape. 2 à 5 étapes numérotées, reliées.
+- `chiffre` : nombre | unité | ce qu'il mesure. Un nombre qui compte jusqu'à sa valeur.
+- `comparaison` : avant | après. Avant et après, ou deux options.
+- `message` : question reçue | réponse. Une conversation, bulle après bulle.
+- `ecran` : phrase | titre de l'écran | ligne | ligne | [Bouton]. Un téléphone qui montre une application ou un site.
+- `image` : fichier | légende. Une photo traitée dans le style.
+- `citation` : phrase réellement dite | auteur. Une phrase réelle et son auteur.
+- `fin` : phrase | bouton. La dernière image : une phrase, une action, un contact.
+
+## Aller plus loin
+- [Consignes pour les agents](https://github.com/ImprovedAgency/imprvd-ya-videos/blob/main/AGENTS.md) : quel skill lire selon la demande.
+- [Styles en détail](https://github.com/ImprovedAgency/imprvd-ya-videos/blob/main/docs/styles.md) : ambiances et images.
+- [Connecteur](https://github.com/ImprovedAgency/imprvd-ya-videos/blob/main/docs/connecteur.md) : l'ajouter à Claude, ChatGPT et aux autres.
+- [Montage détaillé](https://github.com/ImprovedAgency/imprvd-ya-videos/blob/main/docs/montage.md) : rush face caméra, sous-titres, plans d'illustration.

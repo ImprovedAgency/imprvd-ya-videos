@@ -25,7 +25,7 @@ L'idée : on ne montre pas la chose entière, on la fait sentir. Une matière, u
 - L'image clignote vite : éviter ce style pour un public sensible aux flashs, et le signaler.
 
 ## Fabriquer
-Le moteur est à la racine du plugin : deux dossiers au-dessus de ce fichier. Avec le serveur MCP : `questions`, `exemple_film`, `creer_film`, `rendre`, `etat_rendu`, `livrer`. En ligne de commande, depuis la racine :
+Le moteur est à la racine du plugin : deux dossiers au-dessus de ce fichier. Avec le serveur MCP : `questions`, `exemple_film`, `creer_film`, `rendre`, `etat_travail`, `livrer`. En ligne de commande, depuis la racine :
 
 ```
 python imprvd.py styles exemple --styles pulsation-cinema > mes-videos/film/film.txt   # adapter ce modèle

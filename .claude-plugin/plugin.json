@@ -1,7 +1,7 @@
 {
   "name": "imprvd-ya-videos",
-  "version": "1.0.0",
-  "description": "Montage vidéo en code, motion design et studio IA pour Reels, publicités et contenus en français.",
+  "version": "2.0.0",
+  "description": "Vidéos courtes en motion design et en images filmées : dix-huit styles au choix, montage, sous-titres et studio IA. Pour toute IA.",
   "author": { "name": "Improved Agency" },
   "license": "MIT",
   "keywords": ["video", "montage", "reels", "motion", "ia"]

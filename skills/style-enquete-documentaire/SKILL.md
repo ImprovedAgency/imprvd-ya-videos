@@ -26,7 +26,7 @@ L'idée : une question, des indices, une réponse. Le fil dit que les choses son
 - Ne pas mettre en scène une personne réelle comme un suspect, ni laisser croire à une accusation.
 
 ## Fabriquer
-Le moteur est à la racine du plugin : deux dossiers au-dessus de ce fichier. Avec le serveur MCP : `questions`, `exemple_film`, `creer_film`, `rendre`, `etat_rendu`, `livrer`. En ligne de commande, depuis la racine :
+Le moteur est à la racine du plugin : deux dossiers au-dessus de ce fichier. Avec le serveur MCP : `questions`, `exemple_film`, `creer_film`, `rendre`, `etat_travail`, `livrer`. En ligne de commande, depuis la racine :
 
 ```
 python imprvd.py styles exemple --styles enquete-documentaire > mes-videos/film/film.txt   # adapter ce modèle

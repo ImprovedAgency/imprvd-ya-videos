@@ -23,7 +23,7 @@ Une scène `personnage` par personne : prénom ou nom, fonction, puis 0 à 3 poi
 - Ambiances : `stade` (couleurs franches), `studio` (sobre), `rue` (brut).
 
 ## Fabriquer
-Le moteur est à la racine du plugin : deux dossiers au-dessus de ce fichier. Avec le serveur MCP : `questions`, `exemple_film`, `creer_film`, `rendre`, `etat_rendu`, `livrer`. En ligne de commande, depuis la racine :
+Le moteur est à la racine du plugin : deux dossiers au-dessus de ce fichier. Avec le serveur MCP : `questions`, `exemple_film`, `creer_film`, `rendre`, `etat_travail`, `livrer`. En ligne de commande, depuis la racine :
 
 ```
 python imprvd.py styles exemple --styles arret-heros > mes-videos/film/film.txt   # adapter ce modèle

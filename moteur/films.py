@@ -16,6 +16,14 @@ from .texte import aplatir
 CATALOGUE = RACINE / "motion" / "films" / "catalogue.json"
 MOTEUR = RACINE / "motion" / "dist" / "imprvd-films.js"
 IPS = 30
+CONTROLES = {
+    "collage-vivant": ["Chaque papier arrive-t-il sur le bon mot ? Sinon, champ « sur » avec le mot prononcé."],
+    "pulsation-cinema": ["Deux plans qui se suivent se ressemblent ? Changer « media » ou en retirer un."],
+    "arret-heros": ["Yeux ouverts et geste lisible sur chaque affiche ? Sinon, ajouter à la scène « gel = 1.4 » (secondes) et recommencer."],
+    "enquete-documentaire": ["Les photos montrent-elles bien ce que dit la note voisine ?"],
+    "planche-contact": ["Le texte se lit-il sur chaque image ? Sinon, changer « media »."],
+    "galerie-elegance": ["Horizontales droites, images lumineuses ? Sinon, changer « media »."],
+}
 QUALITES = {"draft": {"preset": "veryfast", "crf": 23, "qualite": 0.85}, "standard": {"preset": "medium", "crf": 20}, "high": {"preset": "slow", "crf": 15, "qualite": 0.98}}
 _CACHE = {}
 
@@ -228,7 +236,7 @@ def transcription(film):
 def _utiles(film):
     """Médias cités par les scènes ; tous si les scènes laissent le style choisir."""
     cites = {x for s in film["scenes"] for x in [s.get("media"), s.get("image")] + [p.get("image") for p in s.get("photos") or [] if isinstance(p, dict)] if x}
-    libre = film["style"] != "collage-vivant"
+    libre = film["style"] != "collage-vivant" and (film["style"] != "arret-heros" or any(s["modele"] == "personnage" and not s.get("media") for s in film["scenes"]))
     return {k: v for k, v in film["medias"].items() if libre or k in cites}
 
 
@@ -337,6 +345,7 @@ def apercu(dossier, instants=None, dire=print):
     planche.save(sortie, quality=86)
     return {"image": str(sortie), "instants": instants, "duree": round(infos["duree"], 2), "style": film["style"], "avertissements": avis,
             "scenes": [{"n": i, "modele": s["modele"], "debut": round(s["debut"], 2), "fin": round(s["fin"], 2)} for i, s in enumerate(infos["scenes"], 1)],
+            "a_regarder": CONTROLES[film["style"]] + ["Aucun texte sur un visage, aucun mot coupé, rien d'inventé."],
             "suite": "Regarder l'image, corriger, la montrer à la personne, puis rendre et livrer."}
 
 
@@ -379,7 +388,8 @@ def _sons(film, infos):
 
 def mixer(film, infos, muet, sortie):
     """La musique s'efface sous la voix ; le tout est ramené à -14 LUFS."""
-    duree = infos["duree"]
+    duree, sortie = infos["duree"], pathlib.Path(sortie)
+    partiel = sortie.with_name(sortie.stem + ".partiel.mp4")
     musique, bruitages = _sons(film, infos)
     if film.get("musique") and film["musique"] is not True:
         propre = str(film["musique"])
@@ -397,7 +407,7 @@ def mixer(film, infos, muet, sortie):
     if rush:
         n = ajouter(rush["fichier"], "-ss", f"{float(rush.get('depuis') or 0):.3f}")
         filtres.append(f"[{n}:a]aresample=48000,aformat=channel_layouts=stereo,highpass=f=80,acompressor=threshold=0.09:ratio=2.6:attack=8:release=160,loudnorm=I=-15:TP=-2:LRA=9,"
-                       f"aresample=48000,atrim=0:{duree:.3f},apad=whole_dur={duree:.3f},asplit=2[voix][cle]")
+                       f"aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo,atrim=0:{duree:.3f},apad=whole_dur={duree:.3f},asplit=2[voix][cle]")
         pistes.append("[voix]")
     if musique:
         n = ajouter(musique, "-stream_loop", "-1")
@@ -410,14 +420,15 @@ def mixer(film, infos, muet, sortie):
         filtres.append("[cle]anullsink")
     if film.get("bruitages") is not False:
         n = ajouter(bruitages)
-        filtres.append(f"[{n}:a]aresample=48000,atrim=0:{duree:.3f},volume={0.42 if rush else 0.75}[bru]")
+        filtres.append(f"[{n}:a]aresample=48000,aformat=channel_layouts=stereo,atrim=0:{duree:.3f},volume={0.42 if rush else 0.75}[bru]")
         pistes.append("[bru]")
     if not pistes:
         shutil.move(muet, sortie)
         return
-    filtres.append(f"{''.join(pistes)}amix=inputs={len(pistes)}:duration=longest:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[son]")
+    filtres.append(f"{''.join(pistes)}amix=inputs={len(pistes)}:duration=longest:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo[son]")
     lancer(["ffmpeg", "-v", "error", "-y", *entrees, "-filter_complex", ";".join(filtres), "-map", "0:v", "-map", "[son]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
-            "-t", f"{duree:.3f}", "-movflags", "+faststart", str(sortie)])
+            "-t", f"{duree:.3f}", "-movflags", "+faststart", str(partiel)])
+    partiel.replace(sortie)  # un mixage interrompu ne laisse pas de faux rendu
 
 
 def _sous_titres(base, mots):

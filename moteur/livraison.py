@@ -17,8 +17,8 @@ VERSION = re.compile(r"_v(\d+)$")
 
 
 def dernier_rendu(base):
-    """Le MP4 le plus récent de rendus/ (les fichiers intermédiaires .brut sont ignorés)."""
-    rendus = [p for p in (base / "rendus").glob("*.mp4") if not p.stem.endswith(".brut")]
+    """Le MP4 le plus récent de rendus/ (les fichiers intermédiaires .brut et .partiel sont ignorés)."""
+    rendus = [p for p in (base / "rendus").glob("*.mp4") if not p.stem.endswith((".brut", ".partiel"))]
     if not rendus:
         raise Erreur(f"Aucun rendu dans {base / 'rendus'}. Lance d'abord « rendre ».")
     return max(rendus, key=lambda p: p.stat().st_mtime)

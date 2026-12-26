@@ -3,6 +3,6 @@
   "owner": { "name": "Improved Agency" },
   "metadata": { "description": "Outils vidéo imprvd" },
   "plugins": [
-    { "name": "imprvd-ya-videos", "source": "./", "description": "Montage vidéo en code, motion design et studio IA." }
+    { "name": "imprvd-ya-videos", "source": "./", "description": "Vidéos courtes en motion design et en images filmées : dix-huit styles au choix, montage, sous-titres et studio IA. Pour toute IA." }
   ]
 }

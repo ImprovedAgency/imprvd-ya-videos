@@ -155,11 +155,15 @@ def changer_film(dossier, style=None, ambiance=None, format=None):
     return patienter(lambda: _avec_image((films if films.est_un_film(dossier) else st).changer(dossier, style, ambiance, format)))
 
 
-@outil("etat_travail", "Résultat d'un travail long (creer_film, changer_film, comparer_styles, apercu) quand il répond « en cours ».", ["travail"], travail=T)
-def etat_travail(travail):
-    if travail not in TRAVAUX:
-        raise Erreur("Travail inconnu : le serveur a sans doute redémarré. Relancer l'outil.")
-    return _suivre(travail)
+@outil("etat_travail", "Suivre un travail long (creer_film, changer_film, comparer_styles, apercu, rendre). Attend jusqu'à 45 s, puis donne le résultat ou « en cours » : "
+       "dans ce cas, le rappeler avec le même identifiant.", ["travail"], travail=T, dossier=D("Dossier de la vidéo, utile seulement si le serveur a redémarré pendant un rendu."))
+def etat_travail(travail, dossier=None):
+    if travail in TRAVAUX:
+        return _suivre(travail)
+    if travail in RENDUS:
+        with contextlib.suppress(subprocess.TimeoutExpired):
+            RENDUS[travail][0].wait(ATTENTE)
+    return etat_rendu(travail, dossier)
 
 
 def _avec_image(resultat):
@@ -167,9 +171,19 @@ def _avec_image(resultat):
     return {**resultat, "_images": [chemin]} if chemin else resultat
 
 
-@outil("installation", "Dit ce qui manque sur cette machine pour fabriquer des vidéos, avec la commande à lancer.")
-def installation():
+@outil("installation", "Dit ce qui manque sur cette machine pour fabriquer des vidéos. Avec installer=true, télécharge et installe les dépendances du projet "
+       "(plusieurs minutes, à suivre avec etat_travail) : demander l'accord de la personne d'abord.", installer=D("true seulement après l'accord de la personne.", B))
+def installation(installer=False):
     from moteur import installation as i
+    return patienter(_installer) if installer else i.etat()
+
+
+def _installer():
+    from moteur import installation as i
+    # la sortie est gardée : écrite sur la sortie standard, elle casserait le protocole
+    r = subprocess.run([sys.executable, str(RACINE / "imprvd.py"), "installer", "--python"], stdin=subprocess.DEVNULL, capture_output=True, text=True, encoding="utf8", errors="replace")
+    if r.returncode:
+        raise Erreur(f"L'installation a échoué :\n{(r.stdout + r.stderr)[-1500:]}")
     return i.etat()
 
 
@@ -281,7 +295,7 @@ def apercu(dossier, instants=None):
             "images": [str(p) for p in sorted(images.glob("frame-*")) if p.is_file()]}
 
 
-@outil("rendre", "Démarre le rendu MP4 en arrière-plan. Suivre avec etat_rendu, puis livrer.", ["dossier"], dossier=DOSSIER,
+@outil("rendre", "Démarre le rendu MP4 en arrière-plan. Suivre avec etat_travail, puis livrer.", ["dossier"], dossier=DOSSIER,
        qualite=D("draft pour valider, standard pour livrer, high pour un grand écran.", {"type": "string", "enum": ["draft", "standard", "high"]}))
 def rendre(dossier, qualite="standard"):
     from moteur import films
@@ -297,7 +311,7 @@ def rendre(dossier, qualite="standard"):
         processus = subprocess.Popen([sys.executable, str(RACINE / "imprvd.py"), "rendre", str(base), "--qualite", qualite],
                                      stdin=subprocess.DEVNULL, stdout=flux, stderr=subprocess.STDOUT)
     RENDUS[identifiant] = (processus, journal)
-    return {"travail": identifiant, "journal": str(journal)}
+    return {"etat": "en cours", "travail": identifiant, "journal": str(journal), "suite": "Appeler etat_travail avec cet identifiant jusqu'à « terminé », puis livrer."}
 
 
 @outil("etat_rendu", "État d'un rendu lancé par rendre ; donne le chemin du MP4 une fois terminé.", ["travail"], travail=D("Identifiant renvoyé par rendre."),
@@ -317,7 +331,9 @@ def etat_rendu(travail, dossier=None):
         etat = "terminé" if controle else "échec" if "Erreur" in texte else "inconnu (serveur redémarré, relire le journal)"
     resultat = {"etat": etat, "journal": texte[-2500:]}
     if etat == "terminé" and controle:
-        resultat.update(video=controle.get("fichier"), controle=controle)
+        resultat.update(video=controle.get("fichier"), controle=controle, suite="Appeler livrer, puis transmettre son rapport à la personne.")
+    elif etat == "en cours":
+        resultat["suite"] = "Rappeler etat_travail avec cet identifiant. Ne pas relancer le rendu."
     return resultat
 
 
@@ -463,12 +479,22 @@ def assembler_studio(dossier):
 INSTRUCTIONS = (
     "Fabrique des vidéos : films dans un style choisi, montage de rushs, motion design, contenus IA. "
     "POUR UN FILM : 1) questions, puis poser à la personne ce qui manque ; 2) styles, lui proposer trois styles et la laisser choisir ; 3) exemple_film ; "
-    "4) creer_film avec ses mots exacts dans « faits », montrer la planche reçue, corriger ; 5) rendre, etat_rendu, livrer, transmettre le rapport. "
+    "4) creer_film avec ses mots exacts dans « faits », montrer la planche reçue, corriger ; 5) rendre, etat_travail jusqu'à « terminé », livrer, transmettre le rapport. "
     "S'il manque une information, la DEMANDER : ne jamais inventer un prix, une date, un chiffre, un nom, un lien ou un témoignage, et ne jamais compléter « faits » soi-même. "
-    "POUR MONTER UN RUSH en détail : guide, analyser_media, transcrire (relire), derusher, ecrire_montage, apercu, rendre, etat_rendu, livrer. "
+    "POUR MONTER UN RUSH en détail : guide, analyser_media, transcrire (relire), derusher, ecrire_montage, apercu, rendre, etat_travail, livrer. "
     "Ne jamais lancer une génération payante sans devis montré et accord explicite avec un plafond. "
     "Style toujours professionnel : faits concrets, phrases courtes, aucune formule creuse (guide reseaux pour les publications ; vérifier chaque texte avec verifier_publication). "
     "Dire à la personne ce qui n'a pas été contrôlé.")
+
+
+def _arguments(nom, recus):
+    """Champs reçus, contrôlés : un oubli se corrige en lisant le message."""
+    schema, recus = OUTILS[nom][1]["inputSchema"], {k: v for k, v in (recus or {}).items() if v is not None}
+    champs = ", ".join(f"{k} (obligatoire)" if k in schema.get("required", []) else k for k in schema["properties"]) or "aucun"
+    manque, inconnus = [k for k in schema.get("required", []) if k not in recus], [k for k in recus if k not in schema["properties"]]
+    if manque or inconnus:
+        raise Erreur(" ".join([*(f"Il manque « {k} »." for k in manque), *(f"Champ inconnu : « {k} »." for k in inconnus), f"Champs de {nom} : {champs}."]))
+    return recus
 
 
 def traiter(message):
@@ -492,7 +518,7 @@ def traiter(message):
         try:
             # la sortie standard est réservée au protocole : tout affichage part sur la sortie d'erreur
             with contextlib.redirect_stdout(sys.stderr):
-                resultat = OUTILS[params["name"]][0](**(params.get("arguments") or {}))
+                resultat = OUTILS[params["name"]][0](**_arguments(params["name"], params.get("arguments")))
             images = resultat.pop("_images", []) if isinstance(resultat, dict) else []
             texte = resultat if isinstance(resultat, str) else json.dumps(resultat, ensure_ascii=False, indent=2, default=str)
             return repondre({"content": [{"type": "text", "text": texte}, *(image(c) for c in images)], "isError": False})

@@ -83,6 +83,7 @@ class Catalogue(unittest.TestCase):
                 self.assertGreaterEqual(len(s["ambiances"]), 3)
                 for champ in ("phrase", "pour", "eviter", "musique", "besoins", "bpm"):
                     self.assertTrue(s[champ])
+                self.assertIn(s["id"], films.CONTROLES)
                 self.assertTrue(set(s["modeles"]) <= set(c["modeles"]))
                 self.assertTrue((RACINE / "skills" / f"style-{s['id']}" / "SKILL.md").is_file())
                 self.assertTrue((RACINE / "motion" / "films" / f"{s['id']}.js").is_file())
@@ -91,6 +92,37 @@ class Catalogue(unittest.TestCase):
                 self.assertEqual(films._controler(s, film["scenes"], film["medias"], None), [])
                 self.assertEqual(brief.a_confirmer(film, film["faits"], [film["marque"]]), [])
                 self.assertIsNone(films.medias_manquants(s, film["medias"], film.get("rush")))
+
+    def test_l_atelier_web_lit_les_films_comme_python(self):
+        textes = [films.exemple_texte(s["id"]) for s in films.catalogue()["styles"]]
+        textes.append("style: F3\nmedia: rushes/a.b.mp4 | c = d.mp4\nmarque: Un\nmarque: Deux | contact = x.example\n# note\npersonnage: Lina | Médecin | 3 | media = c | gel = 2.8\ninconnu: rien\nfaits: a\nfaits: b")
+        code = ("import {lire} from './motion/atelier/recette-film.js'; import fs from 'node:fs'; const c=JSON.parse(fs.readFileSync('motion/films/catalogue.json','utf8'));"
+                "console.log(JSON.stringify(JSON.parse(fs.readFileSync(0,'utf8')).map((t)=>lire(c,t))))")
+        r = subprocess.run(["node", "--input-type=module", "-e", code], input=json.dumps(textes), capture_output=True, text=True, encoding="utf8", cwd=RACINE)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        for texte, web in zip(textes, json.loads(r.stdout)):
+            with self.subTest(texte[:30]):
+                self.assertEqual(web, films.lire_texte(texte))
+
+    def test_documents_et_paquets_a_jour(self):
+        r = subprocess.run([sys.executable, str(RACINE / "scripts" / "documenter.py"), "--verifier"], capture_output=True, text=True, encoding="utf8")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        sys.path.insert(0, str(RACINE / "scripts"))
+        import empaqueter
+        m = empaqueter.manifeste()
+        self.assertEqual({m["version"]}, {json.loads((RACINE / f).read_text(encoding="utf8"))["version"] for f in ("plugin.json", "gemini-extension.json", ".claude-plugin/plugin.json")})
+        noms = {r for _, r in empaqueter.fichiers()}
+        self.assertTrue({"llms.txt", "scripts/rendre-film.mjs", "motion/films/catalogue.json", "serveur_mcp/serveur.py"} <= noms)
+        self.assertFalse([n for n in noms if "node_modules" in n or n.endswith(".env")])
+
+    def test_l_image_figee_est_celle_que_la_personne_choisit(self):
+        fiche = {"n": 100, "ips": 15, "L": 1080, "H": 1920, "detoure": True}
+        personne = {"modele": "personnage", "titre": "Lina", "media": "a"}
+        film = {"style": "arret-heros", "format": "9:16", "marque": {"nom": "X"}, "scenes": [{**personne, "gel": 2.8}]}
+        choisi = films._node({"film": film, "fiches": {"a": fiche}, "infos": True})["detourage"]["a"]
+        seul = films._node({"film": {**film, "scenes": [personne]}, "fiches": {"a": fiche}, "infos": True})["detourage"]["a"]
+        self.assertTrue(choisi[0][0] <= 2.8 <= choisi[0][1], choisi)
+        self.assertLess(seul[0][1], 2)
 
     def test_objets_annonces_et_dessines(self):
         source = (RACINE / "motion" / "films" / "papier.js").read_text(encoding="utf8")
@@ -229,6 +261,14 @@ class Travaux(unittest.TestCase):
         self.assertEqual(serveur.etat_travail(r["travail"]), {"ok": True})
         with self.assertRaises(Erreur):
             serveur.etat_travail("absent")
+
+    def test_champ_oublie_ou_inconnu_explique(self):
+        def appeler(**arguments):
+            r = serveur.traiter({"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "etat_travail", "arguments": arguments}})["result"]
+            self.assertTrue(r["isError"])
+            return r["content"][0]["text"]
+        self.assertIn("Il manque « travail »", appeler())
+        self.assertIn("Champ inconnu : « id »", appeler(travail="x", id="y"))
 
 
 if __name__ == "__main__":

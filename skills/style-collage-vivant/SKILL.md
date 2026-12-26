@@ -35,7 +35,7 @@ Ne pas donner `debut` : la scène se cale seule sur ses mots. Le champ `sur` dé
 - Ambiances : `recre` (vif), `marche` (chaud), `boutique`, `atelier`. Les couleurs de la marque remplacent celles de l'ambiance si elles sont données.
 
 ## Fabriquer
-Le moteur est à la racine du plugin : deux dossiers au-dessus de ce fichier. Avec le serveur MCP : `questions`, `exemple_film`, `creer_film`, `rendre`, `etat_rendu`, `livrer`. En ligne de commande, depuis la racine :
+Le moteur est à la racine du plugin : deux dossiers au-dessus de ce fichier. Avec le serveur MCP : `questions`, `exemple_film`, `creer_film`, `rendre`, `etat_travail`, `livrer`. En ligne de commande, depuis la racine :
 
 ```
 python imprvd.py styles exemple --styles collage-vivant > mes-videos/film/film.txt   # adapter ce modèle

@@ -23,7 +23,7 @@ L'idée : une visite silencieuse. Le vide autour de l'image fait la moitié du t
 - Ambiances : `ivoire`, `nuit-verte`, `terre-rose`.
 
 ## Fabriquer
-Le moteur est à la racine du plugin : deux dossiers au-dessus de ce fichier. Avec le serveur MCP : `questions`, `exemple_film`, `creer_film`, `rendre`, `etat_rendu`, `livrer`. En ligne de commande, depuis la racine :
+Le moteur est à la racine du plugin : deux dossiers au-dessus de ce fichier. Avec le serveur MCP : `questions`, `exemple_film`, `creer_film`, `rendre`, `etat_travail`, `livrer`. En ligne de commande, depuis la racine :
 
 ```
 python imprvd.py styles exemple --styles galerie-elegance > mes-videos/film/film.txt   # adapter ce modèle

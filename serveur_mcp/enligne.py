@@ -26,7 +26,7 @@ sys.path.insert(0, str(RACINE))
 from moteur.commun import EXT_AUDIO, EXT_IMAGE, EXT_VIDEO, Erreur  # noqa: E402
 from serveur_mcp import serveur  # noqa: E402
 
-PERMIS = ("styles", "exemple_film", "questions", "comparer_styles", "comparer_ambiances", "creer_film", "changer_film", "etat_travail", "apercu", "rendre", "etat_rendu",
+PERMIS = ("styles", "exemple_film", "questions", "comparer_styles", "comparer_ambiances", "creer_film", "changer_film", "etat_travail", "apercu", "rendre",
           "livrer", "medias", "page_depot", "verifier_publication")
 TAILLE_MAX = 800 * 1024 * 1024
 MESSAGE_MAX = 2 * 1024 * 1024
@@ -90,7 +90,7 @@ def traiter(message):
             if nom == "creer_film":
                 pathlib.Path(arguments["dossier"]).mkdir(parents=True, exist_ok=True)
             if nom == "rendre" and any(p.poll() is None for p, _ in serveur.RENDUS.values()):
-                raise Erreur("Un rendu est déjà en cours sur ce serveur. Attendre qu'il se termine (etat_rendu).")
+                raise Erreur("Un rendu est déjà en cours sur ce serveur. Attendre qu'il se termine (etat_travail).")
         except (Erreur, KeyError) as e:
             texte = str(e) if isinstance(e, Erreur) else f"Il manque {e}."
             return {"jsonrpc": "2.0", "id": message.get("id"), "result": {"content": [{"type": "text", "text": texte}], "isError": True}}
@@ -177,6 +177,8 @@ class Requete(BaseHTTPRequestHandler):
         self._repondre(200, json.dumps(reponses if isinstance(message, list) else reponses[0], ensure_ascii=False), "application/json")
 
     def do_GET(self):
+        if self.path == "/sante":  # pour l'hébergeur ; ne dit rien d'autre
+            return self._repondre(200, "ok")
         l = self._morceaux()
         if l is None:
             return self._refuser(404, "Introuvable")
