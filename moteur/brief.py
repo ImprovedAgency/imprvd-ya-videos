@@ -22,6 +22,7 @@ UNITES = {"zero": 0, "un": 1, "une": 1, "deux": 2, "trois": 3, "quatre": 4, "cin
           "soixante": 60, "septante": 70, "huitante": 80, "nonante": 90}
 LIEN = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+|(?:https?://|www\.)\S+|\b[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}(?:/\S*)?", re.I)
 NOMBRE = re.compile(r"\d+(?:[\s\u00a0\u202f.,]\d{3})+(?!\d)|\d+(?:[.,]\d+)?")
+DEVISES = {"franc": r"(?:f|fcfa|cfa|xaf|xof|francs?)\b", "euro": r"(?:€|eur\b|euros?\b)", "dollar": r"(?:\$|usd\b|dollars?\b)", "naira": r"(?:₦|ngn\b|nairas?\b)", "livre": r"(?:£|gbp\b)"}
 MOT = re.compile(r"[^\W\d_]+(?:['’-][^\W\d_]+)*")
 
 QUESTIONS = (
@@ -145,6 +146,10 @@ def a_confirmer(film, faits, connus=()):
         if absents:
             quoi = {"prix": "Quel est le prix exact ?", "jours": "À quelle date exacte ?", "date": "À quelle date exacte ?"}.get(champ)
             noter(ou, texte, " ".join(absents), quoi or f"D'où vient « {' '.join(absents)} » ? Quel est le chiffre exact ?")
+        for nom, motif in DEVISES.items():
+            devise = re.search(rf"(?:^|\d)\s*{motif}", _plat(texte)) if champ in ("unite", "prix") else re.search(rf"\d\s*{motif}", _plat(texte))
+            if devise and not re.search(rf"(?:^|[\s\d]){motif}", plat):
+                noter(ou, texte, devise.group().strip("0123456789 "), "Dans quelle monnaie est ce prix ?")
         for m in re.findall(r"[a-z]+", _plat(reste)):
             if m in {_plat(x) for x in MOIS + JOURS if x != "mars"} and m not in mots_sus:
                 noter(ou, texte, m, "À quelle date exacte ?")
@@ -153,7 +158,8 @@ def a_confirmer(film, faits, connus=()):
             continue
         for nom in _noms_propres(reste, champ, mots_sus):
             noter(ou, texte, nom, f"« {nom} » est-il exact ? La personne ne l'a pas cité.")
-    return l
+    prix = {p["ou"] for p in l if re.search(r"\d", p["inconnu"])}  # montant inconnu : une seule question, pas deux
+    return [p for p in l if not (p["question"].startswith("Dans quelle monnaie") and p["ou"] in prix)]
 
 
 def _noms_propres(texte, champ, sus):
@@ -164,7 +170,7 @@ def _noms_propres(texte, champ, sus):
     for morceau in re.split(r"(\s+)", texte):
         for m in MOT.findall(morceau):
             nu = re.sub(r"^(?:[ldnsmtjc]|qu)['’]", "", m, flags=re.I)
-            majuscule = nu[:1].isupper() and not (nu.isupper() and len(nu) > 1 and len(nu) <= 4)
+            majuscule = len(nu) > 1 and nu[:1].isupper() and not (nu.isupper() and len(nu) > 1 and len(nu) <= 4)
             if majuscule and (not debut or champ in ("adresse", "auteur", "lieu")) and not set(re.findall(r"[a-z]+", _plat(nu))) <= sus:
                 trouves.append(nu)
             debut = False

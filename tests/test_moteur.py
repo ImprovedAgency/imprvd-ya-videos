@@ -558,6 +558,7 @@ class ServeurMCP(Temporaire):
         self.assertEqual(sorted(reponses), [1, 2, 3, 4, 5])
         outils = {o["name"]: o for o in reponses[2]["result"]["tools"]}
         self.assertGreater(len(outils), 15)
+        self.assertTrue({"styles", "questions", "creer_film", "etat_travail"} <= set(outils))
         self.assertIn("livrer", outils)
         self.assertIn("verifier_publication", outils)
         self.assertIn("connecter_openrouter", outils)

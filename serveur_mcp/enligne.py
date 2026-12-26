@@ -262,7 +262,8 @@ class Requete(BaseHTTPRequestHandler):
                 while reste > 0 and (bloc := self.rfile.read(min(1 << 20, reste))):
                     f.write(bloc)
                     reste -= len(bloc)
-            tete = partiel.open("rb").read(16)
+            with partiel.open("rb") as f:
+                tete = f.read(16)
             if reste or not (tete[4:8] in (b"ftyp", b"moov", b"mdat", b"wide", b"free", b"skip") or tete.startswith(SIGNATURES)):
                 return self._refuser(415, "fichier incomplet ou illisible")
             partiel.replace(cible)

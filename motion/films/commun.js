@@ -38,7 +38,8 @@ export function caler(d, duree) {
     i = j;
   }
   const total = Math.max(duree || 0, sc[sc.length - 1].debut + 0.8) || sc[sc.length - 1].debut + besoin(sc[sc.length - 1]);
-  const fini = duree ? total : Math.max(total, sc[sc.length - 1].debut + besoin(sc[sc.length - 1]));
+  let fini = duree ? total : Math.max(total, sc[sc.length - 1].debut + besoin(sc[sc.length - 1]));
+  const der = sc[sc.length - 1]; if (der.modele === 'fin') fini = Math.max(fini, der.debut + 3.6); // le temps de lire la carte de fin, même si la voix est déjà finie
   sc.forEach((s, i) => { s.fin = sc[i + 1]?.debut ?? fini; });
   return { scenes: sc, duree: fini };
 }

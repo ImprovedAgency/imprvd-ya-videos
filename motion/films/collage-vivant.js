@@ -123,7 +123,7 @@ const MODELES = {
     if (S.lien || S.contact) { const t = instant(film, S, S.surLien || S.lien || S.contact, { sur: S.surLien, apres: t0 + 0.6, defaut: t0 + 0.9 }); ajoute({ genre: 'lien', t, texte: S.lien || S.contact, x: L / 2, y: H * (film.large ? 0.78 : 0.7), son: 'pop' }); const tf = instant(film, S, S.surFleches || '', { sur: S.surFleches, apres: t + 0.4, defaut: t + 0.5 }); if (S.fleches !== false && !film.large) ajoute({ genre: 'fleches', t: tf, x: L / 2, y: H * 0.875, son: 'glisse', gain: 0.35 }); }
   },
   fin(film, S, ajoute, t0) {
-    const { L, H, u, p, d } = film, logo = film.fiches.logo, nom = S.titre || d.marque?.nom || '', im = film.fiches[S.image || S.media], t = t0 + 0.55, bas = im || S.objets?.length ? H * (film.large ? 0.98 : 0.67) : H * 0.8; let y = H * (film.large ? 0.12 : 0.075);
+    const { L, H, u, p, d } = film, logo = film.fiches.logo, nom = S.titre || d.marque?.nom || '', moi = film.fiches.rush?.detoure && film.fiches.rush.sujet ? film.fiches.rush : null, im = film.fiches[S.image || S.media] || moi, t = t0 + 0.55, bas = im || S.objets?.length ? H * (film.large ? 0.98 : 0.67) : H * 0.8; let y = H * (film.large ? 0.12 : 0.075);
     const z = { cx: film.large && im ? L * 0.32 : L / 2, l: film.large ? L * 0.56 : L * 0.88 };
     if (logo) { const lh = Math.min(H * 0.17, z.l * 0.62 * logo.h / logo.l), ll = lh * logo.l / logo.h; ajoute({ genre: 'logo', t, x: z.cx, y: y + lh / 2, l: ll, h: lh, nu: true, son: 'pop' }); y += lh + H * 0.018; }
     if (nom && !(logo && logo.l > logo.h * 2.2)) { const h = H * (logo ? 0.07 : 0.1); ajoute({ genre: 'nom', t: t + 0.12, texte: nom, x: z.cx, y: y + h / 2, l: z.l, h, son: logo ? null : 'pop' }); y += h + H * 0.02; }
@@ -131,7 +131,7 @@ const MODELES = {
     if (li.length) { const h = Math.min(H * 0.2, (bas - y) * 0.52), r = pile(film, { ...S, debut: S.debut }, ajoute, { t0: n, bandes: li.slice(0, 3).map((x, i) => ({ texte: x.replace(/\*/g, ''), couleur: (x.includes('*') || (li.length === 1 && !i) || (i === 1 && !li.some((q) => q.includes('*')))) ? p.c : p.blanc })), zone: { ...z, haut: y, bas: y + h }, taille: 112, sur: null }); y = r.bas + H * 0.014; n = r.fin + 0.15; }
     if (S.lieu) { ajoute({ genre: 'ligne', t: n, texte: S.lieu, x: z.cx, y: y + 26 * u, l: z.l }); y += 62 * u; n += 0.12; }
     if (S.contact || S.lien || S.action) { const h = (S.action && (S.contact || S.lien) ? 172 : 128) * u; ajoute({ genre: 'pastilleFin', t: n + 0.1, haut: S.contact || S.lien ? S.action : null, texte: S.contact || S.lien || S.action, x: z.cx, y: y + h / 2 + 8 * u, l: z.l * 0.94, h, son: 'pop' }); y += h + 20 * u; }
-    S.imageFin = im ? S.image || S.media : null; S.tBas = t + 0.25; if (im) film.son(S.tBas, 'papier_long', 0.45);
+    S.imageFin = im ? (im === moi ? 'rush' : S.image || S.media) : null; if (im === moi && moi) { S.pose = Math.max(0.2, S.debut * 0.45); film.utiliser(S.pose, S.pose); } S.tBas = t + 0.25; if (im) film.son(S.tBas, 'papier_long', 0.45);
     const f = film.large ? [[0.05, 0.12, 80], [0.62, 0.1, 70], [0.05, 0.86, 90], [0.6, 0.88, 80]] : [[0.09, 0.075, 74], [0.91, 0.08, 76], [0.09, 0.205, 78], [0.92, 0.215, 72]]; f.forEach(([x, yy, s], i) => ajoute({ genre: 'forme', t: t + 0.2 + i * 0.09, nom: ['etoile', 'fleur', 'tulipe', 'plus'][i], x: x * L, y: yy * H, s: s * u, rot: signe('fi', i) * 14, depart: [0, 0] }));
   },
 };
@@ -166,6 +166,10 @@ function fondFin(ctx, film, S, t) {
   if (!S.imageFin) { const im = garder(`cl${p.c}${L}`, () => { const pts = []; for (let x = -60; x <= L + 60; x += 40) pts.push([x, Math.sin(x / L * 5) * 26 * u]); return papierDecoupe([...pts, [L + 60, H * 0.3], [-60, H * 0.3]], p.c, { dy: -8, papier: 0.35 }); }); const a = ressort(t - S.tBas, { f: 1.8, z: 0.8 }); placer(ctx, im, 0, H * (film.large ? 0.9 : 0.88) + (1 - a) * H * 0.2); return; }
   const a = ressort(t - S.tBas, { f: 1.7, z: 0.78 }), F = film.fiches[S.imageFin], large = film.large, zx = large ? L * 0.6 : 0, zl = large ? L * 0.4 : L;
   if (!large) [[plusClair(p.c, 0.05), 0.755, 0.6], [plusSombre(p.c, 0.45), 0.93, 2.4]].forEach(([c, y, d], i) => { const im = garder(`co${c}${L}${i}`, () => { const pts = []; for (let x = -60; x <= L + 60; x += 40) pts.push([x, Math.sin(x / L * 3.2 + d) * 46 * u]); return papierDecoupe([...pts, [L + 60, H * 0.4], [-60, H * 0.4]], c, { dy: -8, papier: 0.35 }); }); const dess = () => placer(ctx, im, 0, H * y + (1 - a) * H * 0.3); if (!i || F.detoure) dess(); else S.devant = dess; });
+  if (S.pose != null) { // sans photo donnée, la personne du film signe l'affiche, figée
+    const [haut, , , g, d, bas] = F.sujet[Math.min(F.sujet.length - 1, Math.round((S.pose * F.ips / F.n) * (F.sujet.length - 1)))], b = Math.min(1, bas), k = Math.min((H * (large ? 0.78 : 0.36)) / ((b - haut) * F.h), (zl * 0.92) / ((d - g) * F.l)), x = zx + zl / 2 - ((g + d) / 2) * F.l * k, y = H * 1.004 - b * F.h * k + (1 - a) * H * 0.4;
+    for (const genre of ['c', 'p']) { const q = film.image('rush', S.pose, genre); if (q) ctx.drawImage(q, x, y, F.l * k, F.h * k); } if (S.devant) S.devant(); return;
+  }
   const im = film.image(S.imageFin, t - S.tBas, F.detoure ? 'p' : 'f'), c = F.detoure ? film.image(S.imageFin, t - S.tBas, 'c') : null;
   if (im) { if (F.detoure) { const h0 = large ? H * 0.8 : H * 0.31, k = Math.min((zl * 0.96) / F.l, h0 / F.h), l = F.l * k, h = F.h * k; const x = zx + (zl - l) / 2, y = H * 0.985 - h + (1 - a) * H * 0.35; if (c) ctx.drawImage(c, x, y, l, h); ctx.drawImage(im, x, y, l, h); } else { const l = large ? zl * 0.86 : L * 0.74, h = large ? H * 0.62 : H * 0.235; poser(ctx, zx + zl / 2, (large ? H * 0.5 : H * 0.842) + (1 - a) * H * 0.35, { rot: -2.2 }, (q) => tirage(q, im, l, h, { cle: 'fin', zoom: 1.02 + (t - S.tBas) * 0.008 })); } }
   if (S.devant) S.devant();
