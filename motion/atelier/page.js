@@ -174,9 +174,11 @@ const garder = () => { try { localStorage.setItem('atelier', JSON.stringify({ st
 async function ouvrir() {
   murer(); await Promise.all([S.polices(), F.polices()]);
   const lien = location.hash.match(/^#film=(.+)$/s); let depart1 = null; try { depart1 = JSON.parse(localStorage.getItem('atelier')); } catch { /* rien de gardé */ }
+  const voulu = STYLES.find((s) => location.hash === `#style=${s.id}`); // lien direct vers un style : le texte déjà écrit pour un autre style est gardé
   if (lien) { let t = ''; try { t = decodeURIComponent(lien[1]); } catch { t = lien[1]; } etat.style = STYLES.find((s) => s.id === 'affiche-suisse'); const texte = absorber(t); etat.modifie = true; choisir(etat.style, { texte, defiler: true }); }
   else if (depart1 && STYLES.some((s) => s.id === depart1.style)) { Object.assign(etat, { style: STYLES.find((s) => s.id === depart1.style), ambiance: depart1.ambiance, format: S.FORMATS[depart1.format] ? depart1.format : '9:16', modifie: Boolean(depart1.texte) }); choisir(etat.style, depart1.texte ? { texte: depart1.texte } : {}); }
   else choisir(STYLES.find((s) => s.id === 'affiche-suisse'));
+  if (voulu) choisir(voulu, { defiler: true });
   $('texte').addEventListener('input', () => { etat.modifie = true; const t = $('texte').value; if (/^\s*style\s*:\s*\S/im.test(t)) { const a = etat.style, propre = absorber(t); if (etat.style !== a || propre !== t) choisir(etat.style, { texte: propre }); } rafraichir(); });
   $('ambiance').addEventListener('change', (e) => { etat.ambiance = e.target.value; rafraichir({ vite: true }); });
   $('format').addEventListener('change', (e) => { etat.format = e.target.value; reprendreMedias(); rafraichir({ vite: true }); });
