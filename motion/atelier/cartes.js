@@ -48,7 +48,7 @@ function carteSimple(s) {
   return { modele: s.modele, v, plus };
 }
 function carteFilmee(s) {
-  if (!FILMES[s.modele] || Object.values(s).some((x) => typeof x === 'object')) return null;
+  if (!s || !FILMES[s.modele] || Object.values(s).some((x) => typeof x === 'object')) return null;
   const v = {}, plus = {}, connus = FILMES[s.modele][1].map(([k]) => k);
   for (const [k, x] of Object.entries(s)) if (k !== 'modele') (connus.includes(k) ? v : plus)[k] = String(x);
   return { modele: s.modele, v, plus };
@@ -63,7 +63,7 @@ export function lireCartes(texte, filme, catalogue) {
   if (filme) {
     let nommee = false; // la première ligne « marque » est un réglage, les suivantes sont des scènes
     const vues = lignes.filter((l) => { const m = l.match(/^\s*([\p{L}\d_-]+)\s*:/u), k = m && plat(m[1]); if (k === 'marque' && !nommee) { nommee = true; return false; } return Boolean(catalogue.modeles[k]); });
-    cartes = vues.map((l) => carteFilmee(lireFilme(catalogue, l).scenes[0]) || { modele: plat(l.match(/^\s*([^:]+)/)[1]), brut: l.trim(), v: {}, plus: {} });
+    cartes = vues.map((l) => carteFilmee(lireFilme(catalogue, l).scenes?.[0]) || { modele: plat(l.match(/^\s*([^:]+)/)[1]), brut: l.trim(), v: {}, plus: {} });
   } else cartes = lireRecette(texte).film.scenes.map(carteSimple);
   const fin = cartes.findLast?.((c) => c.modele === 'fin') || cartes.find((c) => c.modele === 'fin');
   if (contact && fin && !fin.v.contact) fin.v.contact = contact; else if (contact && !fin) autres.push(`contact: ${contact}`);
