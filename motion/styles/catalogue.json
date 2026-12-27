@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "atelier": "https://improvedagency.github.io/imprvd-ya-videos/",
+  "atelier": "https://skills.improved.agency/videos/atelier/",
   "lecture": {"base": 1.1, "par_mot": 0.3},
   "choisir": {"question": "Quel style pour votre vidéo ?", "regles": ["Toujours proposer le choix à la personne : trois styles adaptés au sujet, puis la liste complète si elle veut voir le reste.", "Montrer la comparaison en images quand l'outil le permet (commande « styles comparer », outil MCP comparer_styles, page docs/index.html).", "Si la personne ne choisit pas, prendre le premier style proposé et le lui dire."], "par_besoin": {"Vendre, promotion": ["compte-a-rebours", "papier-dechire", "pagne-geometrique"], "Montrer une application ou un site": ["demo-application", "interface-verre", "plan-architecte"], "Expliquer, former": ["craie-tableau", "papier-dechire", "interface-verre"], "Annoncer une date, un événement": ["neon-nuit", "tableau-departs", "papier-decoupe"], "Immobilier, construction": ["plan-architecte", "cite-isometrique", "affiche-suisse"], "Restaurant, mode, artisanat": ["pagne-geometrique", "papier-decoupe", "neon-nuit"], "Entreprise, institution": ["affiche-suisse", "interface-verre", "plan-architecte"], "Commerce de quartier, livraison": ["cite-isometrique", "tableau-departs", "papier-dechire"]}},
   "modeles": {

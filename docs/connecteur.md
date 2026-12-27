@@ -7,7 +7,7 @@ Trois façons de s'en servir. Prendre la première qui convient.
 | Claude Code, Codex, Cursor, Gemini CLI | Donner le lien du dépôt | sur votre ordinateur |
 | Claude Desktop, ChatGPT pour ordinateur | Installer le connecteur local | sur votre ordinateur |
 | Claude ou ChatGPT, sur le web ou le téléphone | Ajouter le connecteur en ligne de votre équipe | sur votre serveur |
-| Aucune IA, ou une IA sans outils | Ouvrir [l'atelier](https://improvedagency.github.io/imprvd-ya-videos/) | dans votre navigateur |
+| Aucune IA, ou une IA sans outils | Ouvrir [l'atelier](https://skills.improved.agency/videos/atelier/) | dans votre navigateur |
 
 ## 1. Donner le lien
 

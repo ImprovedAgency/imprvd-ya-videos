@@ -21,13 +21,13 @@ export function trouverChrome() {
   throw new Error('Google Chrome est introuvable. Installe-le, ou indique son chemin dans CHROME_PATH.');
 }
 
-export async function ouvrir(html = '<!doctype html><meta charset="utf-8"><body></body>') {
+export async function ouvrir(html = '<!doctype html><meta charset="utf-8"><body></body>', moteur = path.join(RACINE, 'motion/dist/imprvd-styles.js')) {
   const nav = await puppeteer.launch({ executablePath: trouverChrome(), headless: true, protocolTimeout: 600000, args: ['--no-sandbox', '--hide-scrollbars', '--disable-dev-shm-usage', '--force-color-profile=srgb'] });
   const page = await nav.newPage();
   const erreurs = [];
   page.on('pageerror', (e) => erreurs.push(String(e.stack || e.message || e)));
   await page.setContent(html);
-  await page.addScriptTag({ path: path.join(RACINE, 'motion/dist/imprvd-styles.js') });
+  await page.addScriptTag({ path: moteur });
   await page.evaluate(() => window.IMPRVD_STYLES.polices().then(() => true));
   return { nav, page, erreurs, fermer: () => nav.close() };
 }

@@ -7,7 +7,7 @@ import { toile } from './matieres.js';
 
 export const FORMATS = { '9:16': [1080, 1920], '4:5': [1080, 1350], '1:1': [1080, 1080], '16:9': [1920, 1080] };
 // Zone des textes : hors des boutons et légendes de TikTok, Reels et Shorts en vertical. haut, droite, bas, gauche.
-const MARGES = { '9:16': [250, 132, 470, 84], '4:5': [96, 84, 120, 84], '1:1': [84, 84, 96, 84], '16:9': [96, 130, 110, 130] };
+export const MARGES = { '9:16': [250, 132, 470, 84], '4:5': [96, 84, 120, 84], '1:1': [84, 84, 96, 84], '16:9': [96, 130, 110, 130] };
 
 /** Scènes où le texte est seul : le décor peut prendre une part de la largeur. */
 export const TEXTE_SEUL = ['accroche', 'mot', 'chiffre', 'citation', 'fin'];

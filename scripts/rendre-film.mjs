@@ -1,5 +1,5 @@
 // Dessine un film construit sur de vraies images : planche de contrôle ou vidéo muette.
-// Entrée (stdin) : { film, fiches, sortie, instants?, debut?, fin?, largeur?, pages?, crf? } ; sortie : une ligne JSON.
+// Entrée (stdin) : { film, fiches, sortie, instants?, debut?, fin?, largeur?, pages?, crf?, moteur? } ; sortie : une ligne JSON.
 import { spawn } from 'node:child_process';
 import { createReadStream } from 'node:fs';
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -18,7 +18,7 @@ const serveur = http.createServer((req, rep) => {
   const u = new URL(req.url, 'http://x'), [, cle, genre, id, nom] = u.pathname.split('/').map(decodeURIComponent);
   if (cle !== jeton) { rep.writeHead(404).end(); return; }
   if (genre === 'page') { rep.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }).end('<!doctype html><meta charset="utf-8"><body></body>'); return; }
-  if (genre === 'moteur') { rep.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8' }); createReadStream(path.join(RACINE, 'motion/dist/imprvd-films.js')).pipe(rep); return; }
+  if (genre === 'moteur') { rep.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8' }); createReadStream(D.moteur || path.join(RACINE, 'motion/dist/imprvd-films.js')).pipe(rep); return; }
   if (genre === 'image' && req.method === 'POST') { const l = []; req.on('data', (x) => l.push(x)); req.on('end', () => { const n = Number(id), b = Buffer.concat(l); rep.writeHead(204).end(); if (attentes.has(n)) { attentes.get(n)(b); attentes.delete(n); } else recus.set(n, b); }); return; }
   if (genre === 'media' && fiches[id] && /^[a-z0-9]+\.(jpg|webp|png)$/.test(nom || '')) { const f = createReadStream(path.join(fiches[id].dossier, nom)); f.on('error', () => rep.writeHead(404).end()); f.on('open', () => rep.writeHead(200, { 'content-type': TYPES[path.extname(nom)] })); f.pipe(rep); return; }
   rep.writeHead(404).end();

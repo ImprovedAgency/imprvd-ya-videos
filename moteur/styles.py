@@ -137,9 +137,11 @@ def donnees_film(montage, marque, scenes):
     }
 
 
-def ambiance(ident, voulue, a_une_marque):
-    """Ambiance validée ; sans choix : les couleurs de la marque si elle en a, sinon la première du style."""
+def ambiance(ident, voulue, a_une_marque, propres=None):
+    """Ambiance validée ; sans choix : les couleurs de la marque si elle en a, sinon la première du style. `propres` : celles d'un style sur mesure."""
     fiche = style(ident)
+    if propres:
+        fiche = {**fiche, "ambiances": {k: k for k in propres}}
     if not voulue:
         return "marque" if a_une_marque else next(iter(fiche["ambiances"]))
     for cle_, nom in fiche["ambiances"].items():
@@ -179,13 +181,13 @@ def preparer_sons(montage, marque):
 
 
 # ---- images de choix et de relecture
-def planche(films, sortie, colonnes=None, largeur=300, images=None):
+def planche(films, sortie, colonnes=None, largeur=300, images=None, moteur=None):
     """Dessine des films dans une seule image, sans passer par le rendu complet (quelques secondes)."""
     sortie = pathlib.Path(sortie).resolve()
     sortie.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as temporaire:
         entree = pathlib.Path(temporaire) / "entree.json"
-        ecrire_json(entree, {"films": films, "largeur": largeur, "images": images or {}, **({"colonnes": colonnes} if colonnes else {})})
+        ecrire_json(entree, {"films": films, "largeur": largeur, "images": images or {}, **({"colonnes": colonnes} if colonnes else {}), **({"moteur": str(moteur)} if moteur else {})})
         lancer(["node", str(RACINE / "scripts" / "planche.mjs"), str(entree), str(sortie)], timeout=240)
     return sortie
 
@@ -239,7 +241,7 @@ def relire(montage, marque, sortie):
         raise Erreur("Ce montage n'a pas de scène : utiliser « apercu ».")
     images = images_de(montage, marque, scenes)
     return planche([{"film": donnees_film(montage, marque, [{**s, **{k: str(s[f"{k}_chemin"]) for k in CHAMPS_IMAGE if s.get(f"{k}_chemin")}} for s in scenes]), "titre": ""}],
-                   sortie, min(6, len(scenes)), 300, {nom: str(c) for nom, c in images.items()})
+                   sortie, min(6, len(scenes)), 300, {nom: str(c) for nom, c in images.items()}, montage.get("moteur_style"))
 
 
 def images_de(montage, marque, scenes):
@@ -263,9 +265,9 @@ def _recette(texte, *options):
     return res.stdout.decode("utf8")
 
 
-def lire_film(source):
+def lire_film(source, ambiances=()):
     """(film, remarques) à partir d'un dictionnaire, d'un JSON ou d'une recette « accroche: ... »."""
-    lu = json.loads(_recette(source if isinstance(source, str) else json.dumps(source, ensure_ascii=False)))
+    lu = json.loads(_recette(source if isinstance(source, str) else json.dumps(source, ensure_ascii=False), *([f"--ambiances={','.join(ambiances)}"] if ambiances else [])))
     if not lu["film"]["scenes"]:
         raise Erreur("Aucune scène lisible. " + " ".join(lu["remarques"][:4]) + "\nExemple :\n" + ecrire_recette({"style": noms()[0], "scenes": exemple()["scenes"][:2]}))
     return lu["film"], lu["remarques"]
@@ -323,9 +325,11 @@ def creer(dossier, donnees, faits=None, verifier=True):
     """Écrit montage.json à partir d'un film court (dictionnaire, JSON ou recette en texte) et le relit en images.
 
     `faits` : les mots exacts de la personne. Une information absente de ces faits renvoie les questions à poser, sans créer le film."""
+    from . import surmesure
+    donnees = surmesure.traduire(dossier, donnees)
     if isinstance(donnees, str):
         donnees, dits = _separer_faits(donnees)
-        film, remarques = lire_film(donnees)
+        film, remarques = lire_film(donnees, (surmesure.fiche(dossier) or {}).get("ambiances", ()))
         resultat = creer(dossier, film, "\n".join(filter(None, [faits, dits])), verifier)
         resultat["avertissements"] = remarques + resultat.get("avertissements", [])
         return resultat
@@ -362,6 +366,6 @@ def creer(dossier, donnees, faits=None, verifier=True):
         else:
             cible.write_text(ancien, encoding="utf8")
         raise
-    return {"montage": str(cible), "image": str(image), "duree": montage["duree"], "style": montage["style"], "ambiance": montage["ambiance"],
+    return {"montage": str(cible), "image": str(image), "duree": montage["duree"], "style": montage["style"], "ambiance": montage["ambiance"], **({"style_sur_mesure": montage["style_sur_mesure"]} if montage.get("moteur_style") else {}),
             "scenes": [{"n": i + 1, "modele": p["modele"], "debut": p["debut"], "duree": p["duree"]} for i, p in enumerate(montage["plans"]) if p["type"] == "scene"],
             "avertissements": avis, "suite": "Regarder l'image, corriger les textes, puis rendre et livrer."}

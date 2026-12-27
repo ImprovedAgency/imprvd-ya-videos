@@ -115,7 +115,13 @@ export function justifier(texte, { police, largeur, hauteur, max = 600, inter = 
   return { lignes, h: y, police, inter };
 }
 
+/** Le dessin que cite une scène (« dessin: moto »), écrit dans le style sur mesure du film. */
+export function dessinPropre(style, nom) {
+  const f = style.dessins?.[nom]; if (f) return f;
+  throw new Error(`Dessin « ${nom} » absent du style. Disponibles : ${Object.keys(style.dessins || {}).join(', ') || 'aucun, il s\'écrit dans style.js, sous « dessins »'}.`);
+}
 export function construire(S) {
+  if (S.d.dessin) return dessinPropre(S.style, S.d.dessin)(S);
   const propres = S.style.scenes || {};
   const faire = propres[S.modele] || (S.modele === 'etapes' && propres.liste) || MODELES[S.modele];
   if (!faire) throw new Error(`Modèle de scène inconnu : ${S.modele}`);

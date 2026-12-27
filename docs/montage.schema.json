@@ -153,6 +153,10 @@
        "type": "boolean",
        "description": "false : ne pas assombrir la vidéo sous une scène transparente."
       },
+      "dessin": {
+       "type": "string",
+       "description": "Dessin propre à cette scène, écrit dans style.js (skills/creer-style)."
+      },
       "debut": {
        "$ref": "#/$defs/instant"
       },
@@ -198,6 +202,10 @@
       "voile": {
        "type": "boolean",
        "description": "false : ne pas assombrir la vidéo sous une scène transparente."
+      },
+      "dessin": {
+       "type": "string",
+       "description": "Dessin propre à cette scène, écrit dans style.js (skills/creer-style)."
       },
       "debut": {
        "$ref": "#/$defs/instant"
@@ -258,6 +266,10 @@
        "type": "boolean",
        "description": "false : ne pas assombrir la vidéo sous une scène transparente."
       },
+      "dessin": {
+       "type": "string",
+       "description": "Dessin propre à cette scène, écrit dans style.js (skills/creer-style)."
+      },
       "debut": {
        "$ref": "#/$defs/instant"
       },
@@ -316,6 +328,10 @@
       "voile": {
        "type": "boolean",
        "description": "false : ne pas assombrir la vidéo sous une scène transparente."
+      },
+      "dessin": {
+       "type": "string",
+       "description": "Dessin propre à cette scène, écrit dans style.js (skills/creer-style)."
       },
       "debut": {
        "$ref": "#/$defs/instant"
@@ -377,6 +393,10 @@
       "voile": {
        "type": "boolean",
        "description": "false : ne pas assombrir la vidéo sous une scène transparente."
+      },
+      "dessin": {
+       "type": "string",
+       "description": "Dessin propre à cette scène, écrit dans style.js (skills/creer-style)."
       },
       "debut": {
        "$ref": "#/$defs/instant"
@@ -465,6 +485,10 @@
        "type": "boolean",
        "description": "false : ne pas assombrir la vidéo sous une scène transparente."
       },
+      "dessin": {
+       "type": "string",
+       "description": "Dessin propre à cette scène, écrit dans style.js (skills/creer-style)."
+      },
       "debut": {
        "$ref": "#/$defs/instant"
       },
@@ -534,6 +558,10 @@
       "voile": {
        "type": "boolean",
        "description": "false : ne pas assombrir la vidéo sous une scène transparente."
+      },
+      "dessin": {
+       "type": "string",
+       "description": "Dessin propre à cette scène, écrit dans style.js (skills/creer-style)."
       },
       "debut": {
        "$ref": "#/$defs/instant"
@@ -608,6 +636,10 @@
        "type": "boolean",
        "description": "false : ne pas assombrir la vidéo sous une scène transparente."
       },
+      "dessin": {
+       "type": "string",
+       "description": "Dessin propre à cette scène, écrit dans style.js (skills/creer-style)."
+      },
       "debut": {
        "$ref": "#/$defs/instant"
       },
@@ -666,6 +698,10 @@
        "type": "boolean",
        "description": "false : ne pas assombrir la vidéo sous une scène transparente."
       },
+      "dessin": {
+       "type": "string",
+       "description": "Dessin propre à cette scène, écrit dans style.js (skills/creer-style)."
+      },
       "debut": {
        "$ref": "#/$defs/instant"
       },
@@ -719,6 +755,10 @@
       "voile": {
        "type": "boolean",
        "description": "false : ne pas assombrir la vidéo sous une scène transparente."
+      },
+      "dessin": {
+       "type": "string",
+       "description": "Dessin propre à cette scène, écrit dans style.js (skills/creer-style)."
       },
       "debut": {
        "$ref": "#/$defs/instant"
@@ -785,6 +825,10 @@
       "voile": {
        "type": "boolean",
        "description": "false : ne pas assombrir la vidéo sous une scène transparente."
+      },
+      "dessin": {
+       "type": "string",
+       "description": "Dessin propre à cette scène, écrit dans style.js (skills/creer-style)."
       },
       "debut": {
        "$ref": "#/$defs/instant"

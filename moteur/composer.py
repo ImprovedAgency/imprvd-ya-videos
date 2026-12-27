@@ -492,6 +492,8 @@ class Compositeur:
             if not source.is_file():
                 raise Erreur(f"Fichier moteur absent : {source.name}. Lance « python imprvd.py installer ».")
             shutil.copy2(source, self.projet / source.name)
+        if self.m.get("moteur_style"):  # style sur mesure : le même moteur, avec style.js assemblé dedans
+            shutil.copy2(self.m["moteur_style"], self.projet / "imprvd-styles.js")
         css = (RACINE / "moteur" / "style.css").read_text(encoding="utf8")
         page = f"""<!doctype html>
 <html lang="fr">

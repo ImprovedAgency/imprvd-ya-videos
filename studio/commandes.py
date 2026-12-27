@@ -5,13 +5,14 @@ from moteur import charte
 from moteur.commun import Erreur
 
 from . import catalogue, realisation
-from .openrouter import Client, reglages
+from .fournisseur import CLIENTS, ouvrir
 
 
 def declarer(analyseur):
     sous = analyseur.add_subparsers(dest="action", required=True, metavar="action")
+    analyseur.add_argument("--fournisseur", choices=list(CLIENTS), help="openrouter ou gemini (défaut : celui dont la clé est connectée)")
     sous.add_parser("catalogue", help="genres, mouvements de caméra, optiques et lumières")
-    c = sous.add_parser("modeles", help="modèles disponibles chez OpenRouter"); c.add_argument("--type", default="video", choices=["texte", "image", "video", "voix"]); c.add_argument("--filtre", default="")
+    c = sous.add_parser("modeles", help="modèles disponibles chez OpenRouter ou Gemini"); c.add_argument("--type", default="video", choices=["texte", "image", "video", "voix"]); c.add_argument("--filtre", default="")
     c = sous.add_parser("realiser", help="découpage à partir d'un brief (appel IA payant)")
     c.add_argument("dossier"); c.add_argument("--brief", required=True, help="texte, ou @chemin d'un fichier")
     c.add_argument("--genre", default="pub_produit", choices=list(catalogue.GENRES)); c.add_argument("--plans", type=int, default=5)
@@ -31,8 +32,7 @@ def executer(args):
         return {"fiches": str(realisation.fiches(args.dossier))}
     if action == "assembler":
         return realisation.assembler(args.dossier)
-    conf = reglages(getattr(args, "dossier", None))
-    client = Client(conf.get("OPENROUTER_API_KEY"))
+    client, conf = ouvrir(getattr(args, "dossier", None), args.fournisseur)
     if action == "modeles":
         return [m["id"] for m in client.modeles(args.type) if args.filtre.lower() in m["id"].lower()]
     pathlib.Path(args.dossier).mkdir(parents=True, exist_ok=True)
@@ -43,7 +43,7 @@ def executer(args):
             if not fichier.is_file():
                 raise Erreur(f"Brief introuvable : {fichier}")
             brief = fichier.read_text(encoding="utf-8-sig")
-        projet = realisation.realiser(args.dossier, client, conf["OPENROUTER_MODELE_TEXTE"], brief, args.genre,
+        projet = realisation.realiser(args.dossier, client, conf[f"{client.PREFIXE}_MODELE_TEXTE"], brief, args.genre,
                                       min(max(args.plans, 1), 20), args.format, args.marque, args.reference)
         return {"titre": projet["titre"], "accroche": projet["accroche"], "plans": [p["titre"] for p in projet["plans"]]}
     quoi = [n for n in ("images", "videos", "voix") if getattr(args, n)]

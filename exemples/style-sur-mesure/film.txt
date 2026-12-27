@@ -1,0 +1,10 @@
+# Exemple d'un film dans un style écrit pour lui : style.js, dans ce dossier. Marque fictive.
+style: sur-mesure
+titre: Le pli est déjà parti
+marque: Moto-Plis
+faits: Moto-Plis porte les plis et les colis à Douala. D'Akwa à Bonamoussadi en 35 minutes. On remplit le bordereau, on appelle, le coursier part. moto-plis.example
+accroche: Votre contrat attend encore sur le *bureau* ?
+chiffre: 35 | min | d'Akwa à Bonamoussadi
+dessin: trajet
+etapes: Pour l'envoyer | Remplissez le bordereau | Appelez | Le coursier part
+fin: Votre pli part *maintenant* | Appeler un coursier | moto-plis.example

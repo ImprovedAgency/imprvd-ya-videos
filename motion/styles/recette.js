@@ -18,7 +18,7 @@ const REGLAGES = {
   titre: ['titrevideo', 'titredufilm', 'titre', 'title'], style: ['style'], ambiance: ['ambiance', 'couleursdustyle', 'palette', 'mood'], format: ['format'], marque: ['marque', 'entreprise', 'nom', 'brand'],
   slogan: ['slogan'], contact: ['contact', 'whatsapp', 'telephonedecontact', 'site'], couleurs: ['couleurs', 'couleur', 'colors'], musique: ['musique', 'music'], bruitages: ['bruitages', 'sons', 'sounds'],
 };
-const PRECISIONS = { duree: ['duree', 'duration'], surtitre: ['surtitre'], legende: ['legende', 'caption'], auteur: ['auteur', 'author'], action: ['action', 'bouton', 'cta'] };
+const PRECISIONS = { duree: ['duree', 'duration'], dessin: ['dessin', 'drawing'], surtitre: ['surtitre'], legende: ['legende', 'caption'], auteur: ['auteur', 'author'], action: ['action', 'bouton', 'cta'] };
 const FORMATS = { '9:16': ['9:16', '916', 'vertical', 'reel', 'reels', 'tiktok', 'story', 'statut', 'short', 'shorts'], '4:5': ['4:5', '45', 'portrait'], '1:1': ['1:1', '11', 'carre', 'square'], '16:9': ['16:9', '169', 'horizontal', 'paysage', 'youtube', 'landscape'] };
 const index = (table) => new Map(Object.entries(table).flatMap(([nom, cles]) => cles.map((c) => [c, nom])));
 const I_MODELES = index(MODELES), I_REGLAGES = index(REGLAGES), I_PRECISIONS = index(PRECISIONS), I_FORMATS = index(FORMATS);
@@ -103,8 +103,8 @@ function lireJson(texte) {
   return d;
 }
 
-/** Lit une recette ou un JSON. Renvoie { film, remarques } ; ne refuse que ce qui est inutilisable. */
-export function lire(source) {
+/** Lit une recette ou un JSON. Renvoie { film, remarques } ; ne refuse que ce qui est inutilisable. `ambiances` : celles d'un style sur mesure. */
+export function lire(source, { ambiances = [] } = {}) {
   let texte = String(source ?? '').replace(/\r/g, '').trim();
   const bloc = texte.match(/```[a-z]*\n([\s\S]*?)```/i); if (bloc) texte = bloc[1].trim();
   const remarques = [];
@@ -130,14 +130,14 @@ export function lire(source) {
     });
     if (Object.keys(marque).length) film.marque = { nom: '', ...marque };
   }
-  return { film: nettoyer(film, remarques), remarques };
+  return { film: nettoyer(film, remarques, ambiances), remarques };
 }
 
-function nettoyer(film, remarques) {
+function nettoyer(film, remarques, ambiances) {
   const { titre, style, ambiance, format, marque, musique, bruitages } = film, net = {};
   if (titre) net.titre = String(titre);
   if (style != null && style !== '') { const s = trouverStyle(style); if (s) net.style = s; else remarques.push(`Style inconnu : ${style}. Choix : ${catalogue.styles.map((x) => x.id).join(', ')}.`); }
-  if (ambiance && net.style) { const a = trouverAmbiance(net.style, ambiance); if (a) net.ambiance = a; else remarques.push(`Ambiance inconnue pour ce style : ${ambiance}.`); }
+  if (ambiance && net.style) { const a = ambiances.find((x) => simple(x) === simple(ambiance)) ?? trouverAmbiance(net.style, ambiance); if (a) net.ambiance = a; else remarques.push(`Ambiance inconnue pour ce style : ${ambiance}.`); }
   if (format) { const f = I_FORMATS.get(simple(format)); if (f) net.format = f; else remarques.push(`Format inconnu : ${format}. Choix : 9:16, 4:5, 1:1, 16:9.`); }
   if (marque) net.marque = marque;
   if (musique === false) net.musique = false;
@@ -172,6 +172,7 @@ export function ecrire(film) {
       image: () => [s.fichier, marquer(s.legende, a)], citation: () => [marquer(s.texte, a), s.auteur], fin: () => [marquer(s.texte, a), s.action, s.contact] }[s.modele]();
     l.push(`${s.modele}: ${p.filter((x) => x != null && x !== '').join(' | ').replace(/^\s+\|/, '|')}`);
     if (s.duree) l.push(`duree: ${s.duree}`);
+    if (s.dessin) l.push(`dessin: ${s.dessin}`);
   }
   return `${l.join('\n')}\n`;
 }

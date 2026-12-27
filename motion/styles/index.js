@@ -19,13 +19,22 @@ import craieTableau from './craie-tableau.js';
 
 const STYLES = Object.fromEntries([papierDechire, papierDecoupe, compteARebours, demoApplication, afficheSuisse, interfaceVerre, neonNuit, planArchitecte, pagneGeometrique, tableauDeparts, citeIsometrique, craieTableau].map((s) => [s.id, s]));
 
+// Images qu'un style sur mesure apporte avec lui (scripts/style.mjs).
+const PROPRES = {}, attentes = [];
+/** Un style sur mesure prend la place de celui dont il porte l'identifiant. */
+function adopter(style) {
+  STYLES[style.id] = style;
+  for (const [nom, source] of Object.entries(style.images || {})) { const im = new Image(); attentes.push(new Promise((ok) => { im.onload = im.onerror = ok; })); im.src = source; PROPRES[nom] = im; }
+}
+const pret = () => Promise.all([installerPolices(), ...attentes]);
+
 /** Crée un film prêt à dessiner. `images` : { nom: HTMLImageElement } déjà chargées. */
-function film(donnees, images = {}) { installerPolices(); return creerFilm(donnees, STYLES, images); }
+function film(donnees, images = {}) { installerPolices(); return creerFilm(donnees, STYLES, { ...PROPRES, ...images }); }
 
 /** Branche un film sur la timeline GSAP de HyperFrames : une image est repeinte à chaque positionnement. */
 function brancher(tl, { toile, donnees, images = {}, duree }) {
   installerPolices();
-  const c = toile.getContext('2d'), charges = {};
+  const c = toile.getContext('2d'), charges = { ...PROPRES };
   for (const [nom, id] of Object.entries(images)) charges[nom] = document.getElementById(id);
   let f = null, dernier = 0;
   const peindre = (t) => { dernier = t; f ??= creerFilm(donnees, STYLES, charges); f.dessiner(c, t); };
@@ -37,4 +46,4 @@ function brancher(tl, { toile, donnees, images = {}, duree }) {
   tl.fromTo(sonde, { t: 0 }, { t: duree, duration: duree, ease: 'none', immediateRender: false }, 0);
 }
 
-window.IMPRVD_STYLES = { catalogue, film, brancher, minuter, recette, FORMATS, polices: installerPolices, liste: () => Object.keys(STYLES), styles: STYLES };
+window.IMPRVD_STYLES = { catalogue, film, brancher, minuter, recette, FORMATS, adopter, images: PROPRES, polices: pret, liste: () => Object.keys(STYLES), styles: STYLES };

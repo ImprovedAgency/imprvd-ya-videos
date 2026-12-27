@@ -13,7 +13,7 @@ from .texte import cle
 
 FICHIERS_FAITS = ("faits.txt", "brief.txt", "brief.md")
 # champs qui règlent le film et ne s'affichent pas
-REGLAGES = {"modele", "type", "media", "image", "fichier", "logo", "personnage", "debut", "duree", "fin", "sur", "surAppareil", "surLien", "surFleches",
+REGLAGES = {"modele", "dessin", "type", "media", "image", "fichier", "logo", "personnage", "debut", "duree", "fin", "sur", "surAppareil", "surLien", "surFleches",
             "appareil", "decor", "couleur", "transition", "cadrage", "plan", "traitement", "accents", "depuis", "vitesse", "gel", "icone", "de", "photo"}
 MOIS = "janvier février mars avril mai juin juillet août septembre octobre novembre décembre".split()
 JOURS = "lundi mardi mercredi jeudi vendredi samedi dimanche".split()

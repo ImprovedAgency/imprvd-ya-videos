@@ -1,6 +1,6 @@
 // Planche d'images d'un film, ou du même film dans plusieurs styles.
 //   node scripts/planche.mjs entree.json sortie.jpg
-// entree.json : { films: [{ film, titre, instants? }], colonnes?, largeur?, images?: { nom: cheminOuDataURL } }
+// entree.json : { films: [{ film, titre, instants? }], colonnes?, largeur?, images?: { nom: cheminOuDataURL }, moteur?: style sur mesure construit }
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { ouvrir } from './navigateur.mjs';
@@ -10,7 +10,7 @@ const demande = JSON.parse(readFileSync(entree, 'utf8'));
 const MIME = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.gif': 'image/gif' };
 const images = Object.fromEntries(Object.entries(demande.images || {}).map(([nom, f]) => [nom, f.startsWith('data:') ? f : `data:${MIME[path.extname(f).toLowerCase()] || 'image/png'};base64,${readFileSync(f).toString('base64')}`]));
 
-const { page, erreurs, fermer } = await ouvrir();
+const { page, erreurs, fermer } = await ouvrir(undefined, demande.moteur || undefined);
 try {
   const res = await page.evaluate(async (d, sources) => {
     const I = window.IMPRVD_STYLES, images = {};

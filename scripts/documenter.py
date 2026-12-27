@@ -10,7 +10,7 @@ DEPOT = "https://github.com/ImprovedAgency/imprvd-ya-videos"
 
 LLMS = """# imprvd-ya-videos
 
-> Fabriquer une vraie vidéo courte (MP4 avec musique et bruitages) depuis un texte simple. Six styles filmés, avec les vidéos ou photos de la personne, et douze styles sans rien filmer. Ce fichier suffit pour commencer, même pour une petite IA.
+> Un outil pour vous, l'IA : fabriquer avec une personne une vraie vidéo courte (MP4 avec musique et bruitages). Six styles filmés, avec ses vidéos ou photos, douze styles sans rien filmer, et la possibilité d'en modifier un ou d'en créer un pour son sujet. Ce fichier suffit pour commencer, même pour une petite IA.
 
 ## Règles, dans tous les cas
 1. La personne choisit le style. Proposer trois styles, en recommander un avec la raison, attendre sa réponse.
@@ -18,6 +18,7 @@ LLMS = """# imprvd-ya-videos
 3. Montrer l'aperçu et le corriger avant le rendu.
 4. Les personnes à l'écran ressemblent au public de la vidéo : pays, âge, métier, décor, vêtements. Demander où vit ce public. D'abord des gens filmés avec leur accord ; sinon le dire avant de prendre un plan libre ou une image d'IA.
 5. Parler à la personne avec des mots simples, dans sa langue.
+6. Partir de son sujet, pas d'un modèle : un objet, un geste, un lieu de son métier. Le style fourni est un point de départ (voir « Modifier ou créer un style »).
 
 ## Les questions
 - Avez-vous des vidéos ou des photos ?
@@ -51,6 +52,17 @@ Dans l'ordre : `questions`, `styles`, `page_depot` si la personne a des vidéos 
 Vous ne pouvez pas fabriquer le MP4 : le dire. Poser les questions, faire choisir le style, écrire le film au format ci-dessous, puis demander à la personne de le coller dans l'encadré « Votre texte » de l'atelier : {atelier}
 La page fabrique la vidéo dans son navigateur. Les styles F1 et F3, qui découpent une personne, demandent le cas 1 ou 2.
 
+## Modifier ou créer un style (cas 1, ou connecteur local)
+Quand aucun style ne raconte vraiment le sujet, ou que la personne veut quelque chose d'unique : lire `skills/creer-style/SKILL.md` en entier, puis
+```
+python imprvd.py styles copier --dossier mes-videos/film --styles papier-dechire
+python imprvd.py styles verifier --dossier mes-videos/film
+```
+Le premier copie un style (ou un fichier vierge, sans `--styles`) dans `mes-videos/film/style.js`, à modifier librement ; le second le contrôle et dessine toutes ses scènes dans une image à regarder. Dans le film : `style: sur-mesure`. Un dessin propre à une scène s'appelle avec `dessin: son-nom`. Exemple complet : `exemples/style-sur-mesure/`. Connecteur local : outil `style_sur_mesure`.
+
+## Des images ou des vidéos réalistes
+Si vous ne savez pas en générer, une deuxième IA le fait : la personne connecte une clé OpenRouter ou Gemini (`python imprvd.py cle connecter`, ou avec `--fournisseur gemini`), jamais dans la conversation. Devis, accord avec un plafond, images, validation, puis vidéos. Les plans générés servent dans tous les styles filmés : `media = plan01`. Lire `docs/studio.md`.
+
 ## Le format d'un film
 Une ligne par réglage ou par scène : `nom: morceau | morceau | champ = valeur`. Un mot entre *étoiles* ressort. De 4 à 7 scènes, 12 mots au plus par phrase. La ligne `faits:` reçoit les mots exacts de la personne : tout chiffre, nom ou lien affiché doit s'y trouver.
 
@@ -79,6 +91,7 @@ Scènes des styles simples, morceaux dans l'ordre :
 - [Consignes pour les agents]({depot}/blob/main/AGENTS.md) : quel skill lire selon la demande.
 - [Styles en détail]({depot}/blob/main/docs/styles.md) : ambiances et images.
 - [Connecteur]({depot}/blob/main/docs/connecteur.md) : l'ajouter à Claude, ChatGPT et aux autres.
+- [Les usages]({depot}/blob/main/docs/usages.md) : qui fait quoi, ce qui se modifie, ce qui est vérifié.
 - [Montage détaillé]({depot}/blob/main/docs/montage.md) : rush face caméra, sous-titres, plans d'illustration.
 """
 
@@ -113,7 +126,8 @@ def page_styles():
     l += ["", "## Douze styles simples", "", "Du texte suffit. Le résultat est plus modeste, prêt en quelques minutes.", "", "![Les douze styles simples](images/styles-simples.jpg)", "",
           "| | Style | Ce qu'on voit | Pour | Ambiances |", "|---|---|---|---|---|"]
     l += [f"| {n} | {x['nom']} | {x['phrase']} | {', '.join(x['pour'])} | {', '.join(x['ambiances'].values())} |" for n, x in enumerate(s["styles"], 1)]
-    l += ["", "Dans chaque style, la musique et les bruitages sont calculés par le projet : aucun droit à payer. Les couleurs peuvent venir de la marque (`couleurs: #112233 #FFAA00`).",
+    l += ["", "## Un style à vous", "", "Une IA qui peut lancer des commandes, ou le connecteur local, peut copier n'importe lequel de ces styles et le modifier, ou en écrire un pour un film : [creer-style](../skills/creer-style/SKILL.md).",
+          "", "![Un style écrit pour un coursier](images/style-sur-mesure.jpg)", "", "Dans chaque style, la musique et les bruitages sont calculés par le projet : aucun droit à payer. Les couleurs peuvent venir de la marque (`couleurs: #112233 #FFAA00`).",
           "", "Page écrite par `python scripts/documenter.py` depuis les catalogues.", ""]
     return "\n".join(l)
 

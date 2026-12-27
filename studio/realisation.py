@@ -137,7 +137,15 @@ def travaux(dossier, quoi):
     return projet, restants
 
 
-def devis(restants, client, reglages, resolution="720p"):
+def _tarif_seconde(sku, resolution):
+    """Dollars par seconde. Les services nomment leurs tarifs chacun à leur façon ; un tarif au token reste inconnu."""
+    dollars = [f"duration_seconds_without_audio_{resolution}", f"duration_seconds_{resolution}", f"duration_seconds_with_audio_{resolution}",
+               "duration_seconds_without_audio", "duration_seconds", "duration_seconds_with_audio"]
+    cents = [f"cents_per_video_output_second_{resolution}", f"cents_per_second_output_{resolution}", "cents_per_second_output"]
+    return next((float(sku[k]) / d for d, cles in ((1, dollars), (100, cents)) for k in cles if k in sku), None)
+
+
+def devis(restants, client, reglages, resolution="720p", format_video="9:16"):
     """Estimation d'après les tarifs publiés. Un tarif au token ou non reconnu est déclaré inconnu."""
     lignes, total, inconnus = [], 0.0, 0
     tarif_image, videos = None, None
@@ -145,33 +153,34 @@ def devis(restants, client, reglages, resolution="720p"):
         cout, detail = None, ""
         if genre == "image":
             if tarif_image is None:
-                points = client.tarifs_image(reglages["OPENROUTER_MODELE_IMAGE"])
+                points = client.tarifs_image(reglages[f"{client.PREFIXE}_MODELE_IMAGE"])
                 prix = [t["cost_usd"] for p in points for t in p.get("pricing", []) if t.get("billable") == "output_image" and t.get("unit") == "image"]
                 tarif_image = max(prix) if prix else -1
             cout = tarif_image if tarif_image >= 0 else None
-            detail = reglages["OPENROUTER_MODELE_IMAGE"]
+            detail = reglages[f"{client.PREFIXE}_MODELE_IMAGE"]
         elif genre == "video":
             if videos is None:
                 videos = {m["id"]: m for m in client.modeles("video")}
-            modele = videos.get(reglages["OPENROUTER_MODELE_VIDEO"])
+            modele = videos.get(reglages[f"{client.PREFIXE}_MODELE_VIDEO"])
             if modele is None:
-                raise Erreur(f"Modèle vidéo inconnu : {reglages['OPENROUTER_MODELE_VIDEO']}. Voir « studio modeles --type video ».")
+                raise Erreur(f"Modèle vidéo inconnu chez {client.NOM} : {reglages[client.PREFIXE + '_MODELE_VIDEO']}. Voir « studio modeles --type video ».")
             secondes = duree_acceptee(plan["duree"], modele.get("supported_durations"))
             sku = modele.get("pricing_skus") or {}
-            for cle in (f"duration_seconds_without_audio_{resolution}", f"duration_seconds_{resolution}",
-                        "duration_seconds_without_audio", "duration_seconds"):
-                if cle in sku:
-                    cout = float(sku[cle]) * secondes
-                    break
+            permis = modele.get("supported_aspect_ratios")
+            if permis and format_video not in permis:
+                raise Erreur(f"{modele['id']} ne fait pas de vidéo en {format_video}. Formats : {', '.join(permis)}. Garder les images fixes animées au montage, ou changer de format.")
+            tarif = _tarif_seconde(sku, resolution)
+            if tarif is not None:
+                cout = tarif * secondes + float(sku.get("cents_per_image_input", 0)) / 100
             detail = f"{modele['id']}, {secondes} s"
         else:
-            detail = reglages["OPENROUTER_MODELE_VOIX"] or "modèle voix non réglé"
+            detail = reglages[f"{client.PREFIXE}_MODELE_VOIX"] or "modèle voix non réglé"
         lignes.append({"type": genre, "plan": n or None, "modele": detail, "usd": None if cout is None else round(cout, 3)})
         if cout is None:
             inconnus += 1
         else:
             total += cout
-    return {"lignes": lignes, "total_connu_usd": round(total, 3), "elements_au_cout_inconnu": inconnus}
+    return {"service": client.NOM, "lignes": lignes, "total_connu_usd": round(total, 3), "elements_au_cout_inconnu": inconnus}
 
 
 def produire(dossier, quoi, client, reglages, confirmer=False, budget=None, resolution="720p", suivi=print):
@@ -179,7 +188,7 @@ def produire(dossier, quoi, client, reglages, confirmer=False, budget=None, reso
     projet, restants = travaux(dossier, quoi)
     if not restants:
         return {"message": "Tout est déjà généré.", "devis": None}
-    estimation = devis(restants, client, reglages, resolution)
+    estimation = devis(restants, client, reglages, resolution, projet["format"])
     if not confirmer:
         return {"message": "Devis seulement : rien n'a été généré. Relance avec --confirmer pour dépenser des crédits.", "devis": estimation}
     if budget is not None:
@@ -201,15 +210,15 @@ def produire(dossier, quoi, client, reglages, confirmer=False, budget=None, reso
             premiere = _fichier(sorties, 1, (".png", ".jpg", ".webp"))
             if premiere and n > 1 and plan["personnages"]:
                 references.append(premiere)  # ancre visuelle pour garder les mêmes personnages
-            faits.append(str(client.image(reglages["OPENROUTER_MODELE_IMAGE"], catalogue.prompt_image(plan, projet),
+            faits.append(str(client.image(reglages[f"{client.PREFIXE}_MODELE_IMAGE"], catalogue.prompt_image(plan, projet),
                                           sorties / f"plan{n:02d}", projet["format"], references[:3])))
         elif genre == "video":
             suivi(f"Vidéo du plan {n}...")
             nom = f"plan{n:02d}"
             if nom not in en_cours:  # un travail déjà lancé est repris, jamais relancé
-                modele = modeles_video.get(reglages["OPENROUTER_MODELE_VIDEO"], {})
+                modele = modeles_video.get(reglages[f"{client.PREFIXE}_MODELE_VIDEO"], {})
                 en_cours[nom] = client.lancer_video(
-                    reglages["OPENROUTER_MODELE_VIDEO"], catalogue.prompt_video(plan, projet),
+                    reglages[f"{client.PREFIXE}_MODELE_VIDEO"], catalogue.prompt_video(plan, projet),
                     duree_acceptee(plan["duree"], modele.get("supported_durations")), projet["format"],
                     _fichier(sorties, n, (".png", ".jpg", ".webp")), resolution=resolution)
                 ecrire_json(journal, en_cours)
@@ -221,11 +230,13 @@ def produire(dossier, quoi, client, reglages, confirmer=False, budget=None, reso
                 raise
             faits.append(str(chemin))
         else:
-            if not reglages["OPENROUTER_MODELE_VOIX"]:
+            if not reglages[f"{client.PREFIXE}_MODELE_VOIX"]:
+                if client.PREFIXE == "GEMINI":
+                    client.voix("", "", "", "")  # dit pourquoi et quoi faire
                 raise Erreur("Règle OPENROUTER_MODELE_VOIX (et OPENROUTER_VOIX) dans .env. Voir « studio modeles --type voix ».")
             suivi("Voix off...")
             texte = " ".join(p["voix_off"] for p in projet["plans"] if p["voix_off"])
-            faits.append(str(client.voix(reglages["OPENROUTER_MODELE_VOIX"], reglages["OPENROUTER_VOIX"], texte, sorties / "voix.mp3")))
+            faits.append(str(client.voix(reglages[f"{client.PREFIXE}_MODELE_VOIX"], reglages[f"{client.PREFIXE}_VOIX"], texte, sorties / "voix.mp3")))
     return {"message": f"{len(faits)} fichier(s) généré(s).", "fichiers": faits, "devis": estimation}
 
 

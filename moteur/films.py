@@ -120,10 +120,10 @@ def _media(valeur, base):
 
 
 def inventaire(base):
-    """Les médias déposés par la personne dans rushes/ et images/."""
+    """Les médias déposés par la personne dans rushes/ et images/, puis ceux du studio IA (plan01…) : la vidéo d'un plan passe avant son image."""
     l = {}
-    for sous in ("rushes", "images"):
-        for p in sorted((base / sous).glob("*")) if (base / sous).is_dir() else []:
+    for sous in ("studio", "rushes", "images"):
+        for p in sorted((base / sous).glob("*"), key=lambda p: (sous == "studio" and p.suffix.lower() in EXT_VIDEO, p.name)) if (base / sous).is_dir() else []:
             if p.suffix.lower() in EXT_VIDEO | (EXT_IMAGE - {".svg", ".gif"}) and not p.stem.startswith("."):
                 l[re.sub(r"[^a-z0-9]+", "-", brief._plat(p.stem)).strip("-") or "media"] = p
     return l
@@ -136,7 +136,8 @@ def lire(dossier, donnees=None):
         donnees = lire_json(base / "film.json")
     elif isinstance(donnees, str):
         donnees = json.loads(donnees) if donnees.lstrip().startswith("{") else lire_texte(donnees)
-    f = {k: v for k, v in donnees.items() if v is not None}
+    from . import surmesure
+    f = {k: v for k, v in surmesure.traduire(base, donnees).items() if v is not None}
     style = trouver(f.get("style"))
     if not style:
         raise Erreur(f"Style filmé inconnu : {f.get('style')}. Proposer le choix à la personne :\n{question()}")
@@ -145,11 +146,14 @@ def lire(dossier, donnees=None):
     scenes = f.get("scenes") or []
     if not scenes:
         raise Erreur(f"Le film n'a pas de scène. Modèles pour {style['id']} : {', '.join(style['modeles'])}.")
+    perso = surmesure.pour(base, style["id"])
+    surmesure.controler_dessins(scenes, perso)
     if f.get("ambiance"):
         from .styles import _simple
-        voulue = next((k for k, a in style["ambiances"].items() if _simple(f["ambiance"]) in (_simple(k), _simple(a["nom"]))), None)
+        ambiances = {k: {"nom": k} for k in perso["ambiances"]} if perso and perso["ambiances"] else style["ambiances"]
+        voulue = next((k for k, a in ambiances.items() if _simple(f["ambiance"]) in (_simple(k), _simple(a["nom"]))), None)
         if not voulue:
-            raise Erreur(f"Ambiance inconnue pour {style['id']} : {f['ambiance']}. Choix : {', '.join(style['ambiances'])}.")
+            raise Erreur(f"Ambiance inconnue pour {style['id']} : {f['ambiance']}. Choix : {', '.join(ambiances)}.")
         f["ambiance"] = voulue
     medias = {k: _media(v, base) for k, v in (f.get("medias") or {}).items()}
     rush = _media(f["rush"], base) if f.get("rush") else None
@@ -157,7 +161,7 @@ def lire(dossier, donnees=None):
         medias = {k: {"fichier": p} for k, p in inventaire(base).items() if not rush or p.resolve() != rush["fichier"]}
     marque = _marque(f, base)
     avis = _controler(style, scenes, medias, rush)
-    return {**f, "style": style["id"], "format": f.get("format", "9:16"), "dossier": base, "medias": medias, "rush": rush, "marque": marque, "scenes": scenes}, avis
+    return {**f, "style": style["id"], "format": f.get("format", "9:16"), "dossier": base, "medias": medias, "rush": rush, "marque": marque, "scenes": scenes, "moteur": perso and perso["moteur"]}, avis
 
 
 def _marque(f, base):
@@ -326,7 +330,7 @@ def apercu(dossier, instants=None, dire=print):
     from PIL import Image
     film, avis = lire(dossier)
     donnees, fiches = preparer(film, dire)
-    infos = _node({"film": donnees, "fiches": fiches, "infos": True})
+    infos = _node({"film": donnees, "fiches": fiches, "moteur": film["moteur"], "infos": True})
     if not instants:
         instants = []
         for s in infos["scenes"]:
@@ -337,7 +341,7 @@ def apercu(dossier, instants=None, dire=print):
     dossier_images = film["dossier"] / "apercus" / "images"
     shutil.rmtree(dossier_images, ignore_errors=True)
     large = film["format"] == "16:9"
-    _node({"film": donnees, "fiches": fiches, "instants": instants, "sortie": str(dossier_images), "largeur": 440 if large else 270})
+    _node({"film": donnees, "fiches": fiches, "moteur": film["moteur"], "instants": instants, "sortie": str(dossier_images), "largeur": 440 if large else 270})
     vues = [Image.open(dossier_images / f"{i:03d}.jpg") for i in range(len(instants))]
     n, (l, h) = min(len(vues), 4 if large else 6), vues[0].size
     planche = Image.new("RGB", (n * (l + 8) + 8, -(-len(vues) // n) * (h + 8) + 8), "#1a1a1a")
@@ -358,7 +362,7 @@ def rendre(dossier, sortie=None, qualite="standard", dire=print):
     brief.exiger({"scenes": film["scenes"]}, f"{brief.lire_faits(film['dossier'], film.get('faits'))}\n{' '.join(m['w'] for m in mots)}",
                  [film["marque"].get("nom"), film["marque"].get("contact"), film.get("contact"), film.get("sujet")])
     donnees, fiches = preparer(film, dire)
-    infos = _node({"film": donnees, "fiches": fiches, "infos": True})
+    infos = _node({"film": donnees, "fiches": fiches, "moteur": film["moteur"], "infos": True})
     if infos["detourage"]:
         dire("  détourage des personnes")
     _detourer(fiches, infos)
@@ -372,7 +376,7 @@ def rendre(dossier, sortie=None, qualite="standard", dire=print):
     sortie = pathlib.Path(sortie).resolve()
     muet = sortie.with_name(sortie.stem + ".brut.mp4")
     dire(f"  dessin de {infos['duree']:.1f} s de film")
-    _node({"film": donnees, "fiches": fiches, "sortie": str(muet), **QUALITES[qualite]})
+    _node({"film": donnees, "fiches": fiches, "moteur": film["moteur"], "sortie": str(muet), **QUALITES[qualite]})
     mixer(film, infos, muet, sortie)
     muet.unlink(missing_ok=True)
     _sous_titres(film["dossier"], mots)
@@ -457,7 +461,7 @@ def pour_livraison(dossier):
     film, avis = lire(dossier)
     mots = transcription(film)
     donnees, fiches = preparer(film, lambda _: None)
-    infos = _node({"film": donnees, "fiches": fiches, "infos": True})
+    infos = _node({"film": donnees, "fiches": fiches, "moteur": film["moteur"], "infos": True})
     s = next((x for x in infos["scenes"] if x["modele"] not in ("fin", "extrait")), infos["scenes"][0])
     return {"dossier": film["dossier"], "titre": film.get("titre"), "format": film["format"], "marque": film["marque"].get("nom"), "mots": mots, "duree": infos["duree"],
             "musique": film.get("musique") is not False, "couverture": round(s["debut"] + (s["fin"] - s["debut"]) * 0.7, 2)}, avis

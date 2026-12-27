@@ -11,7 +11,7 @@ RACINE = pathlib.Path(__file__).resolve().parent.parent
 NOM = "imprvd-ya-videos"
 DEPOT = "https://github.com/ImprovedAgency/imprvd-ya-videos"
 INCLUS = ["imprvd.py", "requirements.txt", "package.json", "package-lock.json", ".env.example", "LICENSE", "AGENTS.md", "llms.txt", "moteur", "outils",
-          "studio", "motion", "marques", "docs", "serveur_mcp", "scripts", "skills"]
+          "studio", "motion", "marques", "docs", "serveur_mcp", "scripts", "skills", "exemples"]
 EXCLUS = ("docs/galerie/", "docs/atelier.js", "docs/index.html")  # l'atelier web s'ouvre en ligne
 PUBLIQUES = {"exemple.json", "editorial.json", "improved.json"}  # les autres marques sont privées
 

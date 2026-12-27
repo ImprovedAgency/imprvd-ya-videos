@@ -137,14 +137,14 @@ def comparer_ambiances(style, texte=None, dossier=None):
        film=D("Film en texte simple, une scène par ligne (voir exemple_film), ou en JSON."),
        faits=D("Les mots EXACTS de la personne : son message, son brief, ses réponses. Ne rien y ajouter soi-même."))
 def creer_film(dossier, film, faits):
-    from moteur import films, styles as st
+    from moteur import films, styles as st, surmesure
 
     def faire():
-        donnees = film if isinstance(film, dict) else json.loads(film) if film.lstrip().startswith("{") else films.lire_texte(film)
+        lu = surmesure.traduire(dossier, film)
+        donnees = lu if isinstance(lu, dict) else json.loads(lu) if lu.lstrip().startswith("{") else films.lire_texte(lu)
         if films.est_filme(donnees.get("style")):
             return _avec_image(films.creer(dossier, {**donnees, "faits": "\n".join(filter(None, [donnees.get("faits"), faits]))}))
-        texte = film if isinstance(film, str) else json.dumps(film, ensure_ascii=False)
-        return _avec_image(st.creer(dossier, texte, faits))
+        return _avec_image(st.creer(dossier, lu if isinstance(lu, str) else json.dumps(lu, ensure_ascii=False), faits))
     return patienter(faire)
 
 
@@ -153,6 +153,20 @@ def creer_film(dossier, film, faits):
 def changer_film(dossier, style=None, ambiance=None, format=None):
     from moteur import films, styles as st
     return patienter(lambda: _avec_image((films if films.est_un_film(dossier) else st).changer(dossier, style, ambiance, format)))
+
+
+@outil("style_sur_mesure", "Modifier un style ou en CRÉER un pour ce film, quand aucun des dix-huit ne raconte vraiment le sujet. Sans « code » : copie le style « depuis » "
+       "(ou « vierge », « vierge-filme ») dans style.js et renvoie son code, à modifier. Avec « code » : enregistre le nouveau style.js entier, le contrôle et renvoie une image "
+       "de toutes ses scènes. Ensuite, dans le film : « style: sur-mesure ». Lire d'abord guide, sujet style.", ["dossier"], dossier=DOSSIER,
+       depuis=D("Style de départ : identifiant, nom ou numéro, « vierge » (texte), « vierge-filme » (images filmées), ou le dossier d'un autre film."),
+       code=D("Contenu complet du nouveau style.js."), remplacer=D("true : repartir d'une nouvelle copie même si style.js existe (l'ancien est gardé).", B))
+def style_sur_mesure(dossier, depuis=None, code=None, remplacer=False):
+    from moteur import surmesure as sm
+    if code:
+        return patienter(lambda: _avec_image(sm.ecrire(dossier, code)))
+    fichier = pathlib.Path(dossier) / sm.NOM
+    fait = sm.copier(dossier, depuis or "vierge", remplacer) if depuis or remplacer or not fichier.is_file() else {"style": str(fichier)}
+    return {**fait, "code": fichier.read_text(encoding="utf8"), "suite": "Modifier ce code, puis rappeler style_sur_mesure avec « code » : l'image montre toutes les scènes."}
 
 
 @outil("etat_travail", "Suivre un travail long (creer_film, changer_film, comparer_styles, apercu, rendre). Attend jusqu'à 45 s, puis donne le résultat ou « en cours » : "
@@ -189,13 +203,13 @@ def _installer():
 
 @outil("guide", "Mode d'emploi. À lire une fois avant d'écrire un montage.json (sujet montage), un studio.json (sujet studio) "
        "ou des textes de publication (sujet reseaux : ce que les algorithmes récompensent, sources datées). "
-       "Le sujet schema donne le schéma JSON exact de montage.json (champs permis par type de plan et de calque, valeurs possibles).",
-       sujet=D("montage, studio, reseaux ou schema", {"type": "string", "enum": ["montage", "studio", "reseaux", "schema"]}))
+       "Le sujet style explique comment modifier un style ou en créer un. Le sujet schema donne le schéma JSON exact de montage.json (champs permis par type de plan et de calque, valeurs possibles).",
+       sujet=D("montage, studio, reseaux, style ou schema", {"type": "string", "enum": ["montage", "studio", "reseaux", "style", "schema"]}))
 def guide(sujet="montage"):
     if sujet == "schema":
         from moteur import schema
         return schema.texte(compact=True)
-    return (RACINE / "docs" / f"{sujet}.md").read_text(encoding="utf8")
+    return (RACINE / "skills" / "creer-style" / "SKILL.md" if sujet == "style" else RACINE / "docs" / f"{sujet}.md").read_text(encoding="utf8")
 
 
 @outil("marques", "Liste les chartes de marque.", dossier=T)
@@ -422,7 +436,19 @@ def connecter_openrouter(limite_usd=5, expiration="90-days"):
             "valable_minutes": 15}
 
 
-@outil("etat_cle", "Dit si une clé OpenRouter est disponible et valide, avec son plafond et sa consommation. Ne montre jamais la clé.",
+@outil("connecter_gemini", "Connecte une clé Gemini (Google AI Studio), à la place d'OpenRouter, SANS qu'elle passe par la conversation : renvoie le lien d'une page servie par "
+       "l'ordinateur de la personne, où elle colle sa clé. Suivre avec etat_cle. Ne JAMAIS demander la clé dans la conversation.")
+def connecter_gemini():
+    import webbrowser
+    from studio.connexion import Saisie
+    page = Saisie("gemini").demarrer(delai=900)
+    CONNEXIONS.append(page)
+    with contextlib.suppress(Exception):
+        webbrowser.open(page.lien)
+    return {"lien": page.lien, "a_dire": "Ouvrez ce lien sur cet ordinateur (il s'est peut-être déjà ouvert), collez-y votre clé Google AI Studio et validez. Revenez ici ensuite.", "valable_minutes": 15}
+
+
+@outil("etat_cle", "Dit si une clé OpenRouter ou Gemini est disponible et valide. Ne montre jamais la clé.",
        dossier=D("Dossier de vidéo qui aurait son propre .env (facultatif)."))
 def etat_cle(dossier=None):
     from studio.connexion import etat
@@ -443,30 +469,31 @@ def _quoi(images, videos, voix):
     return quoi
 
 
-def _studio():
-    from studio.openrouter import Client, reglages
-    return reglages, Client
+def _studio(dossier, service):
+    from studio.fournisseur import ouvrir
+    return ouvrir(dossier, service)
 
 
-@outil("devis_studio", "Estime le coût d'une génération. Ne dépense rien.", ["dossier"], dossier=T, images=B, videos=B, voix=B)
-def devis_studio(dossier, images=False, videos=False, voix=False):
+SERVICE = D("openrouter ou gemini. Sans choix : celui dont la clé est connectée.", {"type": "string", "enum": ["openrouter", "gemini"]})
+
+
+@outil("devis_studio", "Estime le coût d'une génération. Ne dépense rien.", ["dossier"], dossier=T, images=B, videos=B, voix=B, service=SERVICE)
+def devis_studio(dossier, images=False, videos=False, voix=False, service=None):
     from studio import realisation
-    reglages, Client = _studio()
-    conf = reglages(dossier)
-    return realisation.produire(dossier, _quoi(images, videos, voix), Client(conf.get("OPENROUTER_API_KEY")), conf, confirmer=False)
+    client, conf = _studio(dossier, service)
+    return realisation.produire(dossier, _quoi(images, videos, voix), client, conf, confirmer=False)
 
 
-@outil("produire_studio", "DÉPENSE des crédits OpenRouter. Seulement après avoir montré le devis et reçu l'accord explicite de la personne, avec le plafond qu'elle a accepté.",
-       ["dossier", "accord_de_la_personne", "budget_max_usd"], dossier=T, images=B, videos=B, voix=B, accord_de_la_personne=B, budget_max_usd=N)
-def produire_studio(dossier, accord_de_la_personne, budget_max_usd, images=False, videos=False, voix=False):
+@outil("produire_studio", "DÉPENSE de l'argent (OpenRouter ou Gemini). Seulement après avoir montré le devis et reçu l'accord explicite de la personne, avec le plafond qu'elle a accepté.",
+       ["dossier", "accord_de_la_personne", "budget_max_usd"], dossier=T, images=B, videos=B, voix=B, accord_de_la_personne=B, budget_max_usd=N, service=SERVICE)
+def produire_studio(dossier, accord_de_la_personne, budget_max_usd, images=False, videos=False, voix=False, service=None):
     from studio import realisation
     if accord_de_la_personne is not True:
         raise Erreur("Aucun accord : montre d'abord le devis et demande à la personne.")
     if budget_max_usd <= 0:
         raise Erreur("Le plafond doit être positif.")
-    reglages, Client = _studio()
-    conf = reglages(dossier)
-    return realisation.produire(dossier, _quoi(images, videos, voix), Client(conf.get("OPENROUTER_API_KEY")), conf,
+    client, conf = _studio(dossier, service)
+    return realisation.produire(dossier, _quoi(images, videos, voix), client, conf,
                                 confirmer=True, budget=float(budget_max_usd), suivi=lambda m: print(m, file=sys.stderr))
 
 
@@ -480,6 +507,7 @@ INSTRUCTIONS = (
     "Fabrique des vidéos : films dans un style choisi, montage de rushs, motion design, contenus IA. "
     "POUR UN FILM : 1) questions, puis poser à la personne ce qui manque ; 2) styles, lui proposer trois styles et la laisser choisir ; 3) exemple_film ; "
     "4) creer_film avec ses mots exacts dans « faits », montrer la planche reçue, corriger ; 5) rendre, etat_travail jusqu'à « terminé », livrer, transmettre le rapport. "
+    "Pour un résultat qui ne ressemble à aucun autre : style_sur_mesure (partir d'un style et le changer, ou en écrire un), après avoir lu guide, sujet style. "
     "S'il manque une information, la DEMANDER : ne jamais inventer un prix, une date, un chiffre, un nom, un lien ou un témoignage, et ne jamais compléter « faits » soi-même. "
     "POUR MONTER UN RUSH en détail : guide, analyser_media, transcrire (relire), derusher, ecrire_montage, apercu, rendre, etat_travail, livrer. "
     "Ne jamais lancer une génération payante sans devis montré et accord explicite avec un plafond. "

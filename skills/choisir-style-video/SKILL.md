@@ -32,6 +32,8 @@ Première question utile : **« Avez-vous des vidéos ou des photos ? »** Elle 
 
 **Styles simples, avec du texte seulement (1 à 12).** Pour qui n'a ni vidéo ni photo, ou veut un résultat immédiat : voir le skill `films-texte-simple`. Dire honnêtement que le rendu est plus modeste.
 
+**Un style à elle.** Si aucun des dix-huit ne raconte vraiment son sujet, si elle demande de l'inédit, ou si elle a déjà un film dans ce style : proposer aussi une direction écrite pour elle, en une phrase (« chaque scène est un feuillet du bordereau de votre coursier »). Suivre alors le skill `creer-style`. Demande un accès aux commandes ou le connecteur local.
+
 Pour chaque style proposé : une phrase qui le décrit, ce qu'il faut fournir, et la recommandation avec sa raison. Montrer une image quand c'est possible : `docs/images/styles-filmes.jpg` pour les styles filmés, `comparer_styles` pour les styles simples.
 
 ## 3. Régler ensuite

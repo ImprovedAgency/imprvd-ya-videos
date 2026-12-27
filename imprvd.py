@@ -155,13 +155,13 @@ def cmd_publication(args):
 def cmd_cle(args):
     from studio import connexion
     if args.action == "connecter":
-        afficher(connexion.connecter(args.limite, args.expiration, navigateur=not args.sans_navigateur))
+        afficher(connexion.connecter(args.limite, args.expiration, navigateur=not args.sans_navigateur, fournisseur=args.fournisseur))
     elif args.action == "saisir":
-        afficher(connexion.saisir())
+        afficher(connexion.saisir(args.fournisseur))
     elif args.action == "etat":
         afficher(connexion.etat(args.dossier))
     else:
-        afficher(connexion.oublier())
+        afficher(connexion.oublier(args.fournisseur))
 
 
 def cmd_schema(args):
@@ -186,6 +186,11 @@ def cmd_styles(args):
         print("\nExemple à copier : python imprvd.py styles exemple --styles pulsation-cinema\nStyles simples en images : python imprvd.py styles comparer --texte \"Votre accroche\"")
     elif args.action == "comparer":
         afficher(styles.comparer(args.dossier, args.texte, _liste(args.accents), _liste(args.styles), args.format, args.sortie))
+    elif args.action in ("copier", "verifier"):
+        from moteur import surmesure
+        if not args.dossier:
+            raise Erreur(f"Indique le dossier du film : styles {args.action} --dossier mes-videos/film")
+        afficher(surmesure.copier(args.dossier, args.styles or "vierge", args.remplacer) if args.action == "copier" else surmesure.verifier(args.dossier, args.format))
     elif args.action == "ambiances":
         if not args.styles:
             raise Erreur("Indique le style : styles ambiances --styles affiche-suisse")
@@ -201,10 +206,11 @@ def _liste(texte):
 
 def cmd_film(args):
     from moteur import films, styles
+    from moteur import surmesure
     dossier = pathlib.Path(args.dossier)
     faits = "\n".join(pathlib.Path(f).read_text(encoding="utf-8-sig") for f in args.faits)
     if args.fichier:
-        texte = sys.stdin.read() if args.fichier == "-" else pathlib.Path(args.fichier).read_text(encoding="utf-8-sig")
+        texte = surmesure.traduire(dossier, sys.stdin.read() if args.fichier == "-" else pathlib.Path(args.fichier).read_text(encoding="utf-8-sig"))
         donnees = json.loads(texte) if texte.lstrip().startswith("{") else films.lire_texte(texte)
         if films.est_filme(args.style or donnees.get("style")):
             donnees.update({k: v for k, v in (("style", args.style), ("ambiance", args.ambiance), ("format", args.format)) if v})
@@ -212,7 +218,7 @@ def cmd_film(args):
             resultat = films.creer(dossier, donnees, _dire)
         else:
             texte, dits = styles._separer_faits(texte) if not texte.lstrip().startswith("{") else (texte, "")
-            film, remarques = styles.lire_film(texte)
+            film, remarques = styles.lire_film(texte, (surmesure.fiche(dossier) or {}).get("ambiances", ()))
             dits = "\n".join(filter(None, [dits, donnees.get("faits") if texte.lstrip().startswith("{") else "", faits]))
             resultat = styles.creer(dossier, styles.regler(film, args.style, args.ambiance, args.format), dits)
             resultat["avertissements"] = remarques + resultat.get("avertissements", [])
@@ -314,16 +320,18 @@ def construire_analyseur():
     c.add_argument("plateforme", choices=["facebook", "instagram", "linkedin", "tiktok"])
     c.add_argument("--texte"); c.add_argument("--fichier")
     c.add_argument("--faits", action="append", default=[], help="brief ou transcription : les chiffres absents sont signalés")
-    c = ajouter("cle", cmd_cle, "connecte OpenRouter sans coller la clé (connecter, saisir, etat, oublier)")
+    c = ajouter("cle", cmd_cle, "connecte OpenRouter ou Gemini sans coller la clé dans une conversation (connecter, saisir, etat, oublier)")
+    c.add_argument("--fournisseur", default="openrouter", choices=["openrouter", "gemini"])
     c.add_argument("action", choices=["connecter", "saisir", "etat", "oublier"])
     c.add_argument("--limite", type=float, default=5, help="plafond de dépense de la clé en dollars (5 par défaut, modifiable sur la page)")
     c.add_argument("--expiration", default="90-days", help="1-day, 7-days, 30-days, 90-days (défaut), 1-year, never")
     c.add_argument("--sans-navigateur", action="store_true", help="SSH ou conteneur : saisir le code affiché par OpenRouter")
     c.add_argument("--dossier", help="pour etat : dossier de vidéo qui aurait son propre .env")
-    c = ajouter("styles", cmd_styles, "les styles au choix (six filmés, douze simples) : liste, comparaison en images, ambiances, exemple")
-    c.add_argument("action", nargs="?", default="liste", choices=["liste", "comparer", "ambiances", "exemple"])
+    c = ajouter("styles", cmd_styles, "les styles : liste, comparaison en images, ambiances, exemple, copier (partir d'un style et le modifier), verifier")
+    c.add_argument("action", nargs="?", default="liste", choices=["liste", "comparer", "ambiances", "exemple", "copier", "verifier"])
     c.add_argument("--texte", help="phrase à montrer dans chaque style"); c.add_argument("--accents", help="mots mis en valeur, séparés par des virgules")
-    c.add_argument("--styles", help="identifiants séparés par des virgules (défaut : les douze)")
+    c.add_argument("--styles", help="identifiants séparés par des virgules (défaut : les douze) ; pour copier : un style, vierge, vierge-filme, ou le style.js d'un autre film")
+    c.add_argument("--remplacer", action="store_true", help="copier : remplace un style.js existant (gardé dans style.precedent.js)")
     c.add_argument("--format", default="9:16", choices=list(charte.FORMATS)); c.add_argument("--dossier"); c.add_argument("--sortie", help="image JPG à écrire")
     c.add_argument("--json", action="store_true", help="liste complète en JSON, avec les modèles de scène")
     c = ajouter("film", cmd_film, "crée un film depuis un texte simple (style filmé ou simple), ou change son style")

@@ -1,6 +1,6 @@
 # Les styles
 
-La personne choisit toujours. Pour les voir bouger : [l'atelier](https://improvedagency.github.io/imprvd-ya-videos/), ou `python imprvd.py atelier --ouvrir` sur l'ordinateur.
+La personne choisit toujours. Pour les voir bouger : [l'atelier](https://skills.improved.agency/videos/atelier/), ou `python imprvd.py atelier --ouvrir` sur l'ordinateur.
 
 ## Six styles filmés
 
@@ -37,6 +37,12 @@ Du texte suffit. Le résultat est plus modeste, prêt en quelques minutes.
 | 10 | Tableau des départs | Un panneau à volets : chaque lettre tourne et s'arrête avec son claquement. | voyage et transport, programme, horaires, annonce attendue, livraison | Noir et jaune, Bleu nuit et corail, Crème et rouge |
 | 11 | Cité isométrique | Une petite ville en volume pousse sous le texte, la caméra avance de quartier en quartier. | commerce de quartier, immobilier, livraison, collectivité, banque de détail | Plein jour, corail et vert, Crépuscule rose et violet, Nuit bleue, fenêtres allumées |
 | 12 | Craie sur tableau | La craie écrit, souligne et dessine en direct, l'éponge efface pour continuer. | formation, école, explication pas à pas, menu du jour, conseil | Vert d'école, Noir de bistrot, Bleu marine |
+
+## Un style à vous
+
+Une IA qui peut lancer des commandes, ou le connecteur local, peut copier n'importe lequel de ces styles et le modifier, ou en écrire un pour un film : [creer-style](../skills/creer-style/SKILL.md).
+
+![Un style écrit pour un coursier](images/style-sur-mesure.jpg)
 
 Dans chaque style, la musique et les bruitages sont calculés par le projet : aucun droit à payer. Les couleurs peuvent venir de la marque (`couleurs: #112233 #FFAA00`).
 

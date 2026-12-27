@@ -96,7 +96,8 @@ def _champs_de_scene(modele):
         limite = {"maxItems": modele["max"]} if forme.get("type") == "array" and nom != "accents" and "max" in modele else {}
         champs[nom] = {**(forme if "$ref" not in forme else {"allOf": [forme]}), **limite, "description": aide[0].upper() + aide[1:] + "."}
     return {**champs, "transparent": _s("boolean", "Scène posée sur la vidéo qui est dessous (sans fond)."),
-            "voile": _s("boolean", "false : ne pas assombrir la vidéo sous une scène transparente.")}
+            "voile": _s("boolean", "false : ne pas assombrir la vidéo sous une scène transparente."),
+            "dessin": _s("string", "Dessin propre à cette scène, écrit dans style.js (skills/creer-style).")}
 
 
 CHAMPS_SCENES = {nom: {"modele": _s("string", "Modèle de scène."), **_champs_de_scene(m)} for nom, m in styles.modeles().items()}

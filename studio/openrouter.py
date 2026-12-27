@@ -1,43 +1,27 @@
 """Client OpenRouter minimal (bibliothèque standard) : texte structuré, images, vidéos, voix.
 
-La clé vient de la variable OPENROUTER_API_KEY ou d'un fichier .env. Elle n'est jamais affichée,
+La clé est trouvée par connexion.trouver_cle. Elle n'est jamais affichée,
 et n'est envoyée qu'à l'hôte de l'API (jamais vers les liens de téléchargement).
 """
 import base64
 import json
 import mimetypes
-import os
 import pathlib
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
 
-from moteur.commun import RACINE, Erreur
+from moteur.commun import Erreur
 
 BASE = "https://openrouter.ai/api/v1"
 DEFAUTS = {
     "OPENROUTER_MODELE_TEXTE": "~google/gemini-flash-latest",
     "OPENROUTER_MODELE_IMAGE": "bytedance-seed/seedream-4.5",
-    "OPENROUTER_MODELE_VIDEO": "google/veo-3.1-fast",
+    "OPENROUTER_MODELE_VIDEO": "google/gemini-omni-1.2-flash",
     "OPENROUTER_MODELE_VOIX": "",
     "OPENROUTER_VOIX": "",
 }
-
-
-def reglages(dossier=None):
-    valeurs = dict(DEFAUTS)
-    fichiers = [RACINE / ".env"] + ([pathlib.Path(dossier) / ".env"] if dossier else [])
-    for fichier in fichiers:
-        if fichier.is_file():
-            for ligne in fichier.read_text(encoding="utf-8-sig").splitlines():
-                nom, signe, valeur = ligne.strip().partition("=")
-                if signe and nom.startswith("OPENROUTER_"):
-                    valeurs[nom.strip()] = valeur.strip().strip("\"'")
-    valeurs.update({k: v for k, v in os.environ.items() if k.startswith("OPENROUTER_") and v})
-    from .connexion import trouver_cle
-    valeurs["OPENROUTER_API_KEY"] = trouver_cle(dossier)[0] or ""
-    return valeurs
 
 
 def en_data_url(chemin):
@@ -47,6 +31,8 @@ def en_data_url(chemin):
 
 
 class Client:
+    NOM, PREFIXE = "OpenRouter", "OPENROUTER"
+
     def __init__(self, cle=None, base=None, attente=10.0):
         self.cle = cle
         # l'adresse n'est modifiable que par le code (tests) : aucun fichier de projet ne peut détourner la clé

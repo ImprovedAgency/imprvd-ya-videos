@@ -1,7 +1,7 @@
 """Lecture de montage.json : validation et calcul de tous les temps (secondes, mots dits ou temps forts)."""
 import pathlib
 
-from . import charte, styles
+from . import charte, styles, surmesure
 from .commun import EXT_VIDEO, Erreur, lire_json, resoudre, sonder
 from .texte import aplatir, trouver
 
@@ -69,8 +69,12 @@ def charger(dossier):
     charte_ = charte.charger_marque(montage["marque"], dossier)  # couleurs et noms vérifiés avant d'aller plus loin
     sources = _plans(brut)
     a_des_scenes = any(s.get("type") == "scene" for s in sources)
-    montage["style"] = styles.style(brut.get("style"))["id"] if a_des_scenes or brut.get("style") else None
-    montage["ambiance"] = styles.ambiance(montage["style"], brut.get("ambiance"), charte_["_couleurs"]) if montage["style"] else None
+    montage["style"] = styles.style(surmesure.traduire(dossier, brut).get("style"))["id"] if a_des_scenes or brut.get("style") else None
+    perso = surmesure.pour(dossier, montage["style"]) if montage["style"] else None
+    montage["ambiance"] = styles.ambiance(montage["style"], brut.get("ambiance"), charte_["_couleurs"], perso and perso["ambiances"]) if montage["style"] else None
+    if perso:
+        montage["moteur_style"], montage["style_sur_mesure"] = perso["moteur"], perso["nom"] or surmesure.NOM
+    surmesure.controler_dessins([s for s in sources if s.get("type") == "scene"], perso)
 
     fin_principal = 0.0
     montage["principal"] = None
