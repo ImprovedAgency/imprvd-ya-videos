@@ -75,12 +75,13 @@ function garnir(modele, parts, scene) {
     p.forEach((x, i) => { const [qui, texte] = etiquette(x); if (!qui && i === 0 && p.length > 1 && p.slice(1).some((y) => etiquette(y)[0])) { poser(scene, 'titre', x); return; } ajouterBulle(scene, qui, texte); });
   } else if (modele === 'ecran') {
     const lignes = [];
-    p.forEach((x, i) => { const b = x.match(/^\[(.+)\]$/); if (b) scene.bouton = b[1].trim(); else if (/^image\s*=/i.test(x)) scene.image = etiquette(x)[1]; else if (i === 0) poser(scene, 'texte', x); else lignes.push(accentuer(x).texte); });
+    const sansPhrase = parts.length > 1 && !parts[0].trim();
+    p.forEach((x, i) => { const b = x.match(/^\[(.+)\]$/); if (b) scene.bouton = b[1].trim(); else if (/^image\s*=/i.test(x)) scene.image = etiquette(x)[1]; else if (i === 0 && !sansPhrase) poser(scene, 'texte', x); else lignes.push(accentuer(x).texte); });
     if (lignes.length > 1) scene.titre_ecran = lignes.shift();
     if (lignes.length) scene.lignes = lignes;
   } else if (modele === 'image') { if (p[0]) scene.fichier = p[0]; if (p[1]) poser(scene, 'legende', p[1]); }
   else if (modele === 'citation') { if (p[0]) poser(scene, 'texte', p[0].replace(/^[«"“\s]+|[»"”\s]+$/gu, '')); if (p[1]) scene.auteur = accentuer(p[1]).texte; }
-  else if (modele === 'fin') { if (p[0]) poser(scene, 'texte', p[0]); if (p[1]) scene.action = accentuer(p[1].replace(/^\[|\]$/g, '')).texte; if (p[2]) scene.contact = p[2]; }
+  else if (modele === 'fin') { const [t, a, c] = parts.map((x) => x.trim()); if (t) poser(scene, 'texte', t); if (a) scene.action = accentuer(a.replace(/^\[|\]$/g, '')).texte; if (c) scene.contact = c; } // une case vide reste vide : « phrase | | contact »
   return scene;
 }
 function ajouterBulle(scene, qui, texte) {

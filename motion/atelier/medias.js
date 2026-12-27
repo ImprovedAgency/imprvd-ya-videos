@@ -44,15 +44,15 @@ async function parDecodeur(fichier, cadre) {
   return { l: piste.displayWidth, h: piste.displayHeight, duree: await piste.computeDuration() - debut, fermer() {}, async* vues(instants) { for await (const r of s.canvasesAtTimestamps(instants.map((t) => debut + t))) if (r) yield r.canvas; } };
 }
 
-/** Prépare un fichier : { fiche, images: [Blob JPEG] }. `suivi(part)` reçoit l'avancement entre 0 et 1. */
-export async function preparer(fichier, { cadre, ton = 'naturel', duree = 6, suivi = () => {} }) {
+/** Prépare un fichier : { fiche, images: [Blob JPEG], depuis, total } ; `depuis` choisit la partie gardée, en secondes. `suivi(part)` reçoit l'avancement entre 0 et 1. */
+export async function preparer(fichier, { cadre, ton = 'naturel', duree = 6, depuis: voulu = null, suivi = () => {} }) {
   if (fichier.type.startsWith('image/') || /\.(jpe?g|png|webp|gif|bmp)$/i.test(fichier.name)) return photo(fichier, cadre, ton);
   const lecture = await parDecodeur(fichier, cadre).catch(() => null) || await parBalise(fichier);
   if (!(lecture.duree > 0.1)) throw new Error(`« ${fichier.name} » est vide ou illisible.`);
-  const depuis = lecture.duree > duree * 1.5 ? Math.min(1.5, lecture.duree * 0.08) : 0, n = Math.max(1, Math.floor(Math.min(duree, lecture.duree - depuis) * IPS)), instants = Array.from({ length: n }, (_, i) => depuis + i / IPS);
+  const depuis = Math.max(0, Math.min(voulu ?? (lecture.duree > duree * 1.5 ? Math.min(1.5, lecture.duree * 0.08) : 0), lecture.duree - Math.min(duree, lecture.duree))), n = Math.max(1, Math.floor(Math.min(duree, lecture.duree - depuis) * IPS)), instants = Array.from({ length: n }, (_, i) => depuis + i / IPS);
   const [l, h] = taille(lecture.l, lecture.h, cadre), c = toile(l, h), x = c.getContext('2d'), p = toile(160, 90).getContext('2d', { willReadFrequently: true }), images = [], temoins = [], pas = Math.max(1, Math.floor(n / 12));
   x.filter = TONS[ton]; x.imageSmoothingQuality = 'high';
   for await (const vue of lecture.vues(instants)) { x.drawImage(vue, 0, 0, l, h); if (images.length % pas === 0) { p.drawImage(c, 0, 0, 160, 90); temoins.push(p.getImageData(0, 0, 160, 90).data); } images.push(await enJpeg(c)); suivi(images.length / n); }
   lecture.fermer(); if (!images.length) throw new Error(`Aucune image lue dans « ${fichier.name} ».`);
-  return { fiche: { n: images.length, ips: IPS, l, h, detoure: false, sujet: null, plaque: null, ...mesurer(temoins) }, images };
+  return { fiche: { n: images.length, ips: IPS, l, h, detoure: false, sujet: null, plaque: null, ...mesurer(temoins) }, images, depuis, total: lecture.duree };
 }

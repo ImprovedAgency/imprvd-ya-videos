@@ -9,6 +9,7 @@ import enquete from '../films/exemples/enquete-documentaire.txt';
 import planche from '../films/exemples/planche-contact.txt';
 import galerie from '../films/exemples/galerie-elegance.txt';
 import { ecrire as ecrireVideo, sonner } from './export.js';
+import { comprendre, complete, convertir, ecrireCartes, fichesDe, lireCartes } from './cartes.js';
 import { IPS, preparer } from './medias.js';
 import { aVerifier, lire as lireFilme, plat, problemes, trouver } from './recette-film.js';
 
@@ -20,7 +21,7 @@ const STYLES = [...F.catalogue.styles.map((s, i) => ({ ...s, filme: true, n: `F$
 const ambiances = (s) => Object.entries(s.ambiances).map(([k, a]) => [k, a.nom || a]);
 const calme = matchMedia('(prefers-reduced-motion: reduce)');
 
-const etat = { style: STYLES[1], ambiance: null, format: '9:16', modifie: false, medias: new Map(), film: null, scenes: [], t: 0, joue: false, occupe: false, tour: 0 };
+const etat = { style: STYLES[1], ambiance: null, format: '9:16', modifie: false, medias: new Map(), film: null, scenes: [], t: 0, regard: null, joue: false, occupe: false, tour: 0 };
 const ctx = $('toile').getContext('2d', { alpha: false });
 let audio = null, source = null, depart = 0, sonFilm = null;
 
@@ -51,21 +52,21 @@ function composer() {
     if (pb.length) return { notes: pb };
     const couleurs = d.couleurs?.length ? d.couleurs : [], donnees = { style: s.id, ambiance: etat.ambiance, format: etat.format, ips: IPS, scenes: d.scenes.map((x) => ({ ...x })), mots: [], marque: { nom: d.marque || '', couleurs } };
     const f = F.creer(donnees, fiches, async (id, nom) => { const m = etat.medias.get(id), i = m.fiche.photo ? 0 : Number(nom.slice(1, 6)) - 1; return createImageBitmap(m.images[Math.max(0, Math.min(i, m.images.length - 1))]); });
-    return { notes, film: { L: f.L, H: f.H, duree: f.duree, dessiner: f.dessiner, son: { style: s.id, duree: f.duree, fiche: { bpm: f.bpm }, sons: f.sons, scenes: f.scenes.map((x) => ({ modele: x.modele, debut: x.debut, duree: x.fin - x.debut })) } } };
+    return { notes, film: { L: f.L, H: f.H, duree: f.duree, dessiner: f.dessiner, moments: f.scenes.map((x) => [x.debut, x.fin - x.debut]), son: { style: s.id, duree: f.duree, fiche: { bpm: f.bpm }, sons: f.sons, scenes: f.scenes.map((x) => ({ modele: x.modele, debut: x.debut, duree: x.fin - x.debut })) } } };
   }
   const { film: d, remarques } = S.recette.lire(texte), images = {};
   etat.medias.forEach((m, k) => { if (m.element) { images[k] = m.element; images[m.nom] = m.element; } });
   d.scenes = d.scenes.filter((x) => x.modele !== 'image' || images[x.fichier] || (remarques.push(`Photo « ${x.fichier} » absente : la déposer ci-dessous.`), false)); etat.scenes = d.scenes;
   if (!d.scenes.length) return { notes: [...remarques, 'Aucune scène. Exemple : « accroche: votre phrase ».'] };
   const donnees = { ...d, style: s.id, ambiance: etat.ambiance || ambiances(s)[0][0], format: etat.format }, f = S.film(donnees, images);
-  return { notes: remarques, film: { L: f.L, H: f.H, duree: f.duree, dessiner: async (c, t) => f.dessiner(c, t), son: donnees } };
+  return { notes: remarques, film: { L: f.L, H: f.H, duree: f.duree, dessiner: async (c, t) => f.dessiner(c, t), moments: f.scenes.map((x) => [x.debut, x.duree]), son: donnees } };
 }
 
 let attente = 0;
 function rafraichir({ vite = false } = {}) { clearTimeout(attente); attente = setTimeout(() => { arreter(); refaire(); }, vite ? 0 : 350); }
 function refaire() {
   const s = etat.style; let r; try { r = composer(); } catch (e) { r = { notes: [e.message] }; }
-  etat.film = r.film || null; sonFilm = null; etat.t = Math.min(etat.t, Math.max(0, (r.film?.duree || 0) - 0.1));
+  etat.film = r.film || null; sonFilm = null; const vue = moment(etat.regard); if (vue != null) etat.t = vue; etat.t = Math.min(etat.t, Math.max(0, (r.film?.duree || 0) - 0.1));
   const [L, H] = S.FORMATS[etat.format], pret = Boolean(r.film); if (ctx.canvas.width !== L || ctx.canvas.height !== H) { ctx.canvas.width = L; ctx.canvas.height = H; }
   $('ecran').style.aspectRatio = `${L} / ${H}`; $('ecran').dataset.format = etat.format; ctx.canvas.hidden = !pret; $('demo').hidden = pret;
   if (!pret) { const v = $('demo'); if (v.dataset.style !== s.id) { v.dataset.style = s.id; v.poster = `galerie/${s.id}.jpg`; v.src = `galerie/${s.id}.mp4`; } if (!calme.matches) v.play().catch(() => {}); } else $('demo').pause();
@@ -74,7 +75,7 @@ function refaire() {
   $('message').textContent = complet ? 'Ce style découpe une personne de son décor : il se fabrique avec l\'application complète. Copiez la demande ci-dessous et donnez-la à votre IA.' : r.manque ? `Exemple du style. Déposez ${r.manque === 1 ? 'encore une vidéo ou photo' : `${r.manque} vidéos ou photos`} pour voir le vôtre.` : '';
   $('notes').replaceChildren(...(r.notes || []).slice(0, 5).map((x) => creer('li', { textContent: x })));
   const v = [...aVerifier(etat.scenes), ...($('texte').value.match(/^\s*contact\s*:\s*(.+)$/im)?.slice(1) || [])]; $('relire').hidden = !v.length; $('faits').replaceChildren(...v.slice(0, 14).map((x) => creer('li', { textContent: x })));
-  $('demande').value = demande(); garder(); if (pret) peindre();
+  $('demande').value = demande(); $('fabriquer').dataset.pret = String(pret); garder(); if (pret) peindre();
 }
 async function peindre() {
   if (!etat.film || etat.occupe) return; etat.occupe = true; const film = etat.film;
@@ -84,6 +85,44 @@ async function peindre() {
 const horloge = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 function montrerTemps() { $('temps').value = etat.t; $('compteur').textContent = etat.film ? `${horloge(etat.t)} / ${horloge(etat.film.duree)}` : ''; }
 
+// ---- scènes à remplir : la même chose que le texte, en plus simple. Le texte reste la référence.
+const pile = { marque: '', autres: [], cartes: [] };
+const rang = (i) => pile.cartes.slice(0, i).filter((c) => complete(c, etat.style.filme)).length;
+/** L'instant où la scène de la carte i est complète à l'écran. */
+function moment(i) { if (i == null || !pile.cartes[i] || !complete(pile.cartes[i], etat.style.filme)) return null; const m = etat.film?.moments[rang(i)]; return m ? m[0] + m[1] * 0.78 : null; }
+function regarder(i) { if (etat.joue) arreter(); etat.regard = i; const t = moment(i); if (t != null) { etat.t = t; montrerTemps(); peindre(); } }
+function relire() { Object.assign(pile, lireCartes($('texte').value, etat.style.filme, F.catalogue)); $('marque').value = pile.marque; empiler(); }
+function noter() { etat.modifie = true; $('texte').value = ecrireCartes(pile, etat.style.filme, F.catalogue); rafraichir(); }
+function champ(carte, i, [cle, nom, o = {}]) {
+  const id = `c${i}-${cle}`, valeur = carte.v[cle] ?? '', e = o.image ? creer('select', { id }) : o.long || o.lignes ? creer('textarea', { id, rows: o.lignes ? Math.max(2, valeur.split('\n').length) : 2 }) : creer('input', { id, type: 'text', autocomplete: 'off' });
+  if (o.image) { e.append(creer('option', { value: '', textContent: etat.style.filme ? 'Choix automatique' : 'Choisir une photo' }), ...[...etat.medias.keys()].map((k) => creer('option', { value: k, textContent: k }))); if (valeur && !etat.medias.has(valeur)) e.append(creer('option', { value: valeur, textContent: `${valeur} (à déposer)` })); }
+  e.value = valeur; e.addEventListener('focus', () => regarder(i)); e.addEventListener(o.image ? 'change' : 'input', () => { carte.v[cle] = e.value; e.closest('li').classList.toggle('vide', !complete(carte, etat.style.filme)); etat.regard = i; noter(); });
+  return creer('p', { className: o.long || o.lignes ? 'plein' : '' }, creer('label', { htmlFor: id, textContent: nom }), e);
+}
+function empiler(vers) {
+  const f = fichesDe(etat.style.filme), n = pile.cartes.length;
+  const bouger = (i, de) => { const [c] = pile.cartes.splice(i, 1); if (de) pile.cartes.splice(i + de, 0, c); etat.regard = de ? i + de : null; empiler(de ? `[data-carte="${i + de}"] [data-sens="${de}"]` : `[data-carte="${Math.min(i, n - 2)}"] .oter`); noter(); };
+  $('cartes').replaceChildren(...pile.cartes.map((c, i) => {
+    const nom = c.brut ? c.modele : f[c.modele][0], b = (textContent, quoi, plus) => creer('button', { type: 'button', textContent, ariaLabel: `${quoi} : ${nom}, scène ${i + 1}`, ...plus });
+    const haut = b('↑', 'Monter', { disabled: !i, onclick: () => bouger(i, -1) }), bas = b('↓', 'Descendre', { disabled: i === n - 1, onclick: () => bouger(i, 1) }); haut.dataset.sens = -1; bas.dataset.sens = 1;
+    const l = creer('li', { className: complete(c, etat.style.filme) ? '' : 'vide' }, creer('div', { className: 'tete' }, creer('strong', { textContent: `${i + 1}. ${nom}` }), haut, bas, b('Retirer', 'Retirer', { className: 'oter', onclick: () => bouger(i, 0) })),
+      ...(c.brut ? [creer('p', { className: 'aide', textContent: `${c.brut.slice(0, 120)} (scène à corriger dans le texte complet)` })] : [creer('div', { className: 'champs' }, ...f[c.modele][1].map((x) => champ(c, i, x))), creer('p', { className: 'aide manque', textContent: 'Scène vide : elle ne sera pas dans la vidéo.' })])); l.dataset.carte = i; return l;
+  }));
+  $('ajouter').replaceChildren(...Object.entries(f).filter(([k]) => !etat.style.filme || etat.style.modeles.includes(k)).filter(([k]) => k !== 'fin' || !pile.cartes.some((c) => c.modele === 'fin')).filter(([k]) => !(etat.style.filme && k === 'accroche' && n)).map(([k, [nom]]) => creer('button', { type: 'button', textContent: nom, onclick: () => {
+    const i = k !== 'fin' && pile.cartes[n - 1]?.modele === 'fin' ? n - 1 : n; pile.cartes.splice(i, 0, { modele: k, v: {}, plus: {} }); empiler(`[data-carte="${i}"] input, [data-carte="${i}"] textarea, [data-carte="${i}"] select`); $('depot').hidden = sansDepot(); } })));
+  if (vers) document.querySelector(vers)?.focus();
+}
+/** Le texte écrit ou collé d'un bloc : un film déjà écrit est repris, un texte ordinaire est réparti en scènes. */
+function repartir(brut) {
+  if (!brut.trim()) { $('compris').textContent = 'Écrire d\'abord une ou deux phrases.'; $('idee').focus(); return; }
+  const r = comprendre(brut, etat.style.filme, F.catalogue); etat.modifie = true; etat.regard = null; etat.t = 0;
+  if (r.devine) { Object.assign(pile, r); $('texte').value = ecrireCartes(pile, etat.style.filme, F.catalogue); $('marque').value = pile.marque; empiler(); rafraichir({ vite: true }); }
+  else { const texte = absorber(r.texte); choisir(etat.style, { texte }); }
+  const n = pile.cartes.filter((c) => complete(c, etat.style.filme)).length; $('compris').textContent = n ? `${n} scène${n > 1 ? 's' : ''} : ${n > 1 ? 'les relire et les corriger' : 'la relire et la corriger'} ci-dessous.${n > 8 ? ' C\'est beaucoup : garder les 7 plus fortes.' : ''}` : 'Rien à répartir : écrire une ou deux phrases.';
+  signaler('repartir', { n, devine: Boolean(r.devine) }); if (n) $('compris').scrollIntoView({ block: 'start', behavior: calme.matches ? 'auto' : 'smooth' });
+}
+const sansDepot = () => PERSONNE.includes(etat.style.id) || (!etat.style.filme && !etat.medias.size && !pile.cartes.some((c) => c.modele === 'image'));
+
 // ---- signal pour la page qui accueille l'atelier : ce qui se passe, jamais le texte ni les images. Rien ne part d'ici.
 // Une page peut retenir la fabrication (preventDefault), puis la lancer elle-même avec ATELIER.exporter().
 const signaler = (quoi, plus) => document.dispatchEvent(new CustomEvent('atelier', { cancelable: true, detail: { quoi, style: etat.style.id, format: etat.format, ...plus } }));
@@ -92,7 +131,7 @@ const signaler = (quoi, plus) => document.dispatchEvent(new CustomEvent('atelier
 const leSon = () => (sonFilm ??= sonner(etat.film.son, etat.film.duree, { avecMusique: etat.film.son.musique !== false }));
 function arreter() { etat.joue = false; try { source?.stop(); } catch { /* déjà arrêtée */ } source = null; $('lire').textContent = 'Lire'; $('lire').setAttribute('aria-pressed', 'false'); }
 async function jouer() {
-  if (etat.joue) return arreter(); if (!etat.film) return;
+  if (etat.joue) return arreter(); if (!etat.film) return; if (etat.regard != null) { etat.t = etat.film.moments[rang(etat.regard)]?.[0] ?? 0; etat.regard = null; }
   if (etat.t >= etat.film.duree - 0.15) etat.t = 0;
   audio ??= new AudioContext(); await audio.resume(); $('lire').textContent = 'Un instant…'; await new Promise((ok) => setTimeout(ok, 30));
   const film = etat.film, b = leSon(); if (film !== etat.film) return; signaler('lecture');
@@ -127,22 +166,31 @@ function recevoir(fichiers) {
   }
   listerMedias();
 }
+const garde = () => (etat.style.id === 'pulsation-cinema' ? 4 : 6); // secondes gardées par vidéo
 async function charger(k, m) {
   if (etat.medias.get(k) !== m) return; const [L, H] = S.FORMATS[etat.format], r = petites() ? 2 / 3 : 1, ton = etat.style.filme ? F.catalogue.etalonnage_par_style[etat.style.id] : 'naturel', cle = `${etat.style.filme}|${ton}|${etat.format}`;
   if (m.cle === cle) return; m.erreur = null;
   try {
-    if (etat.style.filme) { const x = await preparer(m.fichier, { cadre: [L * r, H * r], ton, duree: etat.style.id === 'pulsation-cinema' ? 4 : 6, suivi: (p) => { m.avance = p; const b = document.querySelector(`[data-media="${k}"] progress`); if (b) b.value = p; } }); Object.assign(m, x, { cle }); }
+    if (etat.style.filme) { m.avance = 0; const x = await preparer(m.fichier, { cadre: [L * r, H * r], ton, duree: garde(), depuis: m.voulu, suivi: (p) => { m.avance = p; const b = document.querySelector(`[data-media="${k}"] progress`); if (b) b.value = p; } }); if (m.vignette) URL.revokeObjectURL(m.vignette); Object.assign(m, x, { cle, vignette: null }); }
     else if (m.fichier.type.startsWith('image/')) { const im = new Image(); im.src = URL.createObjectURL(m.fichier); await im.decode(); Object.assign(m, { element: im, cle }); }
     else m.erreur = 'vidéo inutile dans un style simple';
   } catch (e) { m.erreur = e.message; }
-  listerMedias(); rafraichir({ vite: true });
+  listerMedias(); empiler(); rafraichir({ vite: true });
 }
 function listerMedias() {
   $('liste').replaceChildren(...[...etat.medias].map(([k, m]) => {
-    const l = creer('li'), oter = creer('button', { type: 'button', textContent: 'Retirer', ariaLabel: `Retirer ${m.nom}`, onclick: () => { etat.medias.delete(k); listerMedias(); rafraichir({ vite: true }); } }); l.dataset.media = k;
+    const l = creer('li'), oter = creer('button', { type: 'button', textContent: 'Retirer', ariaLabel: `Retirer ${m.nom}`, onclick: () => { etat.medias.delete(k); listerMedias(); empiler(); rafraichir({ vite: true }); } }); l.dataset.media = k;
     if (m.images?.[0]) { const im = creer('img', { alt: '' }); im.src = m.vignette ??= URL.createObjectURL(m.images[Math.floor(m.images.length / 2)]); l.append(im); } else if (m.element) l.append(creer('img', { alt: '', src: m.element.src }));
-    l.append(creer('span', { textContent: k }), m.erreur ? creer('em', { textContent: m.erreur }) : m.fiche || m.element ? '' : creer('progress', { max: 1, value: m.avance }), oter); return l;
+    l.append(creer('span', { textContent: k }), m.erreur ? creer('em', { textContent: m.erreur }) : m.fiche || m.element ? '' : creer('progress', { max: 1, value: m.avance }), oter);
+    if (m.images && m.total > garde() + 0.3) l.append(debutDe(k, m)); return l;
   }));
+}
+/** Le passage gardé d'une vidéo trop longue : glisser pour le choisir. */
+function debutDe(k, m) {
+  const max = m.total - garde(), dire = (v) => `Garder de ${horloge(v)} à ${horloge(v + garde())}, sur ${horloge(m.total)}`, nom = creer('label', { htmlFor: `debut-${k}`, textContent: dire(m.depuis) }), r = creer('input', { id: `debut-${k}`, type: 'range', min: 0, max, step: 0.1, value: m.depuis });
+  r.addEventListener('input', () => { nom.textContent = dire(Number(r.value)); });
+  r.addEventListener('change', () => { m.voulu = Number(r.value); m.cle = null; m.fiche = null; m.images = null; m.avance = 0; listerMedias(); rafraichir({ vite: true }); file = file.then(() => charger(k, m)); });
+  return creer('div', { className: 'debut' }, nom, r);
 }
 const reprendreMedias = () => { etat.medias.forEach((m, k) => { file = file.then(() => charger(k, m)); }); };
 
@@ -156,12 +204,14 @@ async function copier(champ, bouton) { const avant = bouton.textContent; try { a
 // ---- choix
 function choisir(s, { texte, defiler } = {}) {
   const ancien = etat.style; etat.style = s; if (ancien !== s) etat.ambiance = null;
-  if (texte != null) $('texte').value = texte; else if (!etat.modifie || ancien.filme !== s.filme) { if (ancien !== s || !$('texte').value) { $('texte').value = absorberExemple(s); etat.modifie = false; } }
+  if (texte != null) $('texte').value = texte; else if (!etat.modifie) { if (ancien !== s || !$('texte').value) $('texte').value = absorberExemple(s); }
+  else if (ancien.filme !== s.filme) { pile.cartes = convertir(pile.cartes, s.filme); $('texte').value = ecrireCartes(pile, s.filme, F.catalogue); } // le texte écrit suit la personne d'un style à l'autre
+  etat.regard = null; relire();
   $('ambiance').replaceChildren(...[...ambiances(s), ...(s.filme ? [] : [['marque', 'Couleurs de ma marque']])].map(([k, n]) => creer('option', { value: k, textContent: n }))); $('ambiance').value = etat.ambiance || ambiances(s)[0][0]; $('format').value = etat.format;
   document.querySelectorAll('.tuile').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.style === s.id)));
-  $('nom').textContent = s.nom; $('phrase').textContent = s.phrase; $('conseil').textContent = s.filme ? s.besoins.conseil : 'Du texte suffit. Une photo déposée ici s\'ajoute avec une ligne «\u00a0image: nom | légende\u00a0».';
+  $('nom').textContent = s.nom; $('phrase').textContent = s.phrase; $('conseil').textContent = s.filme ? s.besoins.conseil : 'La photo déposée ici se choisit ensuite dans la scène « Photo ».';
   $('scenes').textContent = `Scènes possibles : ${(s.filme ? s.modeles : Object.keys(S.catalogue.modeles)).join(', ')}.`;
-  $('depot').hidden = PERSONNE.includes(s.id); $('exporter').hidden = PERSONNE.includes(s.id); reprendreMedias(); rafraichir({ vite: true });
+  $('depot').hidden = sansDepot(); $('exporter').hidden = PERSONNE.includes(s.id); reprendreMedias(); rafraichir({ vite: true });
   if (defiler) $('fabriquer').scrollIntoView({ behavior: calme.matches ? 'auto' : 'smooth' });
 }
 const absorberExemple = (s) => { const g = { style: etat.style, ambiance: etat.ambiance, format: etat.format }, t = absorber(exemple(s)); Object.assign(etat, g); return t; };
@@ -181,18 +231,21 @@ async function ouvrir() {
   murer(); await Promise.all([S.polices(), F.polices()]);
   const lien = location.hash.match(/^#film=(.+)$/s); let depart1 = null; try { depart1 = JSON.parse(localStorage.getItem('atelier')); } catch { /* rien de gardé */ }
   const voulu = STYLES.find((s) => location.hash === `#style=${s.id}`); // lien direct vers un style : le texte déjà écrit pour un autre style est gardé
-  if (lien) { let t = ''; try { t = decodeURIComponent(lien[1]); } catch { t = lien[1]; } etat.style = STYLES.find((s) => s.id === 'affiche-suisse'); const texte = absorber(t); etat.modifie = true; choisir(etat.style, { texte, defiler: true }); }
+  if (lien) { let t = ''; try { t = decodeURIComponent(lien[1]); } catch { t = lien[1]; } etat.style = STYLES.find((s) => s.id === 'affiche-suisse'); choisir(etat.style); repartir(t); $('fabriquer').scrollIntoView(); }
   else if (depart1 && STYLES.some((s) => s.id === depart1.style)) { Object.assign(etat, { style: STYLES.find((s) => s.id === depart1.style), ambiance: depart1.ambiance, format: S.FORMATS[depart1.format] ? depart1.format : '9:16', modifie: Boolean(depart1.texte) }); choisir(etat.style, depart1.texte ? { texte: depart1.texte } : {}); }
   else choisir(STYLES.find((s) => s.id === 'affiche-suisse'));
   if (voulu) choisir(voulu, { defiler: true });
-  $('texte').addEventListener('input', () => { etat.modifie = true; const t = $('texte').value; if (/^\s*style\s*:\s*\S/im.test(t)) { const a = etat.style, propre = absorber(t); if (etat.style !== a || propre !== t) choisir(etat.style, { texte: propre }); } rafraichir(); });
+  $('texte').addEventListener('input', () => { etat.modifie = true; const t = $('texte').value; if (/^\s*style\s*:\s*\S/im.test(t)) { const a = etat.style, propre = absorber(t); if (etat.style !== a || propre !== t) choisir(etat.style, { texte: propre }); } etat.regard = null; rafraichir(); });
+  $('texte').addEventListener('change', () => { const t = $('texte').value; if (t.trim() && comprendre(t, etat.style.filme, F.catalogue).devine) repartir(t); else relire(); });
+  $('repartir').addEventListener('click', () => repartir($('idee').value)); $('marque').addEventListener('input', () => { pile.marque = $('marque').value; noter(); });
+  $('agrandir').addEventListener('click', (e) => { const grand = $('fabriquer').classList.toggle('grand'); e.currentTarget.setAttribute('aria-pressed', String(grand)); e.currentTarget.textContent = grand ? 'Réduire' : 'Agrandir'; });
   $('ambiance').addEventListener('change', (e) => { etat.ambiance = e.target.value; rafraichir({ vite: true }); });
   $('format').addEventListener('change', (e) => { etat.format = e.target.value; reprendreMedias(); rafraichir({ vite: true }); });
-  $('lire').addEventListener('click', jouer); $('exporter').addEventListener('click', exporter); $('temps').addEventListener('input', (e) => { const j = etat.joue; arreter(); etat.t = Number(e.target.value); montrerTemps(); peindre(); if (j) jouer(); });
+  $('lire').addEventListener('click', jouer); $('exporter').addEventListener('click', exporter); $('temps').addEventListener('input', (e) => { const j = etat.joue; arreter(); etat.regard = null; etat.t = Number(e.target.value); montrerTemps(); peindre(); if (j) jouer(); });
   $('fichiers').addEventListener('change', (e) => { recevoir(e.target.files); e.target.value = ''; });
   for (const n of ['dragover', 'drop', 'dragleave']) $('depot').addEventListener(n, (e) => { e.preventDefault(); $('depot').classList.toggle('dessus', n === 'dragover'); if (n === 'drop') recevoir(e.dataTransfer.files); });
   $('telecharger').addEventListener('click', () => signaler('telecharge'));
-  $('copier').addEventListener('click', (e) => { copier('demande', e.currentTarget); signaler('copie'); }); $('effacer').addEventListener('click', () => { etat.modifie = false; $('texte').value = absorberExemple(etat.style); rafraichir({ vite: true }); });
+  $('copier').addEventListener('click', (e) => { copier('demande', e.currentTarget); signaler('copie'); }); $('effacer').addEventListener('click', () => { etat.modifie = false; $('texte').value = absorberExemple(etat.style); etat.regard = null; relire(); $('compris').textContent = ''; rafraichir({ vite: true }); });
   document.body.dataset.pret = '1';
 }
 window.ATELIER = { etat, recevoir, choisir: (id) => choisir(STYLES.find((s) => s.id === id)), attendre: () => file, exporter };

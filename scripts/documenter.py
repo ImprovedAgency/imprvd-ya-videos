@@ -49,8 +49,8 @@ La vidéo, la couverture et le rapport de contrôle sont dans `mes-videos/film/l
 Dans l'ordre : `questions`, `styles`, `page_depot` si la personne a des vidéos et que le connecteur est en ligne, `creer_film`, montrer l'image, `rendre`, `etat_travail` jusqu'à « terminé », `livrer`.
 
 ## Cas 3 : vous ne pouvez ni lancer de commande ni appeler d'outil
-Vous ne pouvez pas fabriquer le MP4 : le dire. Poser les questions, faire choisir le style, écrire le film au format ci-dessous, puis demander à la personne de le coller dans l'encadré « Votre texte » de l'atelier : {atelier}
-La page fabrique la vidéo dans son navigateur. Les styles F1 et F3, qui découpent une personne, demandent le cas 1 ou 2.
+Vous ne pouvez pas fabriquer le MP4 : le dire. Poser les questions, faire choisir le style, écrire le film au format ci-dessous, puis demander à la personne de le coller dans le premier encadré de l'atelier et de toucher « Répartir en scènes » : {atelier}
+La page fabrique la vidéo dans son navigateur ; chaque scène s'y corrige dans des cases. Les styles F1 et F3, qui découpent une personne, demandent le cas 1 ou 2.
 
 ## Modifier ou créer un style (cas 1, ou connecteur local)
 Quand aucun style ne raconte vraiment le sujet, ou que la personne veut quelque chose d'unique : lire `skills/creer-style/SKILL.md` en entier, puis

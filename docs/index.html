@@ -56,8 +56,8 @@ textarea{font:15px/1.6 ui-monospace,"SF Mono",Menlo,Consolas,monospace;resize:ve
 .aide{font-size:14px;color:var(--doux);margin-top:6px}
 #depot{border:2px dashed var(--doux);padding:18px}
 #depot.dessus{border-color:var(--vif);background:var(--pan)}
-#depot input{position:absolute;opacity:0;width:1px;height:1px}
-#depot input:focus-visible+label{outline:3px solid var(--vif);outline-offset:3px}
+#depot>input{position:absolute;opacity:0;width:1px;height:1px}
+#depot>input:focus-visible+label{outline:3px solid var(--vif);outline-offset:3px}
 #depot label{margin:0 0 10px;width:fit-content;max-width:100%;border-color:var(--encre)}
 #liste{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
 #liste li{display:flex;gap:12px;align-items:center;flex-wrap:wrap}#liste img{width:44px;height:44px;object-fit:cover}#liste span{flex:1;font-weight:600;overflow-wrap:anywhere}#liste em{color:var(--vif);font-style:normal;font-size:14px;flex-basis:100%}#liste button{border-width:0;text-decoration:underline;font-weight:500;padding-inline:4px}
@@ -76,13 +76,35 @@ progress{accent-color:var(--vif);max-width:100%}
 footer{font-size:15px}footer .large{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between}
 #phrase{margin-top:8px;font-size:18px}
 @media(min-width:1000px){.mur,.simples .mur{grid-auto-flow:row;grid-template-columns:repeat(6,minmax(0,1fr));gap:26px 14px;overflow:visible;padding-bottom:36px}.simples .mur{padding-bottom:4px}}
-@media(max-width:820px){.titre,.poste,#ia .poste{grid-template-columns:minmax(0,1fr)}.image{position:static}}
+.etape{display:grid;gap:14px}.etape h3{font-size:22px}
+#idee{font:inherit;font-size:17px;line-height:1.5;min-height:112px}
+#compris{font-weight:700;scroll-margin-top:20px}#compris:empty{display:none}
+#cartes{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+#cartes li{border:2px solid var(--trait);padding:12px 14px 16px;scroll-margin:200px 0 90px}
+#cartes li:focus-within{border-color:var(--encre)}#cartes li.vide{border-style:dashed}
+#cartes .tete{display:flex;align-items:center;gap:4px}#cartes .tete strong{flex:1;font-size:17px}
+#cartes .tete button{border:0;padding:0 10px;min-width:44px;font-weight:600}#cartes .oter{text-decoration:underline;font-size:15px}
+.champs{display:flex;flex-wrap:wrap;gap:10px 14px}.champs p{max-width:none;flex:1 1 140px}.champs .plein{flex-basis:100%}
+.champs label,#marque-bloc label{font-size:14px;margin-bottom:3px}.champs textarea,.champs input,#marque{font:inherit;width:100%;min-height:44px;padding:9px 12px;border:2px solid var(--trait);background:var(--fond);field-sizing:content}
+.champs textarea{resize:vertical;line-height:1.4}.champs :is(input,textarea,select):focus{border-color:var(--encre)}
+#cartes .manque{display:none}#cartes .vide .manque{display:block}
+#ajouter{display:flex;flex-wrap:wrap;gap:8px}#ajouter button{padding:6px 14px;font-weight:600;font-size:15px}
+details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;text-decoration:underline;text-underline-offset:4px}details[open] summary{margin-bottom:8px}
+.debut{flex-basis:100%}.debut label{font-size:14px;font-weight:600;margin:0}.debut input{width:100%;accent-color:var(--vif);min-height:36px}
+.fabrique{position:sticky;bottom:0;z-index:2;background:var(--fond);padding:12px 0;border-top:2px solid var(--trait);display:grid;gap:8px}.fabrique #etat:empty{display:none}
+#agrandir{display:none}
+@media(max-width:820px){#compris{scroll-margin-top:206px}.titre,#ia .poste{grid-template-columns:minmax(0,1fr)}
+#fabriquer .poste{display:block}#fabriquer .image{position:sticky;top:0;z-index:3;background:var(--fond);display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 14px;align-items:center;padding:10px 0;margin-bottom:22px;border-bottom:2px solid var(--trait)}
+#fabriquer #ecran{width:92px;margin:0;}#fabriquer #ecran[data-format="16:9"],#fabriquer #ecran[data-format="1:1"]{width:132px}
+#fabriquer .commandes{flex-wrap:wrap;gap:4px 10px;margin:0}#fabriquer .commandes input{flex-basis:100%;order:3}#fabriquer .commandes button{min-width:0;padding:8px 16px}#agrandir{display:inline-block}#compteur{margin-left:auto}
+#fabriquer #message{grid-column:1/-1;font-size:15px}
+#fabriquer.grand .image{position:static;grid-template-columns:minmax(0,1fr)}#fabriquer.grand #ecran{width:100%;margin-inline:auto}#fabriquer.grand .commandes{margin-top:10px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
 <header class="bande"><div class="large">
-  <div class="titre"><h1>Quel style pour votre vidéo ?</h1><p>Touchez un exemple. Déposez vos images, écrivez votre texte, puis enregistrez la vidéo. Rien ne quitte votre appareil.</p></div>
+  <div class="titre"><h1>Quel style pour votre vidéo ?</h1><div><p>Touchez un exemple, écrivez quelques phrases, enregistrez la vidéo. Rien ne quitte votre appareil.</p><p style="margin-top:10px"><a href="#ia">Vous travaillez avec Claude, ChatGPT ou Codex ? Confiez-lui la vidéo : il peut écrire, modifier un style ou en créer un.</a></p></div></div>
   <div class="rang"><h3>Avec vos vidéos ou vos photos</h3><p>Le meilleur résultat</p></div>
   <div class="mur" id="filmes"></div>
 </div></header>
@@ -95,22 +117,32 @@ footer{font-size:15px}footer .large{display:flex;flex-wrap:wrap;gap:12px 32px;ju
   <div class="poste">
     <div class="image">
       <div id="ecran" data-format="9:16"><canvas id="toile" width="1080" height="1920" aria-label="Aperçu de la vidéo"></canvas><video id="demo" muted loop playsinline hidden aria-hidden="true"></video></div>
-      <div class="commandes"><button id="lire" type="button" aria-pressed="false">Lire</button><input id="temps" type="range" min="0" max="1" step="0.01" value="0" aria-label="Position dans la vidéo"><span id="compteur"></span></div>
+      <div class="commandes"><button id="lire" type="button" aria-pressed="false">Lire</button><button id="agrandir" type="button" aria-pressed="false">Agrandir</button><input id="temps" type="range" min="0" max="1" step="0.01" value="0" aria-label="Position dans la vidéo"><span id="compteur"></span></div>
       <p id="message" role="status"></p>
     </div>
     <div class="reglages">
+      <div class="etape"><h3>Racontez votre vidéo</h3>
+        <div><label for="idee">Écrivez comme vous parlez, ou collez la réponse de votre IA</label>
+        <textarea id="idee" rows="4" spellcheck="true" placeholder="Mon restaurant à Bonapriso. Le poisson braisé est à 2500 F, on livre dans tout Douala. Appelez le 6 00 00 00 00."></textarea>
+        <p class="aide">La page range vos phrases en scènes. Elle ne réécrit rien et n'invente rien.</p></div>
+        <div class="actions"><button id="repartir" type="button">Répartir en scènes</button></div><p id="compris" role="status"></p></div>
+      <div id="depot"><input id="fichiers" type="file" multiple accept="video/*,image/*"><label for="fichiers" class="bouton">Choisir des vidéos ou des photos</label><p id="conseil" class="aide"></p><ul id="liste"></ul></div>
+      <div class="etape"><h3>Corrigez chaque scène</h3>
+        <p class="aide" style="margin:0">Au départ, c'est un exemple : remplacez-le. Mettez un mot entre *étoiles* pour le faire ressortir.</p>
+        <div id="marque-bloc"><label for="marque">Nom affiché dans la vidéo</label><input id="marque" type="text" autocomplete="organization"></div>
+        <ol id="cartes"></ol>
+        <div><span class="legende" id="titre-ajouter">Ajouter une scène</span><div id="ajouter" role="group" aria-labelledby="titre-ajouter"></div></div>
+        <ul id="notes" role="status"></ul>
+        <details><summary>Le film en texte, pour votre IA ou pour tout copier</summary><label for="texte">Une scène par ligne</label><textarea id="texte" rows="10" spellcheck="true"></textarea><p id="scenes" class="aide"></p>
+          <button id="effacer" type="button" style="margin-top:12px">Reprendre l'exemple</button></details></div>
       <div class="deux">
         <div><label for="format">Format</label><select id="format"><option value="9:16">Vertical, Reels et TikTok (9:16)</option><option value="4:5">Portrait (4:5)</option><option value="1:1">Carré (1:1)</option><option value="16:9">Horizontal, YouTube (16:9)</option></select></div>
         <div><label for="ambiance">Couleurs</label><select id="ambiance"></select></div>
       </div>
-      <div id="depot"><input id="fichiers" type="file" multiple accept="video/*,image/*"><label for="fichiers" class="bouton">Choisir des vidéos ou des photos</label><p id="conseil" class="aide"></p><ul id="liste"></ul></div>
-      <div><label for="texte">Votre texte, une scène par ligne</label><textarea id="texte" rows="11" spellcheck="true"></textarea>
-        <p id="scenes" class="aide"></p><p class="aide">Mettez un mot entre *étoiles* pour le faire ressortir. Le texte proposé est un exemple : remplacez-le par le vôtre.</p><ul id="notes" role="status"></ul>
-        <button id="effacer" type="button" style="margin-top:12px">Reprendre l'exemple</button></div>
       <div id="relire" hidden><span class="legende">À vérifier avant de publier</span><p class="aide">Ces chiffres, dates et liens apparaîtront à l'écran. Sont-ils exacts ?</p><ul id="faits"></ul></div>
-      <div><div class="actions"><button id="exporter" type="button" class="fort">Fabriquer la vidéo</button></div>
-        <progress id="avance" max="1" value="0" hidden></progress><p id="etat" role="status"></p>
-        <div id="resultat" hidden><video id="video" controls playsinline></video><div class="actions"><a id="telecharger" class="bouton" href="#">Télécharger la vidéo</a></div></div></div>
+      <div id="resultat" hidden><video id="video" controls playsinline></video><div class="actions"><a id="telecharger" class="bouton" href="#">Télécharger la vidéo</a></div></div>
+      <div class="fabrique"><div class="actions"><button id="exporter" type="button" class="fort">Fabriquer la vidéo</button></div>
+        <progress id="avance" max="1" value="0" hidden></progress><p id="etat" role="status"></p></div>
     </div>
   </div>
 </div></main>
@@ -119,9 +151,9 @@ footer{font-size:15px}footer .large{display:flex;flex-wrap:wrap;gap:12px 32px;ju
   <div class="poste">
     <div><label for="demande" class="legende">Votre demande, prête à copier</label><textarea id="demande" readonly></textarea><div class="actions" style="margin-top:12px"><button id="copier" type="button">Copier la demande</button></div></div>
     <dl>
-      <div><dt>Claude Code, Codex, Cursor, Gemini CLI</dt><dd>Collez la demande. L'IA installe le projet sur votre ordinateur, pose ses questions et fabrique la vidéo, voix et découpe de personne comprises.</dd></div>
+      <div><dt>Claude Code, Codex, Cursor, Gemini CLI</dt><dd>Collez la demande. L'IA installe le projet sur votre ordinateur, pose ses questions et fabrique la vidéo, voix et découpe de personne comprises. Elle peut aussi modifier un style, en créer un pour vous, ou faire générer des images réalistes par une deuxième IA.</dd></div>
       <div><dt>Claude ou ChatGPT, sur le web ou le téléphone</dt><dd>Ajoutez le connecteur en ligne de votre équipe : l'IA vous donne une page où déposer vos vidéos, puis le lien du résultat. <a href="https://github.com/ImprovedAgency/imprvd-ya-videos/blob/main/docs/connecteur.md">Installer le connecteur</a></dd></div>
-      <div><dt>Une IA sans connecteur</dt><dd>Elle écrit le texte de votre film. Collez sa réponse dans l'encadré « Votre texte » de cette page : le style et les scènes se règlent tout seuls.</dd></div>
+      <div><dt>Une IA sans connecteur</dt><dd>Elle écrit le texte de votre film. Collez sa réponse dans l'encadré « Racontez votre vidéo » de cette page : le style et les scènes se règlent tout seuls.</dd></div>
     </dl>
   </div>
 </div></section>

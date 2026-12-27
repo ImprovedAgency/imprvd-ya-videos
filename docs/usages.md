@@ -5,7 +5,7 @@ Une IA qui fabrique une vidéo toute seule donne souvent la même chose : un fon
 Ce projet lui donne des styles dessinés, une méthode, des règles et un moteur de rendu. Elle peut prendre un style tel quel, le modifier, ou en
 écrire un pour un seul film. La personne choisit ; rien n'est inventé à l'écran.
 
-Le navigateur sert en plus, pour qui n'a pas d'IA. Il n'y a pas d'IA dedans : c'est le même moteur de dessin, sans personne pour écrire à votre place.
+Le navigateur sert en plus, pour qui n'a pas d'IA. Il n'y a pas d'IA dedans : c'est le même moteur de dessin. La page range vos phrases en scènes selon des règles simples ; elle n'écrit pas à votre place.
 
 ## Les usages
 
@@ -16,7 +16,7 @@ Le navigateur sert en plus, pour qui n'a pas d'IA. Il n'y a pas d'IA dedans : c'
 | 3 | Connecteur en ligne, hébergé par l'équipe (web, téléphone) | la vôtre | les dix-huit styles, le dépôt des vidéos, le rendu | textes, couleurs, ambiances |
 | 4 | Studio IA, avec 1 ou 2 | la vôtre, plus OpenRouter ou Gemini | images et vidéos réalistes, puis montage dans n'importe quel style filmé | personnages, lieux, caméra, lumière, et tout le reste |
 | 5 | Montage détaillé d'un rush face caméra, avec 1 ou 2 | la vôtre | coupes, sous-titres, plans d'illustration calés sur les mots | chaque plan |
-| 6 | Atelier dans le navigateur | aucune | douze styles simples, quatre styles filmés | textes, couleurs, ambiances, médias |
+| 6 | Atelier dans le navigateur | aucune | douze styles simples, quatre styles filmés ; on écrit normalement, la page répartit en scènes | textes, couleurs, ambiances, médias |
 | 7 | IA qui ne sait que discuter, plus l'atelier | une, gratuite ou non | l'IA écrit le film, la personne le colle dans l'atelier | comme 6 |
 
 Un style écrit pour un film est du code : le connecteur en ligne ne l'accepte pas, par sécurité.

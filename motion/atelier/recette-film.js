@@ -41,7 +41,7 @@ export function problemes(catalogue, style, film, medias) {
   return l;
 }
 
-const LIEN = /[\w.+-]+@[\w-]+\.[\w.-]+|(?:https?:\/\/|www\.)\S+|\b[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}(?:\/\S*)?/gi;
+export const LIEN = /[\w.+-]+@[\w-]+\.[\w.-]+|(?:https?:\/\/|www\.)\S+|\b[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}(?:\/\S*)?/gi;
 /** Chiffres, dates, liens et citations écrits à l'écran : la personne les relit avant de publier. */
 export function aVerifier(scenes) {
   const vus = new Set(), hors = new Set(['modele', 'media', 'image', 'fichier', 'duree', 'debut', 'gel', 'plan', 'traitement', 'accents', 'heure', 'de']);
