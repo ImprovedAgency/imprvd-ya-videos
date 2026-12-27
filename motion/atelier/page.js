@@ -84,6 +84,10 @@ async function peindre() {
 const horloge = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 function montrerTemps() { $('temps').value = etat.t; $('compteur').textContent = etat.film ? `${horloge(etat.t)} / ${horloge(etat.film.duree)}` : ''; }
 
+// ---- signal pour la page qui accueille l'atelier : ce qui se passe, jamais le texte ni les images. Rien ne part d'ici.
+// Une page peut retenir la fabrication (preventDefault), puis la lancer elle-même avec ATELIER.exporter().
+const signaler = (quoi, plus) => document.dispatchEvent(new CustomEvent('atelier', { cancelable: true, detail: { quoi, style: etat.style.id, format: etat.format, ...plus } }));
+
 // ---- lecture
 const leSon = () => (sonFilm ??= sonner(etat.film.son, etat.film.duree, { avecMusique: etat.film.son.musique !== false }));
 function arreter() { etat.joue = false; try { source?.stop(); } catch { /* déjà arrêtée */ } source = null; $('lire').textContent = 'Lire'; $('lire').setAttribute('aria-pressed', 'false'); }
@@ -91,7 +95,7 @@ async function jouer() {
   if (etat.joue) return arreter(); if (!etat.film) return;
   if (etat.t >= etat.film.duree - 0.15) etat.t = 0;
   audio ??= new AudioContext(); await audio.resume(); $('lire').textContent = 'Un instant…'; await new Promise((ok) => setTimeout(ok, 30));
-  const film = etat.film, b = leSon(); if (film !== etat.film) return;
+  const film = etat.film, b = leSon(); if (film !== etat.film) return; signaler('lecture');
   etat.joue = true; $('lire').textContent = 'Pause'; $('lire').setAttribute('aria-pressed', 'true'); source = audio.createBufferSource(); source.buffer = b; source.connect(audio.destination); depart = audio.currentTime - etat.t; source.start(0, etat.t);
   const pas = async () => { if (!etat.joue || film !== etat.film) return; etat.t = audio.currentTime - depart; if (etat.t >= film.duree) { etat.t = film.duree - 0.05; arreter(); } montrerTemps(); await peindre(); requestAnimationFrame(pas); }; pas();
 }
@@ -99,7 +103,7 @@ async function jouer() {
 // ---- enregistrement
 let arret = null;
 async function exporter() {
-  if (arret) { arret.abort(); return; } if (!etat.film) return; arreter(); arret = new AbortController(); const film = etat.film, b = $('exporter'), v = $('avance'), debut = performance.now();
+  if (arret) { arret.abort(); return; } if (!etat.film || !signaler('fabrication')) return; arreter(); arret = new AbortController(); const film = etat.film, b = $('exporter'), v = $('avance'), debut = performance.now();
   b.textContent = 'Arrêter'; v.hidden = false; $('resultat').hidden = true; $('etat').textContent = 'Préparation du son…'; await new Promise((ok) => setTimeout(ok, 40));
   try {
     const r = await ecrireVideo({ ...film, ips: IPS, son: leSon(), largeur: petites() ? 720 : 1080, arret: arret.signal, suivi: (p) => { v.value = p; const reste = (performance.now() - debut) / 1000 * (1 / p - 1); $('etat').textContent = p < 1 ? `Vidéo fabriquée à ${Math.round(p * 100)} %${p > 0.05 ? `, encore ${reste > 90 ? `${Math.round(reste / 60)} min` : `${Math.max(1, Math.round(reste))} s`}` : ''}. Gardez cette page ouverte.` : 'Dernière étape…'; } });
@@ -107,14 +111,16 @@ async function exporter() {
     $('video').src = url; const lien = $('telecharger'); lien.href = url; lien.download = nom; lien.onclick = null; $('resultat').hidden = false; $('etat').textContent = `${nom}, ${(r.blob.size / 1e6).toFixed(1).replace('.', ',')} Mo. Regardez la vidéo en entier, avec le son, avant de publier.`;
     const d = await Promise.race([window.claude?.use?.('downloads'), new Promise((ok) => setTimeout(ok, 1500))]); // dans une page hébergée par Claude, l'enregistrement passe par lui
     if (d) lien.onclick = async (e) => { e.preventDefault(); try { await d.save({ filename: nom, data: r.blob }); } catch { $('etat').textContent = 'Enregistrement refusé. Toucher longuement la vidéo pour la garder.'; } };
+    signaler('fini', { secondes: Math.round((performance.now() - debut) / 1000), duree: Math.round(film.duree) });
     $('resultat').scrollIntoView({ block: 'nearest', behavior: calme.matches ? 'auto' : 'smooth' });
-  } catch (e) { $('etat').textContent = e.name === 'AbortError' ? 'Fabrication arrêtée.' : e.message; } finally { arret = null; b.textContent = 'Fabriquer la vidéo'; v.hidden = true; v.value = 0; }
+  } catch (e) { const voulu = e.name === 'AbortError'; $('etat').textContent = voulu ? 'Fabrication arrêtée.' : e.message; signaler(voulu ? 'arret' : 'echec'); } finally { arret = null; b.textContent = 'Fabriquer la vidéo'; v.hidden = true; v.value = 0; }
 }
 
 // ---- images de la personne
 const cleDe = (nom) => { const b = plat(nom.replace(/\.[^.]+$/, '')).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 24) || 'image'; let k = b, n = 2; while (etat.medias.has(k)) k = `${b}-${n++}`; return k; };
 let file = Promise.resolve();
 function recevoir(fichiers) {
+  signaler('depot', { n: fichiers.length });
   for (const f of fichiers) {
     if (!/^(image|video)\//.test(f.type) && !/\.(mp4|mov|m4v|webm|mkv|jpe?g|png|webp)$/i.test(f.name)) { $('notes').append(creer('li', { textContent: `« ${f.name} » n'est ni une vidéo ni une photo.` })); continue; }
     const k = cleDe(f.name), m = { nom: f.name, fichier: f, avance: 0 }; etat.medias.set(k, m); file = file.then(() => charger(k, m));
@@ -164,7 +170,7 @@ function murer() {
   const vus = new IntersectionObserver((l) => l.forEach(({ target: v, isIntersecting: ici }) => { if (ici && !calme.matches) { if (!v.src) v.src = v.dataset.src; v.play().catch(() => {}); } else v.pause(); }), { threshold: 0.35 });
   for (const s of STYLES) {
     const v = creer('video', { muted: true, loop: true, playsInline: true, preload: 'none', poster: `galerie/${s.id}.jpg`, tabIndex: -1 }); v.dataset.src = `galerie/${s.id}.mp4`; v.setAttribute('aria-hidden', 'true');
-    const b = creer('button', { type: 'button', className: 'tuile', onclick: () => choisir(s, { defiler: true }) }, v, creer('strong', { textContent: s.nom }), creer('span', { textContent: `Pour ${s.pour.slice(0, 3).join(', ')}.` })); b.dataset.style = s.id; b.setAttribute('aria-pressed', 'false');
+    const b = creer('button', { type: 'button', className: 'tuile', onclick: () => { choisir(s, { defiler: true }); signaler('style'); } }, v, creer('strong', { textContent: s.nom }), creer('span', { textContent: `Pour ${s.pour.slice(0, 3).join(', ')}.` })); b.dataset.style = s.id; b.setAttribute('aria-pressed', 'false');
     $(s.filme ? 'filmes' : 'simples').append(b); vus.observe(v);
   }
 }
@@ -185,7 +191,8 @@ async function ouvrir() {
   $('lire').addEventListener('click', jouer); $('exporter').addEventListener('click', exporter); $('temps').addEventListener('input', (e) => { const j = etat.joue; arreter(); etat.t = Number(e.target.value); montrerTemps(); peindre(); if (j) jouer(); });
   $('fichiers').addEventListener('change', (e) => { recevoir(e.target.files); e.target.value = ''; });
   for (const n of ['dragover', 'drop', 'dragleave']) $('depot').addEventListener(n, (e) => { e.preventDefault(); $('depot').classList.toggle('dessus', n === 'dragover'); if (n === 'drop') recevoir(e.dataTransfer.files); });
-  $('copier').addEventListener('click', (e) => copier('demande', e.currentTarget)); $('effacer').addEventListener('click', () => { etat.modifie = false; $('texte').value = absorberExemple(etat.style); rafraichir({ vite: true }); });
+  $('telecharger').addEventListener('click', () => signaler('telecharge'));
+  $('copier').addEventListener('click', (e) => { copier('demande', e.currentTarget); signaler('copie'); }); $('effacer').addEventListener('click', () => { etat.modifie = false; $('texte').value = absorberExemple(etat.style); rafraichir({ vite: true }); });
   document.body.dataset.pret = '1';
 }
 window.ATELIER = { etat, recevoir, choisir: (id) => choisir(STYLES.find((s) => s.id === id)), attendre: () => file, exporter };
